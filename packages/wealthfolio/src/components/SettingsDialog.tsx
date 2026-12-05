@@ -7,6 +7,7 @@ import { describe } from '../lib/describe.ts';
 import type { Term } from '../lib/engine.ts';
 import { templateList, type Settings } from '../lib/settings.ts';
 import { BUILT_IN, COUNTRIES, type Template } from '../lib/templates.ts';
+import { FieldsEditor } from './FieldsEditor.tsx';
 import { InflationSettings } from './InflationSettings.tsx';
 import { Select } from './RulesFields.tsx';
 import { TemplateLibrary } from './TemplateLibrary.tsx';
@@ -25,7 +26,7 @@ interface Props {
   currencies: string[];
 }
 
-export type SettingsTab = 'general' | 'templates';
+export type SettingsTab = 'general' | 'templates' | 'fields';
 
 export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, onExport, tab: initialTab = 'general', currencies }: Props) {
   const [s, setS] = useState(settings);
@@ -44,12 +45,13 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, on
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Settings</DialogTitle>
-          <DialogDescription>Your templates and how this page works. Nothing changes until you save.</DialogDescription>
+          <DialogDescription>Your templates, your fields, and how this page works. Nothing changes until you save.</DialogDescription>
         </DialogHeader>
         <Tabs value={tab} onValueChange={(v: SettingsTab) => setTab(v)}>
           <TabsList>
             <TabsTrigger value="general">General</TabsTrigger>
             <TabsTrigger value="templates">Templates</TabsTrigger>
+            <TabsTrigger value="fields">Fields</TabsTrigger>
           </TabsList>
 
           <TabsContent value="general" className="space-y-4 pt-4">
@@ -62,10 +64,18 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, on
                 <button type="button" className="underline" onClick={() => setTab('templates')}>Add or change templates</button>
               </p>
             </div>
-            <div className="space-y-1">
-              <Label htmlFor="st-late">A payment is late after (days)</Label>
-              <Input id="st-late" type="number" min="0" step="1" value={s.lateAfterDays}
-                onChange={(e) => set({ lateAfterDays: Math.max(0, Math.round(Number(e.target.value) || 0)) })} />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1">
+                <Label htmlFor="st-late">A payment is late after (days)</Label>
+                <Input id="st-late" type="number" min="0" step="1" value={s.lateAfterDays}
+                  onChange={(e) => set({ lateAfterDays: Math.max(0, Math.round(Number(e.target.value) || 0)) })} />
+              </div>
+              <div className="space-y-1">
+                <Label htmlFor="st-ins">Deposit insurance check groups terms by</Label>
+                <Select id="st-ins" value={s.insuranceField}
+                  options={[['', 'No check'] as [string, string], ...s.fields.map((f) => [f.id, f.label] as [string, string])]}
+                  onChange={(insuranceField) => set({ insuranceField })} />
+              </div>
             </div>
             <label className="flex items-start gap-3 text-sm">
               <Switch checked={s.recordInterest} onCheckedChange={(recordInterest: boolean) => set({ recordInterest })} />
@@ -82,6 +92,10 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, on
 
           <TabsContent value="templates" className="pt-4">
             <TemplateLibrary settings={s} terms={terms} onChange={setS} onExport={onExport} />
+          </TabsContent>
+
+          <TabsContent value="fields" className="pt-4">
+            <FieldsEditor fields={s.fields} onChange={(fields) => set({ fields, insuranceField: fields.some((f) => f.id === s.insuranceField) ? s.insuranceField : '' })} />
           </TabsContent>
         </Tabs>
 

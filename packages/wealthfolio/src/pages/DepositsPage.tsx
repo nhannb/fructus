@@ -1,7 +1,8 @@
 import type { AddonContext } from '@wealthfolio/addon-sdk';
 import {
   AmountDisplay, AnimatedToggleGroup, Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent,
-  DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icons, Page, PageContent, PageHeader, useIsMobile
+  DialogDescription, DialogFooter, DialogHeader, DialogTitle, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuTrigger, Icons, Page, PageContent, PageHeader, useIsMobile
 } from '@wealthfolio/ui';
 import { daysBetween, today as todayIn } from '@fructus/engine';
 import { useMemo, useState } from 'react';
@@ -21,7 +22,9 @@ import {
 } from '../hooks/useDeposits.ts';
 import { calendar } from '../lib/calendar.ts';
 import { coverage } from '../lib/coverage.ts';
+import { paymentsCsv, termsCsv } from '../lib/csv.ts';
 import { figures, plus, schedule, total, type Payment, type Term } from '../lib/engine.ts';
+import { insurance } from '../lib/insurance.ts';
 import { matchPayments, withPostings } from '../lib/matching.ts';
 import { renew } from '../lib/renewal.ts';
 import { CUSTOM, resolved, rulesFor, upgradeRule, withSnapshot, type Settings } from '../lib/settings.ts';
@@ -44,6 +47,19 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
   const saveFile = useSaveFile(ctx);
   const d = q.data;
 
+  const exportCsv = (kind: 'terms' | 'payments') => {
+    if (!d) return;
+    const accounts = new Map(d.accounts.map((a) => [a.id, a]));
+    const terms = resolved(d.terms, d.settings);
+    const matched = withPostings(matchPayments(terms.flatMap((t) => schedule(t, BASE)), d.paid, todayIn()), d.postings, terms);
+    const c = {
+      today: todayIn(), base: BASE, matched, lateAfterDays: d.settings.lateAfterDays, fields: d.settings.fields,
+      accountOf: (id: string) => accounts.get(id), templateName: (t: Term) => nameOf(t, d.settings)
+    };
+    const content = kind === 'terms' ? termsCsv(terms, c) : paymentsCsv(terms, c);
+    saveFile.mutate({ content, name: `term-deposits${kind === 'payments' ? '-payments' : ''}-${todayIn()}.csv` });
+  };
+
   const needMoney = () => {
     setView('liquidity');
     setPlannerTick((n) => n + 1);
@@ -58,6 +74,15 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
       <Button variant="outline" size={isMobile ? 'icon' : 'default'} aria-label="Settings" onClick={() => openSettings('general')} disabled={!d}>
         {isMobile ? <Icons.Settings className="h-4 w-4" /> : 'Settings'}
       </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger render={<Button variant="outline" size={isMobile ? 'icon' : 'default'} aria-label="Export" disabled={!d?.terms.length} />}>
+          {isMobile ? <Icons.Download className="h-4 w-4" /> : 'Export'}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={() => exportCsv('terms')}>Terms (CSV)</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => exportCsv('payments')}>Payments (CSV)</DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       <Button size={isMobile ? 'icon' : 'default'} aria-label="Add term" onClick={() => setEditing({ open: true })} disabled={!d?.accounts.length}>
         {isMobile ? <Icons.Plus className="h-4 w-4" /> : 'Add term'}
       </Button>
@@ -133,6 +158,8 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, plannerTick }
   const payments = useMemo(() => terms.flatMap((t) => schedule(t, BASE)), [terms]);
   const matched = useMemo(() => withPostings(matchPayments(payments, paid, today), data.postings, terms), [payments, paid, today, data.postings, terms]);
   const cover = coverage(terms, balances);
+  const insured = insurance(terms, today, BASE, settings.insuranceField,
+    (t) => (t.templateId === CUSTOM ? undefined : templateOf(t.templateId, settings.ownTemplates).insured), (id) => byId.get(id)?.currency);
   const templateName = (t: Term) => nameOf(t, settings);
   const insField = settings.fields.find((f) => f.id === settings.insuranceField);
 
@@ -161,6 +188,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, plannerTick }
     totals.set(ccy, s);
     if (f.state !== 'due' && (!next || f.due < next.date)) next = { date: f.due, days: f.daysLeft, t };
   }
+  const over = [...insured.values()].filter((e) => e.over);
   const pastDue = calendar(terms, today, BASE, matched, 1).overdue.filter((i) => daysBetween(i.date, today) > settings.lateAfterDays);
   const nextLabel = next && ((insField && next.t.fields?.[insField.id]) || templateName(next.t));
   const onRecord = (t: Term, p: Payment) => {
@@ -185,6 +213,15 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, plannerTick }
           </CardContent>
         </Card>
       </div>
+
+      {over.length > 0 && (
+        <Card className="border-warning">
+          <CardContent className="p-4 text-sm">
+            Above the deposit insurance limit per {insField?.label.toLowerCase() ?? 'bank'}:{' '}
+            {over.map((e) => `${e.value} ${Math.round(e.exposure).toLocaleString()} of ${e.limit.toLocaleString()} ${e.currency}`).join('; ')}.
+          </CardContent>
+        </Card>
+      )}
 
       {view === 'table' && pastDue.length > 0 && (
         <Card className="border-destructive">
