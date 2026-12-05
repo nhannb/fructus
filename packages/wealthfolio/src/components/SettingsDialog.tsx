@@ -1,0 +1,72 @@
+import {
+  Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label,
+  Switch
+} from '@wealthfolio/ui';
+import { useEffect, useState } from 'react';
+import { describe } from '../lib/describe.ts';
+import type { Term } from '../lib/engine.ts';
+import { templateList, type Settings } from '../lib/settings.ts';
+import { BUILT_IN, COUNTRIES, type Template } from '../lib/templates.ts';
+import { Select } from './RulesFields.tsx';
+
+interface Props {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  settings: Settings;
+  terms: Term[];
+  onSave: (s: Settings) => void;
+}
+
+export function SettingsDialog({ open, onOpenChange, settings, terms, onSave }: Props) {
+  const [s, setS] = useState(settings);
+  useEffect(() => {
+    if (open) {
+      setS(settings);
+    }
+  }, [open, settings]);
+  const set = (patch: Partial<Settings>) => setS((x) => ({ ...x, ...patch }));
+  const list = templateList(s, terms);
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
+        <DialogHeader>
+          <DialogTitle>Settings</DialogTitle>
+          <DialogDescription>How this page works. Nothing changes until you save.</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-4">
+            <div className="space-y-1">
+              <Label htmlFor="st-default">Template for new terms</Label>
+              <Select id="st-default" value={s.defaultTemplate} options={list.map((t) => [t.id, label(t)] as [string, string])}
+                onChange={(defaultTemplate) => set({ defaultTemplate })} />
+              <p className="text-muted-foreground text-xs">
+                {describe((list.find((t) => t.id === s.defaultTemplate) ?? BUILT_IN[0]).rules)}
+              </p>
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="st-late">A payment is late after (days)</Label>
+              <Input id="st-late" type="number" min="0" step="1" value={s.lateAfterDays}
+                onChange={(e) => set({ lateAfterDays: Math.max(0, Math.round(Number(e.target.value) || 0)) })} />
+            </div>
+            <label className="flex items-start gap-3 text-sm">
+              <Switch checked={s.recordInterest} onCheckedChange={(recordInterest: boolean) => set({ recordInterest })} />
+              <span>
+                Offer to record interest
+                <span className="text-muted-foreground block text-xs">
+                  A due payment gets a button that saves it as an Interest activity, once. Leave it off if your interest reaches Wealthfolio
+                  another way (a sync or an import), or it counts twice.
+                </span>
+              </span>
+            </label>
+        </div>
+
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>
+          <Button onClick={() => { onSave({ ...s, onboarded: true }); onOpenChange(false); }}>Save</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+const label = (t: Template) => `${t.country ? `${COUNTRIES[t.country]} · ` : ''}${t.name}${t.builtIn ? '' : ' (yours)'}`;

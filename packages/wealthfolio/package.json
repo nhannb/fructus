@@ -21,6 +21,7 @@
     "type-check": "tsc --noEmit",
     "test": "node --test src/lib/ && node dev/check-classes.mjs",
     "check": "tsc --noEmit && npm test",
+    "preview": "test -f dev/styles/globals.css || bash dev/fetch-styles.sh; vite --config dev/vite.config.ts",
     "check:classes": "node dev/check-classes.mjs"
   },
   "dependencies": {

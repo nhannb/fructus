@@ -1,0 +1,37 @@
+# Maturity and renewal
+
+This page gives the procedures for a term that has reached its maturity date. The
+[deposit lifecycle](deposit-lifecycle.md#2-renewal-scenarios) explains each scenario and which one matches what the
+bank does.
+
+## Prerequisites
+
+- The term's status is `waiting`, `late` or `paid` (the maturity date has been reached).
+- Preferably, the bank's interest for the final payment is recorded in Wealthfolio as an INTEREST activity on the
+  term's account, so that the term shows as paid and a renewal with interest uses the amount actually received.
+
+## Renew the term
+
+1. Choose **Renew…** on the term's row, or **Renew or close…** in its menu (⋮). The dialog states the interest the
+   bank paid, or, when none is recorded, the expected interest.
+2. Enter the **New rate %** and **Months** of the new period. Both default to the current values.
+3. Choose one action:
+   - **Renew with interest**: the new principal is the old principal plus the final payment's interest;
+   - **Renew principal**: the new principal is the old principal.
+
+Expected result: the term starts its new period on the old maturity date, with status `running` (or due again, if the
+new period has already ended). The Amount column shows "renewed N×". The ended period is kept in the term's history.
+The term keeps its rule snapshot.
+
+## Close the term
+
+1. Choose **Renew or close…** in the term's menu (⋮).
+2. Choose **Close the term**.
+
+Expected result: the term's record is removed from the add-on. Wealthfolio's activities and balances are unchanged.
+Closing cannot be undone; export the terms to CSV first to keep a copy.
+
+## Open a new deposit after maturity
+
+When the bank pays out and the money goes into a different product, close the term and use **Add term** for the new
+deposit. The new term is independent of the old one and takes the current version of its template's rules.

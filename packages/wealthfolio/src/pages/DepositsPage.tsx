@@ -1,14 +1,232 @@
-// The add-on's page. The following commits add the term list, the wizard, liquidity and settings.
 import type { AddonContext } from '@wealthfolio/addon-sdk';
-import { Page, PageContent, PageHeader } from '@wealthfolio/ui';
+import {
+  AmountDisplay, Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent,
+  DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icons, Page, PageContent, PageHeader, useIsMobile
+} from '@wealthfolio/ui';
+import { daysBetween, today as todayIn } from '@fructus/engine';
+import { useMemo, useState } from 'react';
+import { AccountTable } from '../components/AccountTable.tsx';
+import { RenewDialog } from '../components/RenewDialog.tsx';
+import { SettingsDialog } from '../components/SettingsDialog.tsx';
+import { SummaryCards } from '../components/SummaryCards.tsx';
+import { TermCards } from '../components/TermCards.tsx';
+import { TermDialog } from '../components/TermDialog.tsx';
+import { UpgradeDialog } from '../components/UpgradeDialog.tsx';
+import {
+  useDeposits, useRecordInterest, useSaveSettings, useSaveTerms, type DepositsData
+} from '../hooks/useDeposits.ts';
+import { calendar } from '../lib/calendar.ts';
+import { coverage } from '../lib/coverage.ts';
+import { figures, plus, schedule, total, type Payment, type Term } from '../lib/engine.ts';
+import { matchPayments, withPostings } from '../lib/matching.ts';
+import { renew } from '../lib/renewal.ts';
+import { CUSTOM, resolved, rulesFor, upgradeRule, withSnapshot, type Settings } from '../lib/settings.ts';
+import { BUILT_IN, templateOf } from '../lib/templates.ts';
 
-export function DepositsPage(_props: { ctx: AddonContext }) {
+// The engine merges each term's rules over a base; terms come with their rules resolved, so the base is never used.
+const BASE = BUILT_IN[0].rules;
+
+export function DepositsPage({ ctx }: { ctx: AddonContext }) {
+  const q = useDeposits(ctx);
+  const isMobile = useIsMobile();
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const openSettings = () => setSettingsOpen(true);
+  const [editing, setEditing] = useState<{ open: boolean; term?: Term }>({ open: false });
+  const saveSettings = useSaveSettings(ctx);
+  const d = q.data;
+
+  const actions = (
+    <div className="flex gap-2">
+      <Button variant="outline" size={isMobile ? 'icon' : 'default'} aria-label="Settings" onClick={() => openSettings()} disabled={!d}>
+        {isMobile ? <Icons.Settings className="h-4 w-4" /> : 'Settings'}
+      </Button>
+      <Button size={isMobile ? 'icon' : 'default'} aria-label="Add term" onClick={() => setEditing({ open: true })} disabled={!d?.accounts.length}>
+        {isMobile ? <Icons.Plus className="h-4 w-4" /> : 'Add term'}
+      </Button>
+    </div>
+  );
   return (
     <Page>
-      <PageHeader heading="Term deposits" />
+      <PageHeader heading="Term deposits" text={isMobile ? undefined : 'Fixed-term deposits on your cash accounts: interest, maturities and renewals.'} actions={actions} />
       <PageContent>
-        <p className="text-muted-foreground text-sm">Fixed-term deposits on your cash accounts will be listed here.</p>
+        {q.isLoading && <p className="text-muted-foreground text-sm">Loading…</p>}
+        {q.error && <p className="text-destructive text-sm">Could not load: {(q.error as Error).message}</p>}
+        {d && (
+          <>
+            <Deposits ctx={ctx} data={d} isMobile={isMobile} onEdit={(term) => setEditing({ open: true, term })} />
+            <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms}
+              onSave={(s) => saveSettings.mutate(s)} />
+            <TermEditor ctx={ctx} data={d} open={editing.open} term={editing.term} onOpenChange={(open) => setEditing({ open })} />
+          </>
+        )}
       </PageContent>
     </Page>
   );
 }
+
+const nameOf = (t: Term, s: Settings) => (t.templateId === CUSTOM ? 'Custom rules' : templateOf(t.templateId, s.ownTemplates).name);
+
+function TermEditor({ ctx, data, open, term, onOpenChange }: { ctx: AddonContext; data: DepositsData; open: boolean; term?: Term; onOpenChange: (o: boolean) => void }) {
+  const save = useSaveTerms(ctx);
+  return (
+    <TermDialog open={open} onOpenChange={onOpenChange} accounts={data.accounts} settings={data.settings} terms={data.terms}
+      term={term} today={todayIn()}
+      onSave={(t) => {
+        // An edit on the same template keeps the rule version the term was made with.
+        const kept = term?.snapshot && term.templateId === t.templateId ? { ...t, snapshot: term.snapshot } : t;
+        save.mutate(term ? data.terms.map((x) => (x.id === t.id ? withSnapshot(kept, data.settings.ownTemplates) : x)) : [...data.terms, withSnapshot(t, data.settings.ownTemplates)]);
+      }} />
+  );
+}
+
+function Deposits({ ctx, data, isMobile, onEdit }: {
+  ctx: AddonContext; data: DepositsData; isMobile: boolean; onEdit: (t: Term) => void;
+}) {
+  const save = useSaveTerms(ctx);
+  const record = useRecordInterest(ctx);
+  const [renewing, setRenewing] = useState<Term | undefined>();
+  const [deleting, setDeleting] = useState<Term | undefined>();
+  const [upgrading, setUpgrading] = useState<Term | undefined>();
+  const today = todayIn();
+  const { accounts, balances, paid, settings } = data;
+  const raw = data.terms;
+  const terms = useMemo(() => resolved(raw, settings), [raw, settings]);
+  const rawOf = (t: Term) => raw.find((x) => x.id === t.id)!;
+  const byId = useMemo(() => new Map(accounts.map((a) => [a.id, a])), [accounts]);
+  const payments = useMemo(() => terms.flatMap((t) => schedule(t, BASE)), [terms]);
+  const matched = useMemo(() => withPostings(matchPayments(payments, paid, today), data.postings, terms), [payments, paid, today, data.postings, terms]);
+  const cover = coverage(terms, balances);
+  const templateName = (t: Term) => nameOf(t, settings);
+  const insField = settings.fields.find((f) => f.id === settings.insuranceField);
+
+  if (!terms.length) {
+    return (
+      <Card>
+        <CardContent className="text-muted-foreground p-6 text-sm">
+          {accounts.length
+            ? 'No terms yet. Add one with “Add term”: it sits on one of your cash accounts.'
+            : 'Term deposits sit on cash accounts. Create a cash account in Wealthfolio first.'}
+        </CardContent>
+      </Card>
+    );
+  }
+
+  // Totals per currency (accounts may differ).
+  const totals = new Map<string, { inTerms: number; earned: number; atMaturity: number }>();
+  let next: { date: string; days: number; t: Term } | undefined;
+  for (const t of terms) {
+    const ccy = byId.get(t.accountId)?.currency ?? '';
+    const f = figures(t, today, BASE);
+    const s = totals.get(ccy) ?? { inTerms: 0, earned: 0, atMaturity: 0 };
+    s.inTerms = plus(s.inTerms, t.amount);
+    s.earned = plus(s.earned, f.earnedNet);
+    s.atMaturity = plus(s.atMaturity, f.atMaturityNet);
+    totals.set(ccy, s);
+    if (f.state !== 'due' && (!next || f.due < next.date)) next = { date: f.due, days: f.daysLeft, t };
+  }
+  const pastDue = calendar(terms, today, BASE, matched, 1).overdue.filter((i) => daysBetween(i.date, today) > settings.lateAfterDays);
+  const nextLabel = next && ((insField && next.t.fields?.[insField.id]) || templateName(next.t));
+  const onRecord = (t: Term, p: Payment) => {
+    const ccy = byId.get(t.accountId)?.currency ?? '';
+    const label = (insField && t.fields?.[insField.id]) ? `, ${t.fields[insField.id]}` : '';
+    record.mutate({ term: rawOf(t), date: p.date, currency: ccy, label: `Term deposit interest${label}`, settings, today });
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+        <SummaryCards totals={totals} />
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-muted-foreground text-sm font-normal">Next maturity</CardTitle></CardHeader>
+          <CardContent>
+            {next ? (
+              <>
+                <div className="text-lg font-semibold md:text-xl">{next.date}</div>
+                <div className="text-muted-foreground truncate text-xs">in {next.days} days · {nextLabel}</div>
+              </>
+            ) : <div className="text-muted-foreground text-sm">None running</div>}
+          </CardContent>
+        </Card>
+      </div>
+
+      {pastDue.length > 0 && (
+        <Card className="border-destructive">
+          <CardContent className="p-4 text-sm">
+            {pastDue.length === 1 ? 'A payment is' : `${pastDue.length} payments are`} past due with no interest recorded:{' '}
+            {pastDue.map((i) => `${(insField && i.term.fields?.[insField.id]) || templateName(i.term)} ${i.date} (${i.interest.toLocaleString()} ${byId.get(i.term.accountId)?.currency ?? ''})`).join('; ')}.{' '}
+            <span className="text-muted-foreground">Check the bank paid it{settings.recordInterest ? ', or record it from the term’s menu' : ''}.</span>
+          </CardContent>
+        </Card>
+      )}
+
+      {[...new Set(terms.map((t) => t.accountId))].map((accountId) => {
+          const acct = byId.get(accountId);
+          const ccy = acct?.currency ?? '';
+          const c = cover.get(accountId)!;
+          const rows = terms.filter((t) => t.accountId === accountId);
+          const fs = rows.map((t) => figures(t, today, BASE));
+          const common = {
+            terms: rows, currency: ccy, today, base: BASE, matched, lateAfterDays: settings.lateAfterDays, recordInterest: settings.recordInterest,
+            recording: record.isPending, ownTemplates: settings.ownTemplates, fields: settings.fields, templateName, onRenew: (t: Term) => setRenewing(rawOf(t)), onEdit: (t: Term) => onEdit(rawOf(t)),
+            onDelete: (t: Term) => setDeleting(rawOf(t)), onRecord, onUpgrade: (t: Term) => setUpgrading(rawOf(t))
+          };
+          return (
+            <Card key={accountId}>
+              <CardHeader className="flex flex-col gap-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
+                <CardTitle className="text-base">{acct?.name ?? 'Account not found (archived or deleted)'}</CardTitle>
+                <div className="text-sm">
+                  <span className="text-muted-foreground">In terms </span>
+                  <AmountDisplay value={c.inTerms} currency={ccy} />
+                  <span className="text-muted-foreground"> of </span>
+                  <AmountDisplay value={c.balance} currency={ccy} />{' '}
+                  {c.over ? <Badge variant="destructive-subtle">more than the balance</Badge> : <Badge variant="success-subtle">fits</Badge>}
+                </div>
+              </CardHeader>
+              <CardContent>
+                {isMobile ? <TermCards {...common} /> : <AccountTable {...common} />}
+                <div className="text-muted-foreground mt-3 flex flex-wrap justify-end gap-x-6 gap-y-1 text-sm tabular-nums">
+                  <span>Earned so far <AmountDisplay value={total(fs.map((f) => f.earnedNet))} currency={ccy} className="text-foreground" /></span>
+                  <span>At maturity <AmountDisplay value={total(fs.map((f) => f.atMaturityNet))} currency={ccy} className="text-foreground" /></span>
+                </div>
+              </CardContent>
+            </Card>
+          );
+        })}
+
+      <p className="text-muted-foreground text-xs">
+        Interest here is a forecast by each term’s rules. Net worth counts it only once the bank’s interest is in Wealthfolio as an Interest
+        activity; a due term then shows it as paid.
+      </p>
+
+      <RenewDialog term={renewing}
+        paid={renewing ? matched.get(`${renewing.id}|${figures(renewing, today, rulesFor(renewing, settings)).due}`)?.amount : undefined}
+        expected={renewing ? schedule(renewing, rulesFor(renewing, settings)).at(-1)!.net : 0} currency={renewing ? byId.get(renewing.accountId)?.currency ?? '' : ''}
+        onClose={() => setRenewing(undefined)}
+        onDone={(n) => save.mutate(n ? raw.map((x) => (x.id === n.id ? n : x)) : raw.filter((x) => x.id !== renewing!.id))}
+        renewWith={(mode, rate, months, p) => renew(renewing!, mode, rulesFor(renewing!, settings), { rate, months, paid: p })} />
+
+      {upgrading && (
+        <UpgradeDialog term={upgrading} own={settings.ownTemplates} today={today} currency={byId.get(upgrading.accountId)?.currency ?? 'XXX'} name={templateName(upgrading)}
+          onClose={() => setUpgrading(undefined)}
+          onConfirm={() => { save.mutate(raw.map((x) => (x.id === upgrading.id ? upgradeRule(x, settings.ownTemplates) : x))); setUpgrading(undefined); }} />
+      )}
+
+      <Dialog open={Boolean(deleting)} onOpenChange={(o) => !o && setDeleting(undefined)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete this term?</DialogTitle>
+            <DialogDescription>
+              {deleting && `${(insField && deleting.fields?.[insField.id]) ? `${deleting.fields[insField.id]}, ` : ''}${deleting.amount.toLocaleString()} from ${deleting.start}. `}
+              Only the add-on’s record goes; your accounts and activities are not touched.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setDeleting(undefined)}>Cancel</Button>
+            <Button variant="destructive" onClick={() => { save.mutate(raw.filter((x) => x.id !== deleting!.id)); setDeleting(undefined); }}>Delete</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+}
+

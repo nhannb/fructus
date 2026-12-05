@@ -1,0 +1,67 @@
+# Term deposits
+
+This page explains how terms are listed, what each column means, and how to edit or delete a term. Creating a term is
+described in [your first deposit](../getting-started/first-deposit.md); renewing, closing and early withdrawal in the
+[deposit lifecycle](deposit-lifecycle.md).
+
+## Where a term is recorded
+
+Every term sits on one Wealthfolio cash account, and takes that account's currency. The **Terms** view shows one card
+per account that has terms. The card's header shows the principal in terms against the account's latest balance in
+Wealthfolio:
+
+- **fits**: the principal of the terms on the account is at most the balance;
+- **more than the balance**: the terms add up to more than the balance. Either a term is on the wrong account, or the
+  balance in Wealthfolio does not yet include the deposit. Fructus does not change the balance; correct it in
+  Wealthfolio.
+
+A term whose account has been archived or deleted in Wealthfolio is listed under "Account not found (archived or
+deleted)".
+
+## Columns
+
+On a wide screen, each account card holds a sortable table. On a narrow screen, each term is a card with the same
+information.
+
+| Column | Content |
+|---|---|
+| First column | The first custom field with **Column** ticked in Settings → Fields (Bank, by default), with the template's name under it; *Template* when no field is a column. |
+| Further custom fields | The other fields with **Column** ticked. |
+| Amount | The principal; "renewed N×" when the term has been renewed. |
+| Rate | The nominal rate; the APY as well when the rule compounds. |
+| Due | The maturity date, the term length and start date, and the days left. |
+| Earned | Interest accrued so far, net of tax; for a running term, also what withdrawing today would pay ("if broken"). |
+| At maturity | Expected interest, net of tax. |
+| Status | One of the statuses in the [deposit lifecycle](deposit-lifecycle.md#statuses), with the payment date when paid. |
+
+Under each table, *Earned so far* and *At maturity* give the account's totals.
+
+## Edit a term
+
+Prerequisite: the term exists.
+
+1. Open the term's menu (⋮) and choose **Edit**.
+2. Change any field: account, amount, rate, start, months, template or rules, custom fields.
+3. Choose **Save**.
+
+Expected result: all figures are recalculated from the new values. If the template is unchanged, the term keeps its
+rule snapshot; if the template is changed, the term takes a snapshot of the new template's current rules. Interest
+already recorded in Wealthfolio is not changed.
+
+Editing is also how a correction, a partial withdrawal or an early termination is represented: see the
+[deposit lifecycle](deposit-lifecycle.md#3-early-withdrawal-and-termination).
+
+## Delete a term
+
+1. Open the term's menu (⋮) and choose **Delete**.
+2. Confirm.
+
+Expected result: the add-on's record of the term is removed. Wealthfolio's accounts and activities are not touched.
+Deleting cannot be undone; a CSV export keeps a copy of the figures.
+
+## Update a term's rules
+
+When a term's template has a newer version than the term's rule snapshot, the term's menu shows **Update rules to
+vN…**. The dialog lists the term's figures under the current and the newer version side by side, with changes in bold.
+Choose **Update to vN** only if the contract follows the new version; choose **Keep vM** otherwise. See
+[compatibility](../dsl/compatibility.md).
