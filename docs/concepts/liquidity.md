@@ -55,3 +55,22 @@ When the user enters an inflation rate for the currency, the add-on shows the **
 
 Example: a yield after tax of 5 % and inflation of 3 % give (1.05 / 1.03) − 1 = 1.94 % a year. Fructus never looks up
 an inflation rate; the user's figure is stored in the add-on's settings.
+
+## Emergency withdrawal planner
+
+The planner answers "I need amount *X* in currency *C* by date *D*: where should it come from?" It records and moves
+nothing. Its order of preference is:
+
+1. money that costs nothing, soonest first: cash outside terms, matured terms, and terms that mature by *D*;
+2. if that is not enough, early withdrawals from running terms, choosing the combination (of up to 4 terms among the
+   14 cheapest) that loses the least: interest forfeited plus charges, then the loss against holding to maturity. One
+   term in the combination MAY be withdrawn partly, when its contract allows partial withdrawals.
+
+The planner leaves out terms in other currencies, locked terms, terms whose notice period ends after *D*, and terms
+that have not started. It reports the first three kinds of exclusion in its notes, and notes a term that matures within
+30 days after *D* (waiting would cost nothing). It returns the best plan and up to three alternatives (fewest withdrawals, one term only, next
+cheapest). A plan's figures come from the withdrawal simulation defined in the
+[specification](../dsl/specification.md#510-access-and-early-withdrawal-charges).
+
+The planner's recommendation follows only the rules recorded for each term. It is not financial advice; a bank's
+actual early-withdrawal terms can differ.

@@ -3,7 +3,7 @@
 // Per currency; every figure is also written out, so nothing depends on reading a bar. The figures are
 // @fructus/engine's.
 import { AmountDisplay, AnimatedToggleGroup, Card, CardContent, CardHeader, CardTitle, Progress } from '@wealthfolio/ui';
-import { cashItem, classify, interestSummary, ladder, notes, overview, type LiquidityItem } from '@fructus/engine';
+import { cashItem, classify, interestSummary, ladder, notes, overview, type LiquidityItem, type PlanCash } from '@fructus/engine';
 import { useMemo, useState } from 'react';
 import { plus, rulesOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
 import type { Paid } from '../lib/matching.ts';
@@ -13,6 +13,7 @@ import { ComingIn, fitSpan } from './ComingIn.tsx';
 import { InflationCard } from './InflationCard.tsx';
 import { CLASS, pct } from './liquidity-format.ts';
 import { MaturityTimeline } from './MaturityTimeline.tsx';
+import { Planner } from './Planner.tsx';
 
 interface Props {
   terms: Term[];
@@ -28,13 +29,15 @@ interface Props {
   inflation?: Record<string, number>;
   /** Opens Settings where the inflation is set. */
   onSetInflation: () => void;
+  /** Changes when the header's Need money? is pressed: scroll to the planner and focus its amount. */
+  focusPlanner?: number;
 }
 
-export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, baseCurrency, inflation, onSetInflation }: Props) {
+export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, baseCurrency, inflation, onSetInflation, focusPlanner }: Props) {
   const first = fields.find((f) => f.column);
   const nameOf = (t: Term) => (first && t.fields?.[first.id]) || templateName(t);
 
-  const { items, byId, summary, received } = useMemo(() => {
+  const { items, byId, cash, summary, received } = useMemo(() => {
     const byId = new Map<string, Term>();
     const items: LiquidityItem[] = [];
     const inTerms = new Map<string, number>();
@@ -48,10 +51,12 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
       inTerms.set(t.accountId, plus(inTerms.get(t.accountId) ?? 0, t.amount));
     }
     // The account balance includes the terms on it; what is left over is cash, available now.
+    const cash: PlanCash[] = [];
     for (const [id, a] of accounts) {
       const left = plus(balances.get(id) ?? 0, -(inTerms.get(id) ?? 0));
       if (left > 0) {
         items.push(cashItem({ id: `cash:${id}`, currency: a.currency, amount: String(left), reason: `Cash on ${a.name}, outside terms` }, today));
+        cash.push({ id: `cash:${id}`, currency: a.currency, amount: String(left), label: `Cash on ${a.name}` });
       }
     }
     const received = new Map<string, number>();
@@ -60,7 +65,7 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
       const ccy = t && accounts.get(t.accountId)?.currency;
       if (ccy) received.set(ccy, plus(received.get(ccy) ?? 0, p.amount));
     }
-    return { items, byId, summary: interestSummary(forSummary, today), received };
+    return { items, byId, cash, summary: interestSummary(forSummary, today), received };
   }, [terms, accounts, balances, today, base, matched]);
 
   const currencies = useMemo(() => {
@@ -89,6 +94,10 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
           <AnimatedToggleGroup variant="secondary" size="sm" items={currencies.map((c) => ({ value: c, label: c }))} value={currency} onValueChange={setCcy} />
         </div>
       )}
+
+      <Planner currency={currency} today={today} cash={cash} focus={focusPlanner}
+        sources={terms.filter((t) => accounts.get(t.accountId)?.currency === currency)
+          .map((t) => ({ deposit: toDeposit(t, currency), rules: rulesOf(t, base), label: nameOf(t) }))} />
 
       <Card>
         <CardContent className="space-y-4 pt-6">

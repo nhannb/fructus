@@ -37,11 +37,21 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
   const openSettings = () => setSettingsOpen(true);
   const [editing, setEditing] = useState<{ open: boolean; term?: Term }>({ open: false });
   const [view, setView] = useState<View>('table');
+  const [plannerTick, setPlannerTick] = useState(0);
   const saveSettings = useSaveSettings(ctx);
   const d = q.data;
 
+  const needMoney = () => {
+    setView('liquidity');
+    setPlannerTick((n) => n + 1);
+  };
   const actions = (
     <div className="flex gap-2">
+      {Boolean(d?.terms.length) && (
+        <Button variant="secondary" size={isMobile ? 'icon' : 'default'} aria-label="Need money?" onClick={needMoney}>
+          <Icons.HandCoins className={isMobile ? 'h-4 w-4' : 'me-2 h-4 w-4'} />{!isMobile && 'Need money?'}
+        </Button>
+      )}
       <Button variant="outline" size={isMobile ? 'icon' : 'default'} aria-label="Settings" onClick={() => openSettings()} disabled={!d}>
         {isMobile ? <Icons.Settings className="h-4 w-4" /> : 'Settings'}
       </Button>
@@ -65,7 +75,7 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
               </div>
             )}
             <Deposits ctx={ctx} data={d} view={view} isMobile={isMobile} onEdit={(term) => setEditing({ open: true, term })}
-              onSettings={() => openSettings()} />
+              onSettings={() => openSettings()} plannerTick={plannerTick} />
             <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms}
               currencies={[...new Set(d.terms.map((t) => d.accounts.find((a) => a.id === t.accountId)?.currency).filter((c): c is string => Boolean(c)))]}
               onSave={(s) => saveSettings.mutate(s)} />
@@ -99,8 +109,8 @@ function TermEditor({ ctx, data, open, term, onOpenChange }: { ctx: AddonContext
   );
 }
 
-function Deposits({ ctx, data, view, isMobile, onEdit, onSettings }: {
-  ctx: AddonContext; data: DepositsData; view: View; isMobile: boolean; onEdit: (t: Term) => void; onSettings: () => void;
+function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, plannerTick }: {
+  ctx: AddonContext; data: DepositsData; view: View; isMobile: boolean; onEdit: (t: Term) => void; onSettings: () => void; plannerTick: number;
 }) {
   const save = useSaveTerms(ctx);
   const record = useRecordInterest(ctx);
@@ -181,7 +191,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings }: {
       )}
 
       {view === 'liquidity' ? (
-        <LiquidityView terms={terms} accounts={byId} balances={balances} today={today} base={BASE} matched={matched} inflation={settings.inflation} onSetInflation={onSettings}
+        <LiquidityView terms={terms} accounts={byId} balances={balances} today={today} base={BASE} matched={matched} inflation={settings.inflation} onSetInflation={onSettings} focusPlanner={plannerTick}
           fields={settings.fields} templateName={templateName} baseCurrency={data.baseCurrency} />
       ) : (
         [...new Set(terms.map((t) => t.accountId))].map((accountId) => {
