@@ -1,0 +1,159 @@
+// The add-on's side of the interest engine. The maths is @fructus/engine (exact decimals, no host in it); this file
+// maps the add-on's stored terms onto it and gives the UI plain numbers. Amounts are rounded by the engine (to the
+// rule's decimals) before they become numbers here, and sums of them go through `total`, so no precision is lost.
+//
+// Interest here is a projection. What the bank really paid is an INTEREST activity in Wealthfolio, which the add-on
+// matches to the payment it expected (matching.ts).
+import {
+  apy as apyD, calculate, dec, interestBetween as interestD, isDate, maturityOf, mergeRules, sum,
+  schedule as scheduleD, yearFraction as yearFractionD, type CalculationResult, type DayCount, type Deposit, type RuleSnapshot, type Rules
+} from '@fructus/engine';
+
+export { monthsHeld } from '@fructus/engine';
+export type { Compounding, DayCount, EarlyRule, Payout, Rules } from '@fructus/engine';
+
+export interface HistoryEntry {
+  start: string;
+  months: number;
+  amount: number;
+  rate: number;
+  paid: number | null;
+}
+
+/** A term as the add-on stores it (add-on storage, key `terms`). */
+export interface Term {
+  id: string;
+  accountId: string;
+  amount: number;
+  /** Nominal yearly rate, %. */
+  rate: number;
+  start: string;
+  months: number;
+  /** A template id, or 'custom' for rules of its own (settings.ts). */
+  templateId?: string;
+  /** The term's rules: its own when Custom; filled in from its template before the engine sees it. */
+  rules?: Partial<Rules>;
+  /** Your fields (Bank, Note, …) by field id. */
+  fields?: Record<string, string>;
+  history?: HistoryEntry[];
+  /**
+   * For a built-in template: the engine rule version and rules the term was made with. A later version of the rule
+   * doesn't change the term's figures; moving to it is a choice (settings.ts).
+   */
+  snapshot?: RuleSnapshot;
+}
+
+export interface Payment {
+  termId: string;
+  accountId: string;
+  date: string;
+  gross: number;
+  net: number;
+  final: boolean;
+}
+
+export const rulesOf = (t: Term, base: Rules): Rules => mergeRules(base, t.rules);
+
+/**
+ * The exact sum of amounts the UI holds as numbers. Each amount is already rounded (whole units or cents), but adding
+ * binary floating-point numbers can still drift (0.1 + 0.2 ≠ 0.3); the sum is done in decimal and converted once.
+ */
+export const total = (xs: Iterable<number | string>): number => sum([...xs].map(String)).toNumber();
+/** a + b in decimal. */
+export const plus = (a: number | string, b: number | string): number => dec(String(a)).plus(dec(String(b))).toNumber();
+
+/** The engine's view of a term. The currency is the account's; XXX ("no currency") where the caller has none. */
+export const toDeposit = (t: Term, currency = 'XXX'): Deposit =>
+  ({ id: t.id, principal: t.amount, ratePct: t.rate, start: t.start, months: t.months, currency });
+
+export const yearFraction = (a: string, b: string, dc: DayCount): number => yearFractionD(a, b, dc).toNumber();
+export const interestBetween = (principal: number, ratePct: number, a: string, b: string, r: Rules): number =>
+  interestD(principal, ratePct, a, b, r).toNumber();
+export const apy = (ratePct: number, c: Rules['compounding']): number => apyD(ratePct, c).toNumber();
+export const dueOf = (t: Term) => maturityOf(t);
+
+/** Every payment the bank owes on a term: one at maturity, or one per payout period (the last may be short). */
+export function schedule(t: Term, base: Rules): Payment[] {
+  return scheduleD(toDeposit(t), rulesOf(t, base)).map((p) => ({
+    termId: t.id, accountId: t.accountId, date: p.date, gross: p.gross.toNumber(), net: p.net.toNumber(), final: p.final
+  }));
+}
+
+export interface Figures {
+  due: string;
+  termDays: number;
+  daysLeft: number;
+  /** Interest earned up to `today`, before tax (paid out already or not). */
+  earned: number;
+  earnedNet: number;
+  /** All the interest of the term, before and after tax. */
+  atMaturity: number;
+  atMaturityNet: number;
+  /** What breaking the term today would pay in interest, after tax (can be below 0 under a months-of-interest penalty). */
+  ifBrokenToday: number;
+  apy: number;
+  state: 'upcoming' | 'running' | 'due';
+}
+
+/** The full engine result, with its breakdown and assumptions. */
+export const calculation = (t: Term, today: string, base: Rules, currency?: string): CalculationResult =>
+  calculate(toDeposit(t, currency), rulesOf(t, base), today);
+
+export function figures(t: Term, today: string, base: Rules): Figures {
+  const c = calculation(t, today, base);
+  return {
+    due: c.maturity,
+    termDays: c.termDays,
+    daysLeft: c.daysLeft,
+    earned: c.accrued.gross.toNumber(),
+    earnedNet: c.accrued.net.toNumber(),
+    atMaturity: c.expected.gross.toNumber(),
+    atMaturityNet: c.expected.net.toNumber(),
+    ifBrokenToday: c.earlyWithdrawal.net.toNumber(),
+    apy: c.apyPct.toNumber(),
+    state: c.state === 'matured' ? 'due' : c.state
+  };
+}
+
+/** The values a field already has, each once (first spelling kept), sorted: suggestions for the form. */
+export function fieldValues(terms: Term[], field: string): string[] {
+  const seen = new Map<string, string>();
+  for (const t of terms) {
+    const v = t.fields?.[field]?.trim();
+    if (v && !seen.has(v.toLowerCase())) seen.set(v.toLowerCase(), v);
+  }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b));
+}
+
+export interface TermInput {
+  accountId?: string;
+  amount?: string | number;
+  rate?: string | number;
+  start?: string;
+  months?: string | number;
+  templateId?: string;
+  /** Only for templateId 'custom'. */
+  rules?: Rules;
+  fields?: Record<string, string>;
+}
+
+/** A term from the form, or the reasons it is refused. Blank is never read as 0. Fields are checked by settings.ts. */
+export function parseTerm(input: TermInput, accountIds: string[], id: string, history: HistoryEntry[] = []):
+  { term: Term; errors?: undefined } | { errors: string[]; term?: undefined } {
+  const num = (x: unknown) => (String(x ?? '').trim() === '' ? NaN : Number(x));
+  const errors: string[] = [];
+  const amount = num(String(input.amount ?? '').replace(/[,\s_]/g, ''));
+  const rate = num(String(input.rate ?? '').replace(',', '.'));
+  const months = num(input.months);
+  if (!input.accountId || !accountIds.includes(input.accountId)) errors.push('Pick an account.');
+  if (!(amount > 0)) errors.push('Amount: a number above 0.');
+  if (!(rate >= 0 && rate < 100)) errors.push('Rate: a yearly % from 0 to 100.');
+  if (!isDate(input.start)) errors.push('Start: a date.');
+  if (!(Number.isInteger(months) && months >= 1 && months <= 600)) errors.push('Term: whole months, 1 to 600.');
+  if (!input.templateId) errors.push('Pick a template.');
+  if (errors.length) return { errors };
+  const fields = Object.fromEntries(Object.entries(input.fields ?? {}).map(([k, v]) => [k, String(v).trim()]).filter(([, v]) => v));
+  const term: Term = { id, accountId: input.accountId!, amount, rate, start: input.start!, months, templateId: input.templateId, fields, history };
+  if (input.templateId === 'custom' && input.rules) term.rules = input.rules;
+  return { term };
+}

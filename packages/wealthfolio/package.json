@@ -19,7 +19,7 @@
     "bundle": "npm run clean && npm run build && npm run package",
     "lint": "tsc --noEmit",
     "type-check": "tsc --noEmit",
-    "test": "node dev/check-classes.mjs",
+    "test": "node --test src/lib/ && node dev/check-classes.mjs",
     "check": "tsc --noEmit && npm test",
     "check:classes": "node dev/check-classes.mjs"
   },
