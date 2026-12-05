@@ -1,0 +1,28 @@
+{
+  "name": "fructus",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fructus: fixed-term deposits and exact interest for Wealthfolio. An interest engine, a declarative rule language and the Fructus Cash & Deposits add-on.",
+  "type": "module",
+  "workspaces": [
+    "packages/engine",
+    "packages/wealthfolio"
+  ],
+  "scripts": {
+    "check": "npm run type-check && npm test",
+    "test": "npm test --workspaces",
+    "type-check": "npm run type-check --workspaces",
+    "build": "npm run build -w fructus-wealthfolio",
+    "bundle": "npm run bundle -w fructus-wealthfolio"
+  },
+  "license": "MIT",
+  "author": "nhannb",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nhannb/fructus.git"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "homepage": "https://github.com/nhannb/fructus"
+}

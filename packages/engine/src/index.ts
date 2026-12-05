@@ -1,0 +1,3 @@
+// @fructus/engine: interest on term deposits, independent of any host application.
+// It calculates and explains; it never moves principal or creates, changes or deletes a host's transactions.
+export {};

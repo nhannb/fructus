@@ -1,0 +1,53 @@
+{
+  "id": "term-deposits",
+  "name": "Fructus Cash & Deposits",
+  "version": "0.3.4",
+  "description": "Fixed-term deposits on your Wealthfolio cash accounts.",
+  "author": "nhannb",
+  "main": "dist/addon.js",
+  "sdkVersion": "3.13.1",
+  "minWealthfolioVersion": "3.13.0",
+  "enabled": true,
+  "contributes": {
+    "routes": [
+      {
+        "id": "term-deposits"
+      }
+    ],
+    "links": {
+      "sidebar": [
+        {
+          "id": "term-deposits",
+          "route": "term-deposits",
+          "label": "Deposits",
+          "icon": "piggy-bank",
+          "order": 60
+        }
+      ]
+    }
+  },
+  "hostDependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@wealthfolio/addon-sdk": "^3.13.1",
+    "@wealthfolio/ui": "^3.13.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.7.0"
+  },
+  "permissions": [],
+  "keywords": [
+    "wealthfolio",
+    "addon",
+    "deposits",
+    "term deposit",
+    "fixed deposit",
+    "CD",
+    "interest",
+    "savings"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/nhannb/fructus",
+  "repository": "https://github.com/nhannb/fructus"
+}

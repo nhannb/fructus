@@ -1,0 +1,65 @@
+{
+  "name": "fructus-wealthfolio",
+  "version": "0.3.4",
+  "description": "Fructus Cash & Deposits: the Wealthfolio add-on for fixed-term deposits, built on @fructus/engine",
+  "private": true,
+  "type": "module",
+  "main": "dist/addon.js",
+  "keywords": [
+    "wealthfolio",
+    "addon"
+  ],
+  "license": "MIT",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite build --watch",
+    "dev:server": "wealthfolio-addon dev",
+    "clean": "rm -rf dist",
+    "package": "cd dist && rm -f *.zip && cp ../manifest.json ../README.md ../../../LICENSE . && mkdir -p dist && cp addon.js dist/ && zip -q -r $npm_package_name-$npm_package_version.zip manifest.json dist/addon.js README.md LICENSE && rm -rf manifest.json README.md LICENSE dist",
+    "bundle": "npm run clean && npm run build && npm run package",
+    "lint": "tsc --noEmit",
+    "type-check": "tsc --noEmit",
+    "test": "node dev/check-classes.mjs",
+    "check": "tsc --noEmit && npm test",
+    "check:classes": "node dev/check-classes.mjs"
+  },
+  "dependencies": {
+    "@fructus/engine": "0.1.0"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.90.0",
+    "@wealthfolio/addon-sdk": "^3.13.1",
+    "@wealthfolio/ui": "^3.13.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "recharts": "^3.7.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.13",
+    "@tanstack/react-query": "^5.90.20",
+    "@tanstack/react-table": "^8.21.3",
+    "@types/node": "^20.0.0",
+    "@types/react": "^19.2.13",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.0.2",
+    "@wealthfolio/addon-dev-tools": "^3.13.1",
+    "@wealthfolio/addon-sdk": "^3.13.1",
+    "@wealthfolio/ui": "^3.13.1",
+    "date-fns": "^4.1.0",
+    "lucide-react": "^1.70.0",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "recharts": "^3.7.0",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^5.9.2",
+    "vite": "^7.1.5"
+  },
+  "author": "nhannb",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nhannb/fructus.git",
+    "directory": "packages/wealthfolio"
+  }
+}

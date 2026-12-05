@@ -1,0 +1,23 @@
+{
+  "name": "@fructus/engine",
+  "version": "0.1.0",
+  "description": "Portable interest engine for savings accounts and term deposits: exact decimals, day counts, compounding, payouts, tax, early withdrawal. No host application, no I/O.",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "node --test src/",
+    "type-check": "tsc --noEmit",
+    "check": "tsc --noEmit && node --test src/"
+  },
+  "dependencies": {
+    "decimal.js": "^10.6.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.9.2"
+  },
+  "license": "MIT"
+}
