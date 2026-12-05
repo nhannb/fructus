@@ -1,0 +1,66 @@
+# Changelog
+
+All notable changes to the Fructus Cash & Deposits add-on are recorded here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org)
+as described in the [release process](docs/development/release-process.md). Versions 0.2 and 0.3 were test builds
+and were not published; their changes are listed under *Unreleased*.
+
+## Unreleased
+
+### Added
+
+- **Interest engine** `@fructus/engine`: exact decimal arithmetic in place of floating point, with a calculation
+  breakdown and the assumptions behind every figure. Every figure of version 0.1 is unchanged.
+- **Rule language**: interest rules and product presets as strictly validated JSON rule packs (schema version 1),
+  with executable worked examples, `npm run validate-rules`, and a specification.
+- **Built-in templates** for 20 products in 12 countries and two generic templates, replacing the 0.1 country presets.
+- **Rule snapshots**: every term keeps the rules it was made with. A newer version of a built-in or own template never
+  changes an existing term; **Update rules to vN…** moves one term explicitly, after a side-by-side comparison.
+- **Template library** (Settings → Templates): search, add and remove built-ins; create, duplicate, edit and delete
+  own templates; import and export rule packs, with a review of each rule before it is added.
+- **Add term** wizard in three steps: product, deposit details, review.
+- **Liquidity** view: available, restricted and locked money per currency; the maturity ladder; a maturity timeline;
+  money coming in by month; timing notes; expected, accrued and received interest; yield after tax and after an
+  inflation rate the user sets.
+- **What if I withdraw early…**: a simulation of a full or partial early withdrawal, with the contract's access rules
+  and charges reported apart from interest.
+- **Need money?**: an emergency withdrawal planner that proposes the lowest-cost way to raise an amount by a date.
+- **Record interest, once**: a posted INTEREST activity has a deterministic identifier, a metadata reference and an
+  entry in a posting log, so the same payment is never recorded twice.
+- **Custom fields** (text, number, date, choice), shown as columns or not; the deposit-insurance check groups by any
+  field.
+- **CSV export** of terms and of payments.
+- A narrow-screen layout with cards instead of the table.
+- A rounding setting in the rule editor (*Each payment rounded to*), so own templates can calculate to the cent.
+
+### Changed
+
+- The add-on is named **Fructus Cash & Deposits**; the release file is `fructus-wealthfolio-<version>.zip`. The
+  add-on identifier stays `term-deposits`, so stored terms and settings carry over.
+- Editing an own template no longer changes the figures of terms that already use it.
+- New permissions: Settings `get` (base currency, first visit) and Files `openSaveDialog` (export).
+
+### Fixed
+
+- Numeric columns were not right-aligned inside Wealthfolio (its stylesheet has no `text-right`).
+- Sums of amounts in the add-on use decimal arithmetic.
+- Rule validation refuses impossible dates, negative principals and limits, and share-of-term steps above 100 %.
+
+### Upgrade notes
+
+Data from 0.1 is upgraded on first load without changing any figure: the country preset becomes the matching built-in
+template (or an own template with the old rules), bank and note become custom fields, and terms with their own rules
+become Custom. Terms on own templates receive a rule snapshot of the template as it is at that moment.
+
+## 0.1.0 (2026-12-05)
+
+First release, as "Term Deposits for Wealthfolio".
+
+- Terms on cash accounts: bank, amount, rate, start, months, note; add, edit, delete.
+- Interest rules: simple or compound, Actual/365, Actual/360 or 30/360, paid at maturity or periodically, tax
+  withheld, early-withdrawal rule; country presets (VN, JP, KR, CN, TW, HK, SG, US, generic), per-term overrides.
+- Earned so far, at maturity (net of tax), APY, value if broken today, days left, next maturity.
+- INTEREST activities matched to each payment due; paid, waiting or late; missed periodic payouts.
+- Renew with interest, renew principal at a new rate, or close; renewal history.
+- Warnings: terms above an account's balance; deposits at one bank above the insured limit.
+- Optional: record a due payment as an INTEREST activity.

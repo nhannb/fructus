@@ -10,9 +10,10 @@
     "apps/playground"
   ],
   "scripts": {
-    "check": "npm run type-check && npm test && npm run build -w @fructus/playground",
+    "check": "npm run type-check && npm test && npm run build -w @fructus/playground && npm run check:docs",
     "test": "npm test --workspaces",
     "type-check": "npm run type-check --workspaces",
+    "check:docs": "node scripts/check-docs.mjs",
     "validate-rules": "node packages/engine/scripts/validate-rules.ts",
     "build": "npm run build -w fructus-wealthfolio",
     "bundle": "npm run bundle -w fructus-wealthfolio",
