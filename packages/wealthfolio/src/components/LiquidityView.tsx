@@ -1,0 +1,168 @@
+// When your money comes free: a short summary by class (available, restricted, locked, from each term's own
+// withdrawal terms), principal by when it becomes available, a timeline of every running term, and timing notes.
+// Per currency; every figure is also written out, so nothing depends on reading a bar. The figures are
+// @fructus/engine's.
+import { AmountDisplay, AnimatedToggleGroup, Card, CardContent, CardHeader, CardTitle, Progress } from '@wealthfolio/ui';
+import { cashItem, classify, interestSummary, ladder, notes, overview, type LiquidityItem } from '@fructus/engine';
+import { useMemo, useState } from 'react';
+import { plus, rulesOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
+import type { Paid } from '../lib/matching.ts';
+import type { FieldDef } from '../lib/settings.ts';
+import type { Account } from '../hooks/useDeposits.ts';
+import { ComingIn, fitSpan } from './ComingIn.tsx';
+import { InflationCard } from './InflationCard.tsx';
+import { CLASS, pct } from './liquidity-format.ts';
+import { MaturityTimeline } from './MaturityTimeline.tsx';
+
+interface Props {
+  terms: Term[];
+  accounts: Map<string, Account>;
+  balances: Map<string, number>;
+  today: string;
+  base: Rules;
+  matched: Map<string, Paid>;
+  fields: FieldDef[];
+  templateName: (t: Term) => string;
+  baseCurrency?: string;
+  /** Inflation you assume, % a year, by currency (settings). */
+  inflation?: Record<string, number>;
+  /** Opens Settings where the inflation is set. */
+  onSetInflation: () => void;
+}
+
+export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, baseCurrency, inflation, onSetInflation }: Props) {
+  const first = fields.find((f) => f.column);
+  const nameOf = (t: Term) => (first && t.fields?.[first.id]) || templateName(t);
+
+  const { items, byId, summary, received } = useMemo(() => {
+    const byId = new Map<string, Term>();
+    const items: LiquidityItem[] = [];
+    const inTerms = new Map<string, number>();
+    const forSummary = [];
+    for (const t of terms) {
+      const ccy = accounts.get(t.accountId)?.currency;
+      if (!ccy) continue;
+      byId.set(t.id, t);
+      items.push(classify(toDeposit(t, ccy), rulesOf(t, base), today));
+      forSummary.push({ deposit: toDeposit(t, ccy), rules: rulesOf(t, base) });
+      inTerms.set(t.accountId, plus(inTerms.get(t.accountId) ?? 0, t.amount));
+    }
+    // The account balance includes the terms on it; what is left over is cash, available now.
+    for (const [id, a] of accounts) {
+      const left = plus(balances.get(id) ?? 0, -(inTerms.get(id) ?? 0));
+      if (left > 0) {
+        items.push(cashItem({ id: `cash:${id}`, currency: a.currency, amount: String(left), reason: `Cash on ${a.name}, outside terms` }, today));
+      }
+    }
+    const received = new Map<string, number>();
+    for (const [key, p] of matched) {
+      const t = byId.get(key.split('|')[0]);
+      const ccy = t && accounts.get(t.accountId)?.currency;
+      if (ccy) received.set(ccy, plus(received.get(ccy) ?? 0, p.amount));
+    }
+    return { items, byId, summary: interestSummary(forSummary, today), received };
+  }, [terms, accounts, balances, today, base, matched]);
+
+  const currencies = useMemo(() => {
+    const list = overview(items).sort((a, b) => b.total.cmp(a.total)).map((o) => o.currency);
+    return baseCurrency && list.includes(baseCurrency) ? [baseCurrency, ...list.filter((c) => c !== baseCurrency)] : list;
+  }, [items, baseCurrency]);
+  const [picked, setCcy] = useState<string>();
+  const [span, setSpan] = useState<number>();
+  const currency = picked && currencies.includes(picked) ? picked : currencies[0];
+  if (!currency) return <p className="text-muted-foreground text-sm">No terms on accounts with a currency yet.</p>;
+
+  const mine = items.filter((i) => i.currency === currency);
+  const o = overview(mine)[0];
+  const total = o.total.toNumber();
+  const rungs = ladder(mine, today).get(currency)!;
+  const s = summary.find((x) => x.currency === currency);
+  const timing = notes(mine, today);
+  const running = mine
+    .filter((i) => byId.has(i.depositId) && byId.get(i.depositId)!.start <= today && i.freeOn > today)
+    .sort((a, b) => a.freeOn.localeCompare(b.freeOn));
+
+  return (
+    <div className="space-y-6">
+      {currencies.length > 1 && (
+        <div className="flex justify-end">
+          <AnimatedToggleGroup variant="secondary" size="sm" items={currencies.map((c) => ({ value: c, label: c }))} value={currency} onValueChange={setCcy} />
+        </div>
+      )}
+
+      <Card>
+        <CardContent className="space-y-4 pt-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            {(['available', 'restricted', 'locked'] as const).map((k) => (
+              <div key={k}>
+                <div className="text-muted-foreground flex items-center gap-2 text-sm">
+                  <span className={`inline-block size-2.5 rounded-full ${CLASS[k].bg}`} />
+                  {CLASS[k].label} · {pct(o[k].toNumber(), total)}%
+                </div>
+                <AmountDisplay value={o[k].toNumber()} currency={currency} className="text-xl font-semibold tabular-nums" />
+                <div className="text-muted-foreground text-xs">{CLASS[k].what}</div>
+              </div>
+            ))}
+          </div>
+          <div className="flex h-2 w-full overflow-hidden rounded-full" role="img"
+            aria-label={(['available', 'restricted', 'locked'] as const).map((k) => `${CLASS[k].label} ${pct(o[k].toNumber(), total)}%`).join(', ')}>
+            {(['available', 'restricted', 'locked'] as const).map((k) => (
+              <div key={k} className={CLASS[k].bg} style={{ width: `${(o[k].toNumber() / Math.max(total, 1)) * 100}%` }} />
+            ))}
+          </div>
+          {s && (
+            <div className="text-muted-foreground flex flex-wrap gap-x-6 gap-y-1 text-sm tabular-nums">
+              <span>Expected interest <AmountDisplay value={s.expectedNet.toNumber()} currency={currency} className="text-foreground" /></span>
+              <span>Accrued so far <AmountDisplay value={s.accruedNet.toNumber()} currency={currency} className="text-foreground" /></span>
+              <span>Received <AmountDisplay value={received.get(currency) ?? 0} currency={currency} className="text-foreground" /></span>
+              {s.averageRatePct && <span>Average rate <span className="text-foreground">{s.averageRatePct.toDecimalPlaces(2).toString()}%</span></span>}
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      {s?.averageNetYieldPct && (
+        <InflationCard currency={currency} yieldPct={s.averageNetYieldPct} inflationPct={inflation?.[currency]} onSet={onSetInflation} />
+      )}
+
+      <Card>
+        <CardHeader className="pb-2">
+          <CardTitle className="text-base">When does your money become available?</CardTitle>
+          <p className="text-muted-foreground text-sm">Principal by when it can be had without cost · {currency}</p>
+        </CardHeader>
+        <CardContent>
+          <ul className="space-y-4">
+            {rungs.map((r) => (
+              <li key={r.id} className="space-y-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  <span className="text-sm">{r.label}</span>
+                  <span className="ms-auto flex items-baseline gap-2 tabular-nums">
+                    <span className="text-muted-foreground text-xs">{r.count ? `${r.count} · ${pct(r.principal.toNumber(), total)}%` : ''}</span>
+                    <AmountDisplay value={r.principal.toNumber()} currency={currency} className="text-sm font-medium" />
+                  </span>
+                </div>
+                <Progress value={(r.principal.toNumber() / Math.max(total, 1)) * 100} className="h-2" aria-label={`${r.label}: ${pct(r.principal.toNumber(), total)}%`} />
+              </li>
+            ))}
+          </ul>
+          <p className="text-muted-foreground mt-4 text-xs">Restricted money counts at its maturity: taking it out sooner costs something.</p>
+        </CardContent>
+      </Card>
+
+      <MaturityTimeline items={running} terms={byId} today={today} currency={currency} nameOf={nameOf} />
+
+      <ComingIn terms={terms.filter((t) => accounts.get(t.accountId)?.currency === currency)} today={today} base={base} matched={matched}
+        currency={currency} months={span ?? fitSpan(running, today)} onMonths={setSpan} nameOf={nameOf} />
+
+      {timing.length > 0 && (
+        <Card>
+          <CardHeader className="pb-2"><CardTitle className="text-base">Timing</CardTitle></CardHeader>
+          <CardContent>
+            <ul className="space-y-1 text-sm">{timing.map((n) => <li key={n.kind}>{n.message}</li>)}</ul>
+            <p className="text-muted-foreground mt-2 text-xs">For information, not advice.</p>
+          </CardContent>
+        </Card>
+      )}
+    </div>
+  );
+}

@@ -1,11 +1,12 @@
 import type { AddonContext } from '@wealthfolio/addon-sdk';
 import {
-  AmountDisplay, Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent,
+  AmountDisplay, AnimatedToggleGroup, Badge, Button, Card, CardContent, CardHeader, CardTitle, Dialog, DialogContent,
   DialogDescription, DialogFooter, DialogHeader, DialogTitle, Icons, Page, PageContent, PageHeader, useIsMobile
 } from '@wealthfolio/ui';
 import { daysBetween, today as todayIn } from '@fructus/engine';
 import { useMemo, useState } from 'react';
 import { AccountTable } from '../components/AccountTable.tsx';
+import { LiquidityView } from '../components/LiquidityView.tsx';
 import { RenewDialog } from '../components/RenewDialog.tsx';
 import { SettingsDialog } from '../components/SettingsDialog.tsx';
 import { SummaryCards } from '../components/SummaryCards.tsx';
@@ -26,6 +27,7 @@ import { CUSTOM, resolved, rulesFor, upgradeRule, withSnapshot, type Settings } 
 import { BUILT_IN, templateOf } from '../lib/templates.ts';
 
 // The engine merges each term's rules over a base; terms come with their rules resolved, so the base is never used.
+type View = 'table' | 'liquidity';
 const BASE = BUILT_IN[0].rules;
 
 export function DepositsPage({ ctx }: { ctx: AddonContext }) {
@@ -34,6 +36,7 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const openSettings = () => setSettingsOpen(true);
   const [editing, setEditing] = useState<{ open: boolean; term?: Term }>({ open: false });
+  const [view, setView] = useState<View>('table');
   const saveSettings = useSaveSettings(ctx);
   const d = q.data;
 
@@ -55,8 +58,16 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
         {q.error && <p className="text-destructive text-sm">Could not load: {(q.error as Error).message}</p>}
         {d && (
           <>
-            <Deposits ctx={ctx} data={d} isMobile={isMobile} onEdit={(term) => setEditing({ open: true, term })} />
+            {d.terms.length > 0 && (
+              <div className="mb-4 flex justify-end">
+                <AnimatedToggleGroup variant="secondary" size={isMobile ? 'xs' : 'sm'} value={view} onValueChange={setView}
+                  items={[{ value: 'table', label: 'Terms' }, { value: 'liquidity', label: 'Liquidity' }]} />
+              </div>
+            )}
+            <Deposits ctx={ctx} data={d} view={view} isMobile={isMobile} onEdit={(term) => setEditing({ open: true, term })}
+              onSettings={() => openSettings()} />
             <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms}
+              currencies={[...new Set(d.terms.map((t) => d.accounts.find((a) => a.id === t.accountId)?.currency).filter((c): c is string => Boolean(c)))]}
               onSave={(s) => saveSettings.mutate(s)} />
             <TermEditor ctx={ctx} data={d} open={editing.open} term={editing.term} onOpenChange={(open) => setEditing({ open })} />
           </>
@@ -88,8 +99,8 @@ function TermEditor({ ctx, data, open, term, onOpenChange }: { ctx: AddonContext
   );
 }
 
-function Deposits({ ctx, data, isMobile, onEdit }: {
-  ctx: AddonContext; data: DepositsData; isMobile: boolean; onEdit: (t: Term) => void;
+function Deposits({ ctx, data, view, isMobile, onEdit, onSettings }: {
+  ctx: AddonContext; data: DepositsData; view: View; isMobile: boolean; onEdit: (t: Term) => void; onSettings: () => void;
 }) {
   const save = useSaveTerms(ctx);
   const record = useRecordInterest(ctx);
@@ -159,7 +170,7 @@ function Deposits({ ctx, data, isMobile, onEdit }: {
         </Card>
       </div>
 
-      {pastDue.length > 0 && (
+      {view === 'table' && pastDue.length > 0 && (
         <Card className="border-destructive">
           <CardContent className="p-4 text-sm">
             {pastDue.length === 1 ? 'A payment is' : `${pastDue.length} payments are`} past due with no interest recorded:{' '}
@@ -169,7 +180,11 @@ function Deposits({ ctx, data, isMobile, onEdit }: {
         </Card>
       )}
 
-      {[...new Set(terms.map((t) => t.accountId))].map((accountId) => {
+      {view === 'liquidity' ? (
+        <LiquidityView terms={terms} accounts={byId} balances={balances} today={today} base={BASE} matched={matched} inflation={settings.inflation} onSetInflation={onSettings}
+          fields={settings.fields} templateName={templateName} baseCurrency={data.baseCurrency} />
+      ) : (
+        [...new Set(terms.map((t) => t.accountId))].map((accountId) => {
           const acct = byId.get(accountId);
           const ccy = acct?.currency ?? '';
           const c = cover.get(accountId)!;
@@ -202,7 +217,8 @@ function Deposits({ ctx, data, isMobile, onEdit }: {
               </CardContent>
             </Card>
           );
-        })}
+        })
+      )}
 
       <p className="text-muted-foreground text-xs">
         Interest here is a forecast by each term’s rules. Net worth counts it only once the bank’s interest is in Wealthfolio as an Interest

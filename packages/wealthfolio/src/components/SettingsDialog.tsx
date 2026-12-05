@@ -7,6 +7,7 @@ import { describe } from '../lib/describe.ts';
 import type { Term } from '../lib/engine.ts';
 import { templateList, type Settings } from '../lib/settings.ts';
 import { BUILT_IN, COUNTRIES, type Template } from '../lib/templates.ts';
+import { InflationSettings } from './InflationSettings.tsx';
 import { Select } from './RulesFields.tsx';
 
 interface Props {
@@ -15,9 +16,11 @@ interface Props {
   settings: Settings;
   terms: Term[];
   onSave: (s: Settings) => void;
+  /** Currencies your terms are in (for the inflation inputs). */
+  currencies: string[];
 }
 
-export function SettingsDialog({ open, onOpenChange, settings, terms, onSave }: Props) {
+export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, currencies }: Props) {
   const [s, setS] = useState(settings);
   useEffect(() => {
     if (open) {
@@ -58,6 +61,7 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave }: 
                 </span>
               </span>
             </label>
+            <InflationSettings currencies={currencies} value={s.inflation} onChange={(inflation) => set({ inflation })} />
         </div>
 
         <DialogFooter>
