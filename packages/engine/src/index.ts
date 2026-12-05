@@ -2,5 +2,8 @@
 // It calculates and explains; it never moves principal or creates, changes or deletes a host's transactions.
 export * from './dates.ts';
 export * from './decimal.ts';
+export * from './money.ts';
 export * from './rules.ts';
+export * from './daycount.ts';
+export * from './interest.ts';
 export * from './rule-schema.ts';
