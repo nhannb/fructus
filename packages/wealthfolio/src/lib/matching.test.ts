@@ -1,0 +1,39 @@
+// Received interest matched to expected payments, and term status (matching.ts).
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { schedule, type Term } from './engine.ts';
+import { matchPayments, missedPayouts, status } from './matching.ts';
+import { templateOf } from './templates.ts';
+
+const VN = templateOf('vn-maturity').rules;
+const t: Term = { id: 't1', accountId: 'a', fields: { bank: 'Bank A' }, amount: 100_000_000, rate: 5.5, start: '2026-06-01', months: 12 };
+
+const paid = [
+  { id: 'p1', accountId: 'a', date: '2027-06-01', amount: 5_500_000 },
+  { id: 'p2', accountId: 'a', date: '2027-06-02', amount: 5_400_000 },
+  { id: 'p3', accountId: 'b', date: '2027-06-01', amount: 5_500_000 },
+  { id: 'far', accountId: 'a', date: '2027-08-01', amount: 5_500_000 }
+];
+
+test('matching: each payment takes the INTEREST on its account near its date, closest in amount, once', () => {
+  const twins = [t, { ...t, id: 't2' }];
+  const pays = twins.flatMap((x) => schedule(x, VN));
+  const m = matchPayments(pays, paid, '2027-06-05');
+  assert.equal(m.get('t1|2027-06-01')!.id, 'p1');
+  assert.equal(m.get('t2|2027-06-01')!.id, 'p2');
+  assert.equal(matchPayments(schedule(t, VN), paid, '2027-05-01').size, 0, 'nothing due yet');
+  assert.equal(matchPayments(schedule(t, VN), [paid[3]], '2027-09-01').size, 0, 'two months late is not this payment');
+  const jp = { ...VN, taxPct: 20 };
+  assert.equal(matchPayments(schedule(t, jp), [{ ...paid[0], id: 'n', amount: 4_400_000 }], '2027-06-05').size, 1, 'net of tax matches too');
+});
+
+test('status: upcoming, running, paid, waiting, late; missed periodic payouts are listed', () => {
+  const none = new Map();
+  assert.equal(status(t, '2026-05-01', VN, none), 'upcoming');
+  assert.equal(status(t, '2026-12-05', VN, none), 'running');
+  assert.equal(status(t, '2027-06-03', VN, matchPayments(schedule(t, VN), paid, '2027-06-03')), 'paid');
+  assert.equal(status(t, '2027-06-08', VN, none), 'waiting');
+  assert.equal(status(t, '2027-06-09', VN, none), 'late');
+  const q = { ...VN, payout: 'quarterly' as const };
+  assert.deepEqual(missedPayouts(t, '2026-12-20', q, none).map((p) => p.date), ['2026-09-01', '2026-12-01']);
+});

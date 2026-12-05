@@ -9,3 +9,6 @@ export * from './interest.ts';
 export * from './rule-schema.ts';
 export * from './builtins.ts';
 export * from './examples.ts';
+export * from './hash.ts';
+export * from './posting.ts';
+export * from './host.ts';

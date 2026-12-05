@@ -36,7 +36,37 @@
     "react-dom": "^19.2.0",
     "recharts": "^3.7.0"
   },
-  "permissions": [],
+  "permissions": [
+    {
+      "category": "accounts",
+      "functions": [
+        "getAll"
+      ],
+      "purpose": "List your cash accounts, where terms are held"
+    },
+    {
+      "category": "portfolio",
+      "functions": [
+        "getLatestValuations"
+      ],
+      "purpose": "Each account's balance, to check its terms fit in it"
+    },
+    {
+      "category": "activities",
+      "functions": [
+        "search",
+        "create"
+      ],
+      "purpose": "Read Interest activities to match the bank's payments to terms; record a payment as an Interest activity only when you turn that on in the add-on's settings and press its button"
+    },
+    {
+      "category": "settings",
+      "functions": [
+        "get"
+      ],
+      "purpose": "Read your base currency once, to suggest your country's deposit templates on a first visit"
+    }
+  ],
   "keywords": [
     "wealthfolio",
     "addon",
