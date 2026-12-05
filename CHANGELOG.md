@@ -3,9 +3,11 @@
 All notable changes to the Fructus Cash & Deposits add-on are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org)
 as described in the [release process](docs/development/release-process.md). Versions 0.2 and 0.3 were test builds
-and were not published; their changes are listed under *Unreleased*.
+and were not published; their changes are part of 0.4.0.
 
 ## Unreleased
+
+## 0.4.0 (2026-12-06)
 
 ### Added
 
