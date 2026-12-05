@@ -36,9 +36,9 @@ snapshot (`rulesFor` in `packages/wealthfolio/src/lib/settings.ts`), even after 
 | **Create** a template (Settings → Templates → New template, or Duplicate) | A new own template, version 1. | None. |
 | **Edit** an own template | The template is saved. If its calculation parameters changed, its version rises by one. | None: each term keeps its snapshot. A term on an older version shows **Update rules to vN…** in its menu. |
 | **Update a term** to its template's current version | The add-on shows the term's figures under both versions, side by side. On confirmation the term's snapshot is replaced. | Only that term changes, by the user's choice. Interest already recorded in Wealthfolio is not changed. |
-| **Import** a rule pack | After review, each selected preset becomes an own template whose version is the imported rule's version. Identifiers are made unique, so an import never overwrites a template. | None. |
+| **Import** a rule pack | After review, the newest version of each selected rule becomes an own template whose version is the imported rule's version. Identifiers are made unique, so an import never overwrites a template. | None. |
 | **Install a community rule** | The same as Import: a community rule is a pack file. | None. |
-| **Export** own templates | A valid pack with one rule and one preset per template, each at the template's version. | None. |
+| **Export** own templates | A valid pack with one rule per template, at the template's version, with the template's product details. | None. |
 | **Remove** a template | Allowed only when no term uses it and it is not the default for new terms. Built-in templates are removed from the user's list, not deleted. | None. A term whose template has gone keeps its snapshot. |
 | **New built-in version** in an add-on release | Both versions stay in the engine's built-in packs. New terms get the new version. | None. Terms on the older version show **Update rules to vN…**. |
 
@@ -47,10 +47,10 @@ snapshot (`rulesFor` in `packages/wealthfolio/src/lib/settings.ts`), even after 
 A contributor who corrects a built-in rule MUST add a new version and keep the old one:
 
 1. Copy the rule object within its pack file and raise `version` by one in the copy.
-2. Change the copy's calculation parameters.
-3. Point the preset's `rule.version` at the new version.
-4. Add or update the copy's `examples`.
-5. Run `npm test`.
+2. Change the copy's calculation parameters, and move the product metadata (`terms`, `depositInsurance` and the others)
+   to the copy, because the add-on describes the product with the newest version.
+3. Add or update the copy's `examples`.
+4. Run `npm test`.
 
 Example: `de-festgeld` version 2 adds `"access": { "early": "not-allowed" }`; version 1 stays in `de.json` for terms
 created with it.

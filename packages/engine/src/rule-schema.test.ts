@@ -34,18 +34,31 @@ test('validation: unknown fields, unsupported methods and bad values are refused
   assert.equal(({} as Record<string, unknown>).polluted, undefined);
 });
 
-test('packs: schema version, unique ids, presets point at a rule in the pack, size and JSON checked first', () => {
-  const pack = { schemaVersion: 1, rules: [rule()], presets: [{ id: 'p', name: 'P', rule: { id: 'vn-maturity', version: 1 }, terms: [12] }] };
+test('packs: schema version, unique rule versions, only schemaVersion and rules, size and JSON checked first', () => {
+  const pack = { schemaVersion: 1, rules: [rule()] };
   assert.ok(validatePack(pack).ok);
-  assert.ok(validatePack({ ...pack, presets: [{ ...pack.presets[0], keywords: ['FD', 'lãi cuối kỳ'] }] }).ok, 'keywords: other names to search by');
-  assert.match(String((validatePack({ ...pack, presets: [{ ...pack.presets[0], keywords: ['', 'x'.repeat(61)] }] }) as { errors: string[] }).errors), /keywords\[0\][\s\S]*keywords\[1\]/);
   assert.match(String((validatePack({ ...pack, schemaVersion: 2 }) as { errors: string[] }).errors), /schemaVersion/);
   assert.match(String((validatePack({ ...pack, rules: [rule(), rule()] }) as { errors: string[] }).errors), /vn-maturity@1 twice/);
-  const lost = { ...pack, presets: [{ ...pack.presets[0], rule: { id: 'vn-maturity', version: 2 } }] };
-  assert.match(String((validatePack(lost) as { errors: string[] }).errors), /vn-maturity@2 is not in the pack/);
+  assert.ok(validatePack({ ...pack, rules: [rule(), { ...rule(), version: 2 }] }).ok, 'two versions of one rule');
+  assert.match(String((validatePack({ ...pack, presets: [] }) as { errors: string[] }).errors), /pack\.presets: not a known field/);
+  assert.match(String((validatePack({ ...pack, jurisdiction: 'VN' }) as { errors: string[] }).errors), /pack\.jurisdiction: not a known field/);
+  assert.match(errorsOf({ ...rule(), jurisdiction: 'VN' }).join(), /rule\.jurisdiction: not a known field/);
+  assert.match(String((validatePack({ rules: [] }) as { errors: string[] }).errors), /schemaVersion: required/);
   assert.match(String((parsePack('{nope') as { errors: string[] }).errors), /not JSON/);
   assert.match(String((parsePack('x'.repeat(300_000)) as { errors: string[] }).errors), /larger than/);
   assert.ok(parsePack(JSON.stringify(pack)).ok);
+});
+
+test('product metadata on a rule: names, keywords, usual terms, insurance limit, note; checked, never calculated', () => {
+  const product = { localName: 'Tiền gửi có kỳ hạn', keywords: ['FD', 'lãi cuối kỳ'], terms: [12, 6], depositInsurance: { limit: '125000000', currency: 'VND' }, note: 'Varies by bank.' };
+  assert.deepEqual(errorsOf({ ...rule(), ...product }), []);
+  assert.deepEqual(rulesOfDefinition({ ...rule(), ...product }), rulesOfDefinition(rule()), 'metadata never reaches the calculation');
+  assert.match(errorsOf({ ...rule(), keywords: ['', 'x'.repeat(61)] }).join(), /keywords\[0\][\s\S]*keywords\[1\]/);
+  assert.match(errorsOf({ ...rule(), terms: [] }).join(), /terms: at least one/);
+  assert.match(errorsOf({ ...rule(), terms: [0, 1.5] }).join(), /terms\[0\][\s\S]*terms\[1\]/);
+  assert.match(errorsOf({ ...rule(), depositInsurance: { limit: '-1', currency: 'VND' } }).join(), /depositInsurance\.limit: a decimal string, 0 or more/);
+  assert.match(errorsOf({ ...rule(), depositInsurance: { limit: '1', currency: 'dong' } }).join(), /depositInsurance\.currency: an ISO 4217 code/);
+  assert.match(errorsOf({ ...rule(), depositInsurance: { limit: '1' } }).join(), /depositInsurance\.currency: required/);
 });
 
 test('validation: examples need real dates; a share of the term is at most 100%; text and list limits', () => {

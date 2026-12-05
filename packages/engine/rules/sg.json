@@ -1,13 +1,11 @@
 {
   "schemaVersion": 1,
-  "jurisdiction": "SG",
   "rules": [
     {
-      "status": "community",
       "id": "sg-fixed-deposit",
       "version": 1,
       "name": "Fixed deposit",
-      "jurisdiction": "SG",
+      "status": "community",
       "calculation": {
         "method": "simple-interest",
         "dayCount": "act365",
@@ -23,6 +21,22 @@
       "earlyWithdrawal": {
         "kind": "none"
       },
+      "keywords": [
+        "FD",
+        "fixed deposit",
+        "time deposit"
+      ],
+      "terms": [
+        6,
+        3,
+        12,
+        24
+      ],
+      "depositInsurance": {
+        "limit": "100000",
+        "currency": "SGD"
+      },
+      "note": "Simple interest, not taxed for individuals. Withdrawing early usually forfeits the interest, and some banks charge a fee.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -39,33 +53,6 @@
           }
         }
       ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "sg-fixed-deposit",
-      "name": "Fixed deposit",
-      "keywords": [
-        "FD",
-        "fixed deposit",
-        "time deposit"
-      ],
-      "jurisdiction": "SG",
-      "rule": {
-        "id": "sg-fixed-deposit",
-        "version": 1
-      },
-      "terms": [
-        6,
-        3,
-        12,
-        24
-      ],
-      "depositInsurance": {
-        "limit": "100000",
-        "currency": "SGD"
-      },
-      "note": "Simple interest, not taxed for individuals. Withdrawing early usually forfeits the interest, and some banks charge a fee."
     }
   ]
 }

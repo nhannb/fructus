@@ -14,7 +14,7 @@ Browser `localStorage` is not used.
 | Key | Content | Written when |
 |---|---|---|
 | `terms` | JSON array of all terms | A term is added, edited, renewed, updated to a newer rule version, closed or deleted; once after an upgrade |
-| `settings` | JSON object of the settings, own templates and custom field definitions | Settings are saved; the first-visit card is answered; once after an upgrade |
+| `settings` | JSON object of the settings, own templates and custom field definitions | Settings are saved; once after an upgrade |
 | `postings` | JSON array of posting records | Interest is recorded with **Record** |
 
 Nothing else is persisted. Every calculated figure is derived again on each view.
@@ -82,15 +82,14 @@ arithmetic (`total` and `plus` in `lib/engine.ts`).
 |---|---|
 | `version` | Always `2`: the settings format. |
 | `defaultTemplate` | The template preselected for new terms. |
-| `selection` | `{ countries, templates }`: which built-in templates the list shows. Both empty means all. |
+| `selection` | `{ templates }`: the ids of the built-in templates the list shows; empty means all. Generic built-ins are always shown. |
 | `ownTemplates` | The user's templates, each with its rules and, when edited, its `version`. |
 | `fields` | Custom field definitions: `id`, `label`, `type` (`text`, `number`, `date`, `choice`), `options`, `column`. |
 | `insuranceField` | The field the deposit-insurance check groups by; empty for no check. |
 | `lateAfterDays` | Days before an unmatched payment counts as late. |
 | `recordInterest` | Whether **Record interest** is offered. |
 | `inflation` | Optional: inflation in % a year by currency code. |
-| `advanced`, `onboarded` | Interface state. |
-| `calendarMonths` | Unused since the calendar view was folded into Liquidity; kept so stored settings read the same. |
+| `advanced`, `onboarded`, `calendarMonths` | Unused: left from earlier interface options (an advanced switch, a first-visit card, a calendar view). Kept so stored settings read the same. |
 
 ### Posting record
 
@@ -125,6 +124,7 @@ Every upgrade preserves each term's figures.
 | Add-on 0.1 terms (`bank`, `note`, `rules` on the term) | `bank` and `note` become custom fields; a term with rule overrides becomes `custom` with the old effective rules. |
 | Terms on a built-in template without a snapshot | Receive a snapshot of the template's current rule version. |
 | Terms on an own template without a snapshot (before own-template snapshots existed) | Receive a snapshot of the own template's current rules, version 1. From then on, editing the template no longer changes them. |
+| A `selection` of whole countries (`{ countries, templates }`, written by test builds when templates had a country) | Becomes the list of those countries' template ids, plus the templates already listed. A fixed table in `settings.ts` maps each former country code to its templates; it is used for nothing else. |
 
 ## Dates and time zones
 

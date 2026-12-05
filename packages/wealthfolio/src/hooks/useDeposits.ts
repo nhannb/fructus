@@ -24,14 +24,11 @@ export interface DepositsData {
   settings: Settings;
   /** Interest the add-on posted (the posting log), so nothing is posted twice. */
   postings: PostingRecord[];
-  baseCurrency?: string;
-  /** Nothing stored yet: show the first-visit card. */
-  first: boolean;
 }
 
 /**
  * Cash accounts, their balances, every INTEREST activity on them, and the add-on's own terms and settings (upgraded
- * from 0.1 and saved back once). The base currency only guesses the country on a first visit.
+ * from earlier versions and saved back once).
  */
 export function useDeposits(ctx: AddonContext) {
   return useQuery({
@@ -44,16 +41,15 @@ export function useDeposits(ctx: AddonContext) {
       const balances = new Map(vals.map((v) => [v.accountId, Number(v.totalValue)]));
       const paid: Paid[] = (ids.length ? await wf.getInterestTransactions(ids) : [])
         .map((a) => ({ id: a.id, accountId: a.accountId, date: a.date, amount: Number(a.amount) }));
-      const [termsJson, settingsJson, postingsJson, host] = await Promise.all([
-        ctx.api.storage.get(TERMS), ctx.api.storage.get(SETTINGS), ctx.api.storage.get(POSTINGS), ctx.api.settings.get().catch(() => undefined)
+      const [termsJson, settingsJson, postingsJson] = await Promise.all([
+        ctx.api.storage.get(TERMS), ctx.api.storage.get(SETTINGS), ctx.api.storage.get(POSTINGS)
       ]);
-      const baseCurrency = host?.baseCurrency;
-      const l = load(settingsJson, termsJson, baseCurrency);
+      const l = load(settingsJson, termsJson);
       if (l.upgraded) {
         await ctx.api.storage.set(SETTINGS, JSON.stringify(l.settings));
         await ctx.api.storage.set(TERMS, JSON.stringify(l.terms));
       }
-      return { accounts, balances, paid, terms: l.terms, settings: l.settings, postings: parsePostings(postingsJson), baseCurrency, first: l.first };
+      return { accounts, balances, paid, terms: l.terms, settings: l.settings, postings: parsePostings(postingsJson) };
     }
   });
 }

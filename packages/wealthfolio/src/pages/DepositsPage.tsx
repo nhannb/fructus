@@ -7,7 +7,6 @@ import {
 import { daysBetween, today as todayIn } from '@fructus/engine';
 import { useMemo, useState } from 'react';
 import { AccountTable } from '../components/AccountTable.tsx';
-import { FirstVisit } from '../components/FirstVisit.tsx';
 import { LiquidityView } from '../components/LiquidityView.tsx';
 import { RenewDialog } from '../components/RenewDialog.tsx';
 import { SettingsDialog, type SettingsTab } from '../components/SettingsDialog.tsx';
@@ -96,9 +95,6 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
         {q.error && <p className="text-destructive text-sm">Could not load: {(q.error as Error).message}</p>}
         {d && (
           <>
-            {!d.settings.onboarded && (
-              <FirstVisit data={d} onKeep={() => saveSettings.mutate({ ...d.settings, onboarded: true })} onChange={() => openSettings('templates')} />
-            )}
             {d.terms.length > 0 && (
               <div className="mb-4 flex justify-end">
                 <AnimatedToggleGroup variant="secondary" size={isMobile ? 'xs' : 'sm'} value={view} onValueChange={setView}
@@ -235,7 +231,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, plannerTick }
 
       {view === 'liquidity' ? (
         <LiquidityView terms={terms} accounts={byId} balances={balances} today={today} base={BASE} matched={matched} inflation={settings.inflation} onSetInflation={onSettings} focusPlanner={plannerTick}
-          fields={settings.fields} templateName={templateName} baseCurrency={data.baseCurrency} />
+          fields={settings.fields} templateName={templateName} />
       ) : (
         [...new Set(terms.map((t) => t.accountId))].map((accountId) => {
           const acct = byId.get(accountId);

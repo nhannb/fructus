@@ -20,12 +20,12 @@ The top-level object of a rule file.
 | Field | Type | Req. | Default | Allowed values | Constraints | Meaning |
 |---|---|---|---|---|---|---|
 | `schemaVersion` | integer | yes | — | `1` | Exactly 1 | The version of this language the file is written in. |
-| `jurisdiction` | string | no | none (multi-country or generic) | Country code | Two uppercase letters | The country whose products the pack describes. Descriptive; not checked against the rules' own `jurisdiction`. |
 | `rules` | list of [Rule](#rule) | yes | — | — | At most 50; each `id`–`version` pair unique | The rule definitions. MAY be empty. |
-| `presets` | list of [Preset](#preset) | yes | — | — | At most 50; each `id` unique; each `rule` reference resolves within the pack | The product presets. MAY be empty. |
+
+A pack has no other field: there is no pack-level country and no separate product object.
 
 ```json
-{ "schemaVersion": 1, "jurisdiction": "VN", "rules": [], "presets": [] }
+{ "schemaVersion": 1, "rules": [] }
 ```
 
 ## Rule
@@ -36,7 +36,6 @@ The top-level object of a rule file.
 | `version` | integer | yes | — | 1 to 1,000,000 | Whole number | Raised whenever a calculation parameter changes. |
 | `name` | text | yes | — | — | 1 to 2,000 characters | A human-readable name. |
 | `status` | string | yes | — | `generic`, `community`, `verified` | — | How far the rule has been checked; see [status](#status). |
-| `jurisdiction` | string | no | none (generic) | Country code | Two uppercase letters | The country whose product the rule describes. |
 | `description` | text | no | none | — | 1 to 2,000 characters | A short explanation of the rule. |
 | `calculation` | [Calculation](#calculation) | yes | — | — | — | Method, day count and payout. |
 | `tax` | [Tax](#tax) | yes | — | — | — | Tax withheld. |
@@ -47,12 +46,17 @@ The top-level object of a rule file.
 | `sources` | list of [Source](#source) | no | No sources | — | At most 50 | Where the rule's terms come from. |
 | `limitations` | list of text | no | None stated | — | At most 50; each 1 to 2,000 characters | What the rule leaves out or simplifies. |
 | `examples` | list of [Example](#example) | no | No examples | — | At most 50 | Worked examples that the engine checks. |
+| `localName` | text | no | none | — | 1 to 2,000 characters | [Product metadata](#product-metadata): the product's name in its own language. |
+| `keywords` | list of strings | no | none | — | At most 50; each 1 to 60 characters, not blank | [Product metadata](#product-metadata): other names people search with. |
+| `terms` | list of integers | no | `[12]` | 1 to 600 each | 1 to 50 items | [Product metadata](#product-metadata): usual term lengths in months; the first is the default. |
+| `depositInsurance` | object | no | No limit known | `{ "limit": decimal string, "currency": currency code }` | Both fields required | [Product metadata](#product-metadata): deposit insurance per depositor per bank. |
+| `note` | text | no | none | — | 1 to 2,000 characters | [Product metadata](#product-metadata): what varies by bank, and what the rule leaves out. |
 
 ### Status
 
 | Value | Meaning |
 |---|---|
-| `generic` | Describes no country's product; a neutral starting point. |
+| `generic` | Describes no particular product; a neutral starting point. The add-on always lists generic built-in rules. |
 | `community` | Contributed from public descriptions of a typical product, not checked against one bank's terms. |
 | `verified` | Checked against authoritative terms. A `verified` rule SHOULD list `sources` and SHOULD have an example from the bank's own figures. The built-in library's tests require every `verified` built-in rule to have at least one source. |
 
@@ -193,24 +197,21 @@ A worked example states a deposit and the figures the rule MUST produce for it. 
 
 Examples have no currency: the engine runs them in the currency code `XXX` ("no currency").
 
-## Preset
+## Product metadata
 
-| Field | Type | Req. | Default | Allowed values | Constraints | Meaning |
-|---|---|---|---|---|---|---|
-| `id` | identifier | yes | — | — | Unique within the pack | The preset's name for references. |
-| `name` | text | yes | — | — | 1 to 2,000 characters | The product's name in English. |
-| `rule` | object | yes | — | `{ "id": identifier, "version": integer 1 to 1,000,000 }` | Both fields required; MUST name a rule in the same pack | The rule version the product uses. |
-| `terms` | list of integers | yes | — | 1 to 600 each | 1 to 50 items | Term lengths in months the product is usually sold in. The first is the default. |
-| `localName` | text | no | none | — | 1 to 2,000 characters | The product's name in its own language (定期預金, Festgeld). |
-| `keywords` | list of strings | no | none | — | At most 50; each 1 to 60 characters, not blank | Other names people search with ("FD", "lãi cuối kỳ"). |
-| `jurisdiction` | string | no | none | Country code | Two uppercase letters | The product's country. |
-| `depositInsurance` | object | no | No limit known | `{ "limit": decimal string, "currency": currency code }` | Both fields required | Deposit insurance per depositor per bank. Information only. |
-| `note` | text | no | none | — | 1 to 2,000 characters | What varies by bank, and what the rule leaves out. |
+Five optional rule fields describe the product rather than the calculation: `localName`, `keywords`, `terms`,
+`depositInsurance` and `note`. They MUST NOT change any figure; the test suite checks that a rule converts to the same
+calculation with or without them. The add-on uses them as follows:
 
-All preset fields except `rule` are descriptive metadata: they never change a figure.
+| Field | Use in the add-on |
+|---|---|
+| `localName` | Shown in a template's details; searched. |
+| `keywords` | Searched, so that "FD", "CD" or "tiết kiệm" find the template. |
+| `terms` | One-tap term lengths in the **Add term** wizard; the first is the default. Without it, 12 months. |
+| `depositInsurance` | The limit for the deposit-insurance warning, compared only with terms on accounts in that currency. |
+| `note` | Shown in a template's details. |
 
 ```json
-{ "id": "jp-super-teiki", "name": "Super time deposit", "localName": "スーパー定期", "jurisdiction": "JP",
-  "rule": { "id": "jp-super-teiki", "version": 1 }, "terms": [12, 1, 3, 6, 24],
-  "depositInsurance": { "limit": "10000000", "currency": "JPY" } }
+{ "localName": "スーパー定期", "keywords": ["定期預金", "time deposit"], "terms": [12, 1, 3, 6, 24],
+  "depositInsurance": { "limit": "10000000", "currency": "JPY" }, "note": "Rates vary by bank." }
 ```

@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { describe } from '../lib/describe.ts';
 import type { Term } from '../lib/engine.ts';
 import { templateList, type Settings } from '../lib/settings.ts';
-import { BUILT_IN, COUNTRIES, type Template } from '../lib/templates.ts';
+import { BUILT_IN, type Template } from '../lib/templates.ts';
 import { FieldsEditor } from './FieldsEditor.tsx';
 import { InflationSettings } from './InflationSettings.tsx';
 import { Select } from './RulesFields.tsx';
@@ -108,4 +108,4 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, on
   );
 }
 
-const label = (t: Template) => `${t.country ? `${COUNTRIES[t.country]} · ` : ''}${t.name}${t.builtIn ? '' : ' (yours)'}`;
+const label = (t: Template) => `${t.name}${t.builtIn ? '' : ' (yours)'}`;

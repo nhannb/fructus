@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { describe } from '../lib/describe.ts';
 import { fieldValues, parseTerm, type Rules, type Term } from '../lib/engine.ts';
 import { checkField, CUSTOM, rulesFor, templateList, type FieldDef, type Settings } from '../lib/settings.ts';
-import { COUNTRIES, templateOf, type Template } from '../lib/templates.ts';
+import { templateOf, type Template } from '../lib/templates.ts';
 import type { Account } from '../hooks/useDeposits.ts';
 import { RulesFields, Select } from './RulesFields.tsx';
 import { AmountInput } from './AmountInput.tsx';
@@ -22,7 +22,7 @@ interface Props {
 }
 
 export const newId = () => globalThis.crypto?.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
-const label = (t: Template) => `${t.country ? `${COUNTRIES[t.country]} · ` : ''}${t.name}${t.builtIn ? '' : ' (yours)'}`;
+const label = (t: Template) => `${t.name}${t.builtIn ? '' : ' (yours)'}`;
 
 export function TermDialog({ open, onOpenChange, accounts, settings, terms, term, today, onSave }: Props) {
   const list = templateList(settings, terms);

@@ -1,16 +1,18 @@
 // The built-in rule library (rules/*.json, builtins.ts) and the executable examples in it (examples.ts).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { BUILT_IN_PACKS, BUILT_IN_PRESETS, BUILT_IN_RULES, definitionOfRules, findRule, rulesOfDefinition, runExamples, validateRule } from './index.ts';
+import { BUILT_IN_PACKS, BUILT_IN_RULES, latestRules, definitionOfRules, findRule, rulesOfDefinition, runExamples, validateRule } from './index.ts';
 
-test('built-ins: 13 packs, 22 rules (old versions kept), 20 presets, all valid, every preset finds its rule', () => {
+test('built-ins: 13 packs, 22 rules (old versions kept), 20 current products, all valid', () => {
   assert.equal(BUILT_IN_PACKS.length, 13);
   assert.equal(BUILT_IN_RULES.length, 22);
   assert.equal(findRule('de-festgeld', 1)!.access, undefined, 'version 1 stays, for deposits made with it');
   assert.deepEqual(findRule('de-festgeld', 2)!.access, { early: 'not-allowed' });
-  assert.equal(BUILT_IN_PRESETS.find((p) => p.id === 'gb-fixed-rate-bond')!.rule.version, 2);
-  assert.equal(BUILT_IN_PRESETS.length, 20);
-  for (const p of BUILT_IN_PRESETS) assert.ok(findRule(p.rule.id, p.rule.version), p.id);
+  const latest = latestRules();
+  assert.equal(latest.length, 20);
+  assert.equal(latest.find((r) => r.id === 'gb-fixed-rate-bond')!.version, 2, 'the newest version of each rule');
+  assert.ok(latest.every((r) => r.terms?.length), 'every current product says how it is usually sold');
+  assert.deepEqual(latestRules([{ ...findRule('vn-maturity', 1)!, version: 3 }, findRule('vn-maturity', 1)!]).map((r) => r.version), [3]);
   assert.ok(BUILT_IN_RULES.every((r) => r.status !== 'verified' || r.sources?.length), 'verified rules cite sources');
 });
 

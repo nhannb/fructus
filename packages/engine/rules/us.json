@@ -1,13 +1,11 @@
 {
   "schemaVersion": 1,
-  "jurisdiction": "US",
   "rules": [
     {
-      "status": "community",
       "id": "us-cd",
       "version": 1,
       "name": "Certificate of deposit (CD)",
-      "jurisdiction": "US",
+      "status": "community",
       "calculation": {
         "method": "compound-interest",
         "compounding": "daily",
@@ -35,6 +33,25 @@
           }
         ]
       },
+      "keywords": [
+        "CD",
+        "certificate of deposit",
+        "share certificate"
+      ],
+      "terms": [
+        12,
+        3,
+        6,
+        18,
+        24,
+        36,
+        60
+      ],
+      "depositInsurance": {
+        "limit": "250000",
+        "currency": "USD"
+      },
+      "note": "Compounded daily and quoted as APY. Taxed each year as ordinary income, not withheld. Early withdrawal costs months of interest by term (typical: 3 up to a year, 6 up to 3 years, 12 beyond), which can reach principal. Brokered CDs are sold rather than broken.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -53,11 +70,10 @@
       ]
     },
     {
-      "status": "community",
       "id": "us-no-penalty-cd",
       "version": 1,
       "name": "No-penalty CD",
-      "jurisdiction": "US",
+      "status": "community",
       "calculation": {
         "method": "compound-interest",
         "compounding": "daily",
@@ -75,6 +91,22 @@
         "kind": "fraction",
         "pct": 100
       },
+      "keywords": [
+        "CD",
+        "liquid CD",
+        "no-penalty",
+        "certificate of deposit"
+      ],
+      "terms": [
+        11,
+        7,
+        13
+      ],
+      "depositInsurance": {
+        "limit": "250000",
+        "currency": "USD"
+      },
+      "note": "Withdraw everything after the first 7 days with the interest earned, at a lower rate than a standard CD.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -91,61 +123,6 @@
           }
         }
       ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "us-cd",
-      "name": "Certificate of deposit (CD)",
-      "keywords": [
-        "CD",
-        "certificate of deposit",
-        "share certificate"
-      ],
-      "jurisdiction": "US",
-      "rule": {
-        "id": "us-cd",
-        "version": 1
-      },
-      "terms": [
-        12,
-        3,
-        6,
-        18,
-        24,
-        36,
-        60
-      ],
-      "depositInsurance": {
-        "limit": "250000",
-        "currency": "USD"
-      },
-      "note": "Compounded daily and quoted as APY. Taxed each year as ordinary income, not withheld. Early withdrawal costs months of interest by term (typical: 3 up to a year, 6 up to 3 years, 12 beyond), which can reach principal. Brokered CDs are sold rather than broken."
-    },
-    {
-      "id": "us-no-penalty-cd",
-      "name": "No-penalty CD",
-      "keywords": [
-        "CD",
-        "liquid CD",
-        "no-penalty",
-        "certificate of deposit"
-      ],
-      "jurisdiction": "US",
-      "rule": {
-        "id": "us-no-penalty-cd",
-        "version": 1
-      },
-      "terms": [
-        11,
-        7,
-        13
-      ],
-      "depositInsurance": {
-        "limit": "250000",
-        "currency": "USD"
-      },
-      "note": "Withdraw everything after the first 7 days with the interest earned, at a lower rate than a standard CD."
     }
   ]
 }

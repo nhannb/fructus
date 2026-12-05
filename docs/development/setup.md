@@ -52,7 +52,7 @@ All commands run from the repository root.
 
 `npm run preview` serves `packages/wealthfolio/dev/`: the add-on's real page, with React and the Wealthfolio UI kit
 bundled in, and a simulated Wealthfolio API with sample accounts, terms and activities (`dev/preview.tsx`). Query
-parameters change the sample: `?dark` for the dark theme, `?empty` for no data, `?ccy=EUR` for another base currency.
+parameters change the sample: `?dark` for the dark theme, `?empty` for no data.
 
 The preview needs Wealthfolio's stylesheet to look like Wealthfolio. On its first run, `dev/fetch-styles.sh`
 downloads Wealthfolio's stylesheet source from GitHub (tag `v3.13.1`, or `WEALTHFOLIO_VERSION`) and compiles an

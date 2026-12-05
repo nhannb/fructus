@@ -2,10 +2,11 @@
 // values: nothing in it is executed, unknown fields are refused, and a method the engine does not support is an
 // error, never approximated.
 //
-// Three things are kept apart:
-//   RuleDefinition  how interest is calculated (method, day count, payout, tax, rounding, early withdrawal).
-//   ProductPreset   a product people buy (a country's term deposit): a rule by id and version, plus defaults.
-//   Deposit         an actual contract (interest.ts); it should keep a snapshot of the rule version it was made with.
+// Two things are kept apart:
+//   RuleDefinition  how a product's interest is calculated (method, day count, payout, tax, rounding, early
+//                   withdrawal), plus optional product metadata (usual terms, insurance limit, names) that never
+//                   changes a figure.
+//   Deposit         an actual contract (interest.ts); it keeps a snapshot of the rule version it was made with.
 import { isDate } from './dates.ts';
 import { ROUNDING_MODES, type Rounding } from './decimal.ts';
 import { DEFAULT_ROUNDING, type Access, type Compounding, type DayCount, type EarlyRule, type Payout, type Penalty, type Rules } from './rules.ts';
@@ -29,8 +30,6 @@ export interface RuleDefinition {
   /** Bumped on any change that can change a figure. Deposits keep the version they were made with. */
   version: number;
   name: string;
-  /** ISO 3166-1 alpha-2, or absent for a generic rule. */
-  jurisdiction?: string;
   /** generic: no country's product; community: contributed, not checked against a bank's terms; verified: checked, with sources. */
   status: RuleStatus;
   description?: string;
@@ -51,30 +50,22 @@ export interface RuleDefinition {
   sources?: { title: string; url?: string }[];
   limitations?: string[];
   examples?: RuleExample[];
-}
-
-export interface ProductPreset {
-  id: string;
-  name: string;
+  // Product metadata: what the product is called and how it is sold. Never changes a figure.
   /** The product's own name where it has one (定期預金, Festgeld). */
   localName?: string;
   /** Other names people search with: local and common terms, abbreviations ("FD", "CD", "lãi cuối kỳ"). */
   keywords?: string[];
-  jurisdiction?: string;
-  rule: { id: string; version: number };
   /** Term lengths in months the product is usually sold in; the first is the default. */
-  terms: number[];
+  terms?: number[];
   /** Deposit insurance per depositor per institution. */
   depositInsurance?: { limit: string; currency: string };
   note?: string;
 }
 
-/** A file of rules and presets, usually one jurisdiction's. */
+/** A file of rules. */
 export interface RulePack {
   schemaVersion: number;
-  jurisdiction?: string;
   rules: RuleDefinition[];
-  presets: ProductPreset[];
 }
 
 export type Checked<T> = { ok: true; value: T } | { ok: false; errors: string[] };
@@ -130,9 +121,6 @@ class Check {
     }
     return true;
   }
-  jurisdiction(x: unknown, path: string) {
-    if (x !== undefined && (typeof x !== 'string' || !/^[A-Z]{2}$/.test(x))) this.fail(path, 'an ISO 3166-1 alpha-2 code (VN, DE)');
-  }
 }
 
 function checkEarly(c: Check, e: unknown, path: string) {
@@ -172,12 +160,12 @@ function checkEarly(c: Check, e: unknown, path: string) {
 }
 
 function checkRule(c: Check, r: unknown, path: string) {
-  const fields = ['id', 'version', 'name', 'jurisdiction', 'status', 'description', 'calculation', 'tax', 'rounding', 'earlyWithdrawal', 'access', 'penalties', 'sources', 'limitations', 'examples'];
+  const fields = ['id', 'version', 'name', 'status', 'description', 'calculation', 'tax', 'rounding', 'earlyWithdrawal', 'access', 'penalties',
+    'sources', 'limitations', 'examples', 'localName', 'keywords', 'terms', 'depositInsurance', 'note'];
   if (!c.object(r, path, fields, ['id', 'version', 'name', 'status', 'calculation', 'tax', 'rounding', 'earlyWithdrawal'])) return;
   c.id(r.id, `${path}.id`);
   c.number(r.version, `${path}.version`, 1, 1_000_000, true);
   c.text(r.name, `${path}.name`);
-  c.jurisdiction(r.jurisdiction, `${path}.jurisdiction`);
   c.oneOf(r.status, `${path}.status`, STATUS);
   c.text(r.description, `${path}.description`, true);
   const calc = r.calculation;
@@ -241,32 +229,22 @@ function checkRule(c: Check, r: unknown, path: string) {
       if (c.object(e.expect, `${p}.expect`, ['accruedGross', 'expectedGross', 'expectedNet', 'earlyWithdrawalNet'], []))
         for (const [k, v] of Object.entries(e.expect)) if (typeof v !== 'string' || !DECIMAL.test(v)) c.fail(`${p}.expect.${k}`, 'a decimal string');
     });
-}
-
-function checkPreset(c: Check, p: unknown, path: string) {
-  const fields = ['id', 'name', 'localName', 'keywords', 'jurisdiction', 'rule', 'terms', 'depositInsurance', 'note'];
-  if (!c.object(p, path, fields, ['id', 'name', 'rule', 'terms'])) return;
-  c.id(p.id, `${path}.id`);
-  c.text(p.name, `${path}.name`);
-  c.text(p.localName, `${path}.localName`, true);
-  if (c.list(p.keywords, `${path}.keywords`, true))
-    (p.keywords as unknown[]).forEach((k, i) => {
+  // Product metadata.
+  c.text(r.localName, `${path}.localName`, true);
+  if (c.list(r.keywords, `${path}.keywords`, true))
+    (r.keywords as unknown[]).forEach((k, i) => {
       if (typeof k !== 'string' || !k.trim() || k.length > 60) c.fail(`${path}.keywords[${i}]`, 'text, 1 to 60 characters');
     });
-  c.jurisdiction(p.jurisdiction, `${path}.jurisdiction`);
-  if (c.object(p.rule, `${path}.rule`, ['id', 'version'], ['id', 'version'])) {
-    c.id(p.rule.id, `${path}.rule.id`);
-    c.number(p.rule.version, `${path}.rule.version`, 1, 1_000_000, true);
+  if (c.list(r.terms, `${path}.terms`, true)) {
+    if (!(r.terms as unknown[]).length) c.fail(`${path}.terms`, 'at least one');
+    (r.terms as unknown[]).forEach((t, i) => c.number(t, `${path}.terms[${i}]`, 1, 600, true));
   }
-  if (c.list(p.terms, `${path}.terms`)) {
-    if (!(p.terms as unknown[]).length) c.fail(`${path}.terms`, 'at least one');
-    (p.terms as unknown[]).forEach((t, i) => c.number(t, `${path}.terms[${i}]`, 1, 600, true));
+  const ins = r.depositInsurance;
+  if (ins !== undefined && c.object(ins, `${path}.depositInsurance`, ['limit', 'currency'], ['limit', 'currency'])) {
+    if (typeof ins.limit !== 'string' || !AMOUNT.test(ins.limit)) c.fail(`${path}.depositInsurance.limit`, 'a decimal string, 0 or more');
+    if (typeof ins.currency !== 'string' || !/^[A-Z]{3}$/.test(ins.currency)) c.fail(`${path}.depositInsurance.currency`, 'an ISO 4217 code');
   }
-  if (p.depositInsurance !== undefined && c.object(p.depositInsurance, `${path}.depositInsurance`, ['limit', 'currency'], ['limit', 'currency'])) {
-    if (typeof p.depositInsurance.limit !== 'string' || !AMOUNT.test(p.depositInsurance.limit)) c.fail(`${path}.depositInsurance.limit`, 'a decimal string, 0 or more');
-    if (typeof p.depositInsurance.currency !== 'string' || !/^[A-Z]{3}$/.test(p.depositInsurance.currency)) c.fail(`${path}.depositInsurance.currency`, 'an ISO 4217 code');
-  }
-  c.text(p.note, `${path}.note`, true);
+  c.text(r.note, `${path}.note`, true);
 }
 
 export function validateRule(x: unknown): Checked<RuleDefinition> {
@@ -275,34 +253,19 @@ export function validateRule(x: unknown): Checked<RuleDefinition> {
   return c.errors.length ? { ok: false, errors: c.errors } : { ok: true, value: x as RuleDefinition };
 }
 
-export function validatePreset(x: unknown): Checked<ProductPreset> {
-  const c = new Check();
-  checkPreset(c, x, 'preset');
-  return c.errors.length ? { ok: false, errors: c.errors } : { ok: true, value: x as ProductPreset };
-}
-
-/** A whole pack: every rule and preset valid, ids unique, and every preset's rule (id and version) in the pack. */
+/** A whole pack: every rule valid, and each rule's id and version unique within it. */
 export function validatePack(x: unknown): Checked<RulePack> {
   const c = new Check();
-  if (!c.object(x, 'pack', ['schemaVersion', 'jurisdiction', 'rules', 'presets'], ['schemaVersion', 'rules', 'presets'])) return { ok: false, errors: c.errors };
+  if (!c.object(x, 'pack', ['schemaVersion', 'rules'], ['schemaVersion', 'rules'])) return { ok: false, errors: c.errors };
   if (x.schemaVersion !== RULE_SCHEMA_VERSION) c.fail('pack.schemaVersion', `${RULE_SCHEMA_VERSION} (this engine reads schema version ${RULE_SCHEMA_VERSION} only)`);
-  c.jurisdiction(x.jurisdiction, 'pack.jurisdiction');
   const rules = c.list(x.rules, 'pack.rules') ? (x.rules as unknown[]) : [];
-  const presets = c.list(x.presets, 'pack.presets') ? (x.presets as unknown[]) : [];
   rules.forEach((r, i) => checkRule(c, r, `pack.rules[${i}]`));
-  presets.forEach((p, i) => checkPreset(c, p, `pack.presets[${i}]`));
   if (!c.errors.length) {
     const seen = new Set<string>();
     for (const r of rules as RuleDefinition[]) {
       const key = `${r.id}@${r.version}`;
       if (seen.has(key)) c.fail('pack.rules', `${key} twice`);
       seen.add(key);
-    }
-    const ids = new Set<string>();
-    for (const p of presets as ProductPreset[]) {
-      if (ids.has(p.id)) c.fail('pack.presets', `${p.id} twice`);
-      ids.add(p.id);
-      if (!seen.has(`${p.rule.id}@${p.rule.version}`)) c.fail(`pack.presets.${p.id}.rule`, `${p.rule.id}@${p.rule.version} is not in the pack`);
     }
   }
   return c.errors.length ? { ok: false, errors: c.errors } : { ok: true, value: x as unknown as RulePack };

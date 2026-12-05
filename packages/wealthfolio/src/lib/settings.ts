@@ -1,7 +1,7 @@
 // The add-on's settings and terms as stored (add-on storage keys `settings` and `terms`), and their upgrade from 0.1.
 import { isDate, type RuleSnapshot } from '@fructus/engine';
 import type { EarlyRule, HistoryEntry, Rules, Term } from './engine.ts';
-import { available, BUILT_IN, initialSelection, refOf, sameRules, templateOf, type Selection, type Template } from './templates.ts';
+import { available, BUILT_IN, refOf, sameRules, templateOf, type Selection, type Template } from './templates.ts';
 
 export type FieldType = 'text' | 'number' | 'date' | 'choice';
 
@@ -37,7 +37,7 @@ export interface Settings {
   inflation?: Record<string, number>;
   /** Settings shows its deeper sections. */
   advanced: boolean;
-  /** The first-visit card was answered. */
+  /** Unused since the first-visit card went (it guessed a country); kept so stored settings read the same. */
   onboarded: boolean;
 }
 
@@ -49,14 +49,12 @@ export const DEFAULT_FIELDS: FieldDef[] = [
   { id: 'note', label: 'Note', type: 'text', column: false }
 ];
 
-/** Settings for a first visit: the base currency's country selected, its first template the default. */
-export function firstSettings(baseCurrency?: string): Settings {
-  const selection = initialSelection(baseCurrency);
-  const country = selection.countries[0];
+/** Settings for a first visit: every built-in template in the list, Generic the default for new terms. */
+export function firstSettings(): Settings {
   return {
     version: 2,
-    defaultTemplate: BUILT_IN.find((t) => t.country === country)?.id ?? 'generic',
-    selection,
+    defaultTemplate: 'generic',
+    selection: { templates: [] },
     ownTemplates: [],
     fields: DEFAULT_FIELDS,
     insuranceField: 'bank',
@@ -66,6 +64,22 @@ export function firstSettings(baseCurrency?: string): Settings {
     advanced: false,
     onboarded: false
   };
+}
+
+/**
+ * Built-in templates by country, as test builds of the add-on stored a selection of whole countries
+ * (`selection.countries`). Used only to read such settings: templates have no country any more.
+ */
+const LEGACY_COUNTRY_TEMPLATES: Record<string, string[]> = {
+  VN: ['vn-maturity', 'vn-monthly'], JP: ['jp-super-teiki', 'jp-super-teiki-3y'], KR: ['kr-time-deposit'], CN: ['cn-lump-sum', 'cn-large-cd'],
+  TW: ['tw-savings-compound', 'tw-savings-payout'], HK: ['hk-time-deposit'], SG: ['sg-fixed-deposit'], US: ['us-cd', 'us-no-penalty-cd'],
+  GB: ['gb-fixed-rate-bond'], DE: ['de-festgeld'], AU: ['au-term-deposit'], IN: ['in-fd-cumulative', 'in-fd-payout']
+};
+
+/** A selection as stored: template ids, plus whole countries from test builds turned into their templates. */
+function selectionOf(countries: string[], templates: string[]): Selection {
+  const ids = [...countries.flatMap((c) => LEGACY_COUNTRY_TEMPLATES[c] ?? []), ...templates];
+  return { templates: [...new Set(ids)].filter((id) => BUILT_IN.some((t) => t.id === id)) };
 }
 
 // 0.1 had one country preset (id, plus rule overrides) instead of templates.
@@ -100,16 +114,16 @@ export interface Loaded {
  * it; otherwise (changed rules, or a built-in that changed since) the old rules become a template of your own, so no
  * term's figures move. A term with its own rules becomes Custom. Bank and note become fields. Junk is dropped.
  */
-export function load(settingsJson: string | null, termsJson: string | null, baseCurrency?: string): Loaded {
+export function load(settingsJson: string | null, termsJson: string | null): Loaded {
   const raw = parse(settingsJson);
   const rawTerms = parse(termsJson);
   const first = raw === undefined && (!Array.isArray(rawTerms) || !rawTerms.length);
   let settings: Settings;
   let upgraded = false;
   let oldRules: Rules | undefined;
-  if (raw && raw.version === 2) settings = clean(raw, baseCurrency);
+  if (raw && raw.version === 2) settings = clean(raw);
   else {
-    settings = firstSettings(baseCurrency);
+    settings = firstSettings();
     if (raw && typeof raw === 'object') {
       upgraded = true;
       const id = typeof raw.preset === 'string' && OLD_RULES[raw.preset] ? raw.preset : 'generic';
@@ -121,7 +135,7 @@ export function load(settingsJson: string | null, termsJson: string | null, base
         settings.ownTemplates = [own];
         settings.defaultTemplate = own.id;
       }
-      if (builtIn.country) settings.selection = { countries: [builtIn.country], templates: [] };
+      if (LEGACY_COUNTRY_TEMPLATES[id]) settings.selection = selectionOf([id], []);
       if (Number.isInteger(raw.lateAfterDays) && raw.lateAfterDays >= 0) settings.lateAfterDays = raw.lateAfterDays;
       settings.recordInterest = raw.recordInterest === true;
       settings.onboarded = true;
@@ -154,15 +168,15 @@ function cleanInflation(x: unknown): Record<string, number> | undefined {
   return Object.keys(out).length ? (out as Record<string, number>) : undefined;
 }
 
-function clean(x: Record<string, unknown>, baseCurrency?: string): Settings {
-  const d = firstSettings(baseCurrency);
+function clean(x: Record<string, unknown>): Settings {
+  const d = firstSettings();
   const arr = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string') : []);
   const sel = (x.selection ?? {}) as Record<string, unknown>;
   const fields = Array.isArray(x.fields) ? (x.fields as FieldDef[]).filter((f) => f && typeof f.id === 'string' && typeof f.label === 'string') : d.fields;
   return {
     version: 2,
     defaultTemplate: typeof x.defaultTemplate === 'string' ? x.defaultTemplate : d.defaultTemplate,
-    selection: { countries: arr(sel.countries), templates: arr(sel.templates) },
+    selection: selectionOf(arr(sel.countries), arr(sel.templates)),
     ownTemplates: Array.isArray(x.ownTemplates) ? (x.ownTemplates as Template[]).filter((t) => t && typeof t.id === 'string' && t.rules) : [],
     fields,
     insuranceField: typeof x.insuranceField === 'string' ? x.insuranceField : d.insuranceField,
@@ -296,7 +310,7 @@ export function duplicate(t: Template, existing: Template[]): Template {
   let n = 1;
   let id = `own-${t.id}`;
   while (existing.some((x) => x.id === id)) id = `own-${t.id}-${++n}`;
-  const { rule: _, version: _v, ...copy } = structuredClone(t);
+  const { rule: _, version: _v, status: _s, ...copy } = structuredClone(t);
   return { ...copy, id, name: `${t.name} (copy)`, builtIn: false, version: 1 };
 }
 

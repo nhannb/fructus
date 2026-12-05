@@ -2,6 +2,9 @@
   "compounding-on-simple-interest.json": [
     "pack.rules[0].calculation.compounding: only for compound-interest"
   ],
+  "duplicate-rule.json": [
+    "pack.rules: example-simple@1 twice"
+  ],
   "invalid-enum-value.json": [
     "pack.rules[0].calculation.dayCount: one of act365, act360, 30/360 (not \"act/366\")"
   ],
@@ -11,9 +14,6 @@
   "missing-required-field.json": [
     "pack.rules[0].earlyWithdrawal: required",
     "pack.rules[0].earlyWithdrawal: an object with a kind"
-  ],
-  "missing-rule-reference.json": [
-    "pack.presets.example-simple.rule: example-simple@2 is not in the pack"
   ],
   "not-json.json": [
     "file: not JSON (…)"

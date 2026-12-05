@@ -1,5 +1,5 @@
 // The built-in rule packs (rules/*.json), checked when loaded: an invalid built-in is a bug, so it throws.
-import { validatePack, type ProductPreset, type RuleDefinition, type RulePack } from './rule-schema.ts';
+import { validatePack, type RuleDefinition, type RulePack } from './rule-schema.ts';
 import generic from '../rules/generic.json' with { type: 'json' };
 import vn from '../rules/vn.json' with { type: 'json' };
 import jp from '../rules/jp.json' with { type: 'json' };
@@ -23,7 +23,16 @@ export const BUILT_IN_PACKS: readonly RulePack[] = RAW.map((p, i) => {
 });
 
 export const BUILT_IN_RULES: readonly RuleDefinition[] = BUILT_IN_PACKS.flatMap((p) => p.rules);
-export const BUILT_IN_PRESETS: readonly ProductPreset[] = BUILT_IN_PACKS.flatMap((p) => p.presets);
+
+/**
+ * The newest version of each rule id, in the order the rules first appear. Older versions stay in the packs only so
+ * that deposits made with them keep their figures; a list of products to choose from shows these.
+ */
+export function latestRules(rules: readonly RuleDefinition[] = BUILT_IN_RULES): RuleDefinition[] {
+  const best = new Map<string, RuleDefinition>();
+  for (const r of rules) if (!best.has(r.id) || best.get(r.id)!.version < r.version) best.set(r.id, r);
+  return [...best.values()];
+}
 
 /** A rule by id and version from `rules` (the built-ins by default). */
 export const findRule = (id: string, version: number, rules: readonly RuleDefinition[] = BUILT_IN_RULES) =>

@@ -1,13 +1,11 @@
 {
   "schemaVersion": 1,
-  "jurisdiction": "TW",
   "rules": [
     {
-      "status": "community",
       "id": "tw-savings-compound",
       "version": 1,
       "name": "Time savings deposit, compounding",
-      "jurisdiction": "TW",
+      "status": "community",
       "calculation": {
         "method": "compound-interest",
         "compounding": "monthly",
@@ -25,6 +23,22 @@
         "kind": "fraction",
         "pct": 80
       },
+      "localName": "定期儲蓄存款（整存整付）",
+      "keywords": [
+        "定存",
+        "定期存款",
+        "time deposit"
+      ],
+      "terms": [
+        12,
+        24,
+        36
+      ],
+      "depositInsurance": {
+        "limit": "3000000",
+        "currency": "TWD"
+      },
+      "note": "Interest compounds monthly and is paid at maturity. Interest counts toward income tax with a savings allowance; it is not withheld here. Ending early usually pays 80% of the rate for the time held.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -43,11 +57,10 @@
       ]
     },
     {
-      "status": "community",
       "id": "tw-savings-payout",
       "version": 1,
       "name": "Time savings deposit, monthly interest",
-      "jurisdiction": "TW",
+      "status": "community",
       "calculation": {
         "method": "simple-interest",
         "dayCount": "act365",
@@ -64,6 +77,23 @@
         "kind": "fraction",
         "pct": 80
       },
+      "localName": "定期儲蓄存款（存本取息）",
+      "keywords": [
+        "定存",
+        "定期存款",
+        "time deposit",
+        "monthly interest"
+      ],
+      "terms": [
+        12,
+        24,
+        36
+      ],
+      "depositInsurance": {
+        "limit": "3000000",
+        "currency": "TWD"
+      },
+      "note": "Interest paid every month; the principal at maturity. Ending early usually pays 80% of the rate for the time held, less the interest already paid.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -80,59 +110,6 @@
           }
         }
       ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "tw-savings-compound",
-      "name": "Time savings deposit, compounding",
-      "localName": "定期儲蓄存款（整存整付）",
-      "keywords": [
-        "定存",
-        "定期存款",
-        "time deposit"
-      ],
-      "jurisdiction": "TW",
-      "rule": {
-        "id": "tw-savings-compound",
-        "version": 1
-      },
-      "terms": [
-        12,
-        24,
-        36
-      ],
-      "depositInsurance": {
-        "limit": "3000000",
-        "currency": "TWD"
-      },
-      "note": "Interest compounds monthly and is paid at maturity. Interest counts toward income tax with a savings allowance; it is not withheld here. Ending early usually pays 80% of the rate for the time held."
-    },
-    {
-      "id": "tw-savings-payout",
-      "name": "Time savings deposit, monthly interest",
-      "localName": "定期儲蓄存款（存本取息）",
-      "keywords": [
-        "定存",
-        "定期存款",
-        "time deposit",
-        "monthly interest"
-      ],
-      "jurisdiction": "TW",
-      "rule": {
-        "id": "tw-savings-payout",
-        "version": 1
-      },
-      "terms": [
-        12,
-        24,
-        36
-      ],
-      "depositInsurance": {
-        "limit": "3000000",
-        "currency": "TWD"
-      },
-      "note": "Interest paid every month; the principal at maturity. Ending early usually pays 80% of the rate for the time held, less the interest already paid."
     }
   ]
 }

@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "rules": [
     {
-      "status": "generic",
       "id": "generic",
       "version": 1,
       "name": "Simple fixed-term interest",
+      "status": "generic",
       "calculation": {
         "method": "simple-interest",
         "dayCount": "act365",
@@ -22,6 +22,18 @@
         "kind": "demand",
         "rate": 0
       },
+      "keywords": [
+        "simple interest",
+        "fixed deposit",
+        "term deposit"
+      ],
+      "terms": [
+        12,
+        6,
+        3,
+        24
+      ],
+      "note": "Simple interest, actual/365, paid at maturity, no tax withheld. Duplicate it to set your bank’s rules.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -40,10 +52,10 @@
       ]
     },
     {
-      "status": "generic",
       "id": "generic-compound",
       "version": 1,
       "name": "Compound fixed-term interest",
+      "status": "generic",
       "calculation": {
         "method": "compound-interest",
         "compounding": "monthly",
@@ -61,6 +73,18 @@
         "kind": "demand",
         "rate": 0
       },
+      "keywords": [
+        "compound interest",
+        "fixed deposit",
+        "term deposit"
+      ],
+      "terms": [
+        12,
+        6,
+        24,
+        36
+      ],
+      "note": "Interest compounds every month and is paid with the principal at maturity, no tax withheld. Duplicate it to set your bank’s rules.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -77,48 +101,6 @@
           }
         }
       ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "generic",
-      "name": "Simple fixed-term interest",
-      "keywords": [
-        "simple interest",
-        "fixed deposit",
-        "term deposit"
-      ],
-      "rule": {
-        "id": "generic",
-        "version": 1
-      },
-      "terms": [
-        12,
-        6,
-        3,
-        24
-      ],
-      "note": "Simple interest, actual/365, paid at maturity, no tax withheld. Duplicate it to set your bank’s rules."
-    },
-    {
-      "id": "generic-compound",
-      "name": "Compound fixed-term interest",
-      "keywords": [
-        "compound interest",
-        "fixed deposit",
-        "term deposit"
-      ],
-      "rule": {
-        "id": "generic-compound",
-        "version": 1
-      },
-      "terms": [
-        12,
-        6,
-        24,
-        36
-      ],
-      "note": "Interest compounds every month and is paid with the principal at maturity, no tax withheld. Duplicate it to set your bank’s rules."
     }
   ]
 }

@@ -1,13 +1,11 @@
 {
   "schemaVersion": 1,
-  "jurisdiction": "KR",
   "rules": [
     {
-      "status": "community",
       "id": "kr-time-deposit",
       "version": 1,
       "name": "Time deposit",
-      "jurisdiction": "KR",
+      "status": "community",
       "calculation": {
         "method": "simple-interest",
         "dayCount": "act365",
@@ -43,6 +41,24 @@
           }
         ]
       },
+      "localName": "정기예금",
+      "keywords": [
+        "예금",
+        "정기예금",
+        "time deposit"
+      ],
+      "terms": [
+        12,
+        3,
+        6,
+        24,
+        36
+      ],
+      "depositInsurance": {
+        "limit": "100000000",
+        "currency": "KRW"
+      },
+      "note": "15.4% withheld (14% income tax, 1.4% local) unless the account is tax-favoured (비과세종합저축 etc.). Early termination (중도해지) pays a small fixed rate at first, then a growing share of the contract rate by time held (typical schedule; each bank publishes its own).",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -59,35 +75,6 @@
           }
         }
       ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "kr-time-deposit",
-      "name": "Time deposit",
-      "localName": "정기예금",
-      "keywords": [
-        "예금",
-        "정기예금",
-        "time deposit"
-      ],
-      "jurisdiction": "KR",
-      "rule": {
-        "id": "kr-time-deposit",
-        "version": 1
-      },
-      "terms": [
-        12,
-        3,
-        6,
-        24,
-        36
-      ],
-      "depositInsurance": {
-        "limit": "100000000",
-        "currency": "KRW"
-      },
-      "note": "15.4% withheld (14% income tax, 1.4% local) unless the account is tax-favoured (비과세종합저축 etc.). Early termination (중도해지) pays a small fixed rate at first, then a growing share of the contract rate by time held (typical schedule; each bank publishes its own)."
     }
   ]
 }

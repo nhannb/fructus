@@ -11,7 +11,7 @@ import { COMPOUNDING, describe, PAYOUT } from '../lib/describe.ts';
 import type { Rules, Term } from '../lib/engine.ts';
 import { exportPack, readPack, type ImportItem } from '../lib/packs.ts';
 import { duplicate, saveOwnTemplate, usage, type Settings } from '../lib/settings.ts';
-import { addTemplate, BUILT_IN, COUNTRIES, isAdded, refOf, removeTemplate, type Template } from '../lib/templates.ts';
+import { addTemplate, BUILT_IN, isAdded, isGeneric, refOf, removeTemplate, type Template } from '../lib/templates.ts';
 import { RulesFields, Select } from './RulesFields.tsx';
 import { AmountInput } from './AmountInput.tsx';
 
@@ -22,7 +22,7 @@ interface Props {
   onExport: (content: string, name: string) => void;
 }
 
-/** What the rules do, in one line: "Simple interest · At maturity · 20.315% tax". Country and names are metadata. */
+/** What the rules do, in one line: "Simple interest · At maturity · 20.315% tax". Names and keywords are metadata. */
 export function summaryOf(t: Template): string {
   const r = t.rules;
   const parts = [
@@ -37,19 +37,18 @@ export function summaryOf(t: Template): string {
 /** Lowercase, without accents: "Tiết kiệm" matches "tiet kiem". */
 const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
-/** Everything a template can be found by: names, country (name and code), currency, keywords, what it does. */
+/** Everything a template can be found by: names, the insurance limit's currency, keywords, what it does, the note. */
 const haystack = (t: Template) => fold([
-  t.name, t.localName, t.country, t.country && COUNTRIES[t.country], t.insured?.currency, ...(t.keywords ?? []), summaryOf(t), t.note
+  t.name, t.localName, t.insured?.currency, ...(t.keywords ?? []), summaryOf(t), t.note
 ].filter(Boolean).join(' '));
 
 const statusOf = (t: Template) => (t.rule ? findRule(t.rule.id, t.rule.version)?.status : t.origin?.status);
 
-type Filter = 'all' | 'added' | 'generic' | string;
+type Filter = 'all' | 'added' | 'generic';
 
 export function TemplateLibrary({ settings: s, terms, onChange, onExport }: Props) {
   const [query, setQuery] = useState('');
-  // Open on your own country when the list has one; everything else is a filter away.
-  const [filter, setFilter] = useState<Filter>(() => s.selection.countries[0] ?? 'all');
+  const [filter, setFilter] = useState<Filter>('all');
   const [editing, setEditing] = useState<Template>();
   const [importing, setImporting] = useState(false);
   const set = (patch: Partial<Settings>) => onChange({ ...s, ...patch });
@@ -59,15 +58,13 @@ export function TemplateLibrary({ settings: s, terms, onChange, onExport }: Prop
   const q = words.join(' ');
   // A search looks everywhere; otherwise the filter applies.
   const builtIns = useMemo(() => BUILT_IN.filter((t) =>
-    (q || filter === 'all' || (filter === 'added' && isAdded(s.selection, t)) || (filter === 'generic' && !t.country) || t.country === filter) && matches(t)),
+    (q || filter === 'all' || (filter === 'added' && isAdded(s.selection, t)) || (filter === 'generic' && isGeneric(t))) && matches(t)),
   [filter, q, s.selection]);
-  const groups = useMemo(() => {
-    const out = new Map<string, Template[]>();
-    for (const t of builtIns) out.set(t.country ?? '', [...(out.get(t.country ?? '') ?? []), t]);
-    return [...out];
-  }, [builtIns]);
+  // Generic templates first, then the products.
+  const groups = useMemo(() => ([['Generic', builtIns.filter(isGeneric)], ['Products', builtIns.filter((t) => !isGeneric(t))]] as [string, Template[]][])
+    .filter(([, list]) => list.length), [builtIns]);
   const oneGroup = groups.length === 1;
-  const own = s.ownTemplates.filter((t) => (q || filter === 'all' || filter === 'added' || filter === t.country || (filter === 'generic' && !t.country)) && matches(t));
+  const own = s.ownTemplates.filter((t) => (q || filter !== 'generic') && matches(t));
   const addedCount = BUILT_IN.filter((t) => isAdded(s.selection, t)).length;
 
   const saveOwn = (t: Template) => set({ ownTemplates: saveOwnTemplate(s.ownTemplates, t) });
@@ -89,11 +86,10 @@ export function TemplateLibrary({ settings: s, terms, onChange, onExport }: Prop
             </div>
           </div>
           <div className="grid gap-2 sm:grid-cols-2">
-            <Input aria-label="Search templates" placeholder="Search: country, product name, FD, tiết kiệm…" value={query} onChange={(e) => setQuery(e.target.value)} />
+            <Input aria-label="Search templates" placeholder="Search: product name, currency, FD, tiết kiệm…" value={query} onChange={(e) => setQuery(e.target.value)} />
             <Select id="rl-filter" value={filter} onChange={setFilter} options={[
-              ['all', 'All templates'], ['added', 'In your list'], ['generic', 'Generic'],
-              ...Object.entries(COUNTRIES).map(([c, n]) => [c, n] as [string, string])
-            ]} />
+              ['all', 'All templates'], ['added', 'In your list'], ['generic', 'Generic']
+            ] as [Filter, string][]} />
           </div>
       </div>
       <div>
@@ -120,16 +116,16 @@ export function TemplateLibrary({ settings: s, terms, onChange, onExport }: Prop
             </Button>
           </div>
           {!builtIns.length && <p className="text-muted-foreground py-6 text-center text-sm">No template matches.</p>}
-          {groups.map(([country, list]) => (
-            <section key={country || 'generic'}>
-              {!oneGroup && <h4 className="text-muted-foreground mt-3 text-sm font-medium">{country ? COUNTRIES[country] ?? country : 'Generic'}</h4>}
+          {groups.map(([group, list]) => (
+            <section key={group}>
+              {!oneGroup && <h4 className="text-muted-foreground mt-3 text-sm font-medium">{group}</h4>}
               <ul className="divide-y">
             {list.map((t) => {
               const added = isAdded(s.selection, t);
               const used = usage(t.id, terms) + (s.defaultTemplate === t.id ? 1 : 0);
               return (
                 <Row key={t.id} t={t} s={s} terms={terms}
-                  action={!t.country ? <Badge variant="secondary" className="font-normal">Always available</Badge>
+                  action={isGeneric(t) ? <Badge variant="secondary" className="font-normal">Always available</Badge>
                     : added ? (
                       <Button size="sm" variant="ghost" disabled={used > 0} title={used ? 'Used by a term or as the default' : 'Take it out of your list'}
                         onClick={() => set({ selection: removeTemplate(s.selection, t.id) })}>
@@ -189,7 +185,6 @@ function Row({ t, s, terms, action, onDuplicate, onDefault }: {
           <p>{describe(t.rules)}</p>
           {t.note && <p className="text-muted-foreground">{t.note}</p>}
           <dl className="text-muted-foreground grid grid-cols-1 gap-x-4 gap-y-1 text-xs sm:grid-cols-4">
-            <dt>Country</dt><dd className="sm:col-span-3">{t.country ? `${COUNTRIES[t.country] ?? t.country} (${t.country})` : 'Any (generic)'}</dd>
             {t.localName && <><dt>Local name</dt><dd className="sm:col-span-3">{t.localName}</dd></>}
             {t.keywords?.length ? <><dt>Also called</dt><dd className="sm:col-span-3">{t.keywords.join(', ')}</dd></> : null}
             {t.rule && <><dt>Rule</dt><dd className="sm:col-span-3">{t.rule.id} · version {t.rule.version}{status ? ` · ${status}` : ''}</dd></>}
@@ -271,7 +266,7 @@ function ImportDialog({ own, onClose, onAdd }: { own: Template[]; onClose: () =>
   const [read, setRead] = useState<{ items: ImportItem[]; picked: Set<string> } | { errors: string[] }>();
   const check = () => {
     const r = readPack(text, own);
-    setRead(r.ok ? { items: r.value, picked: new Set(r.value.filter((i) => !i.sameAs).map((i) => i.presetId)) } : { errors: r.errors });
+    setRead(r.ok ? { items: r.value, picked: new Set(r.value.filter((i) => !i.sameAs).map((i) => i.ruleId)) } : { errors: r.errors });
   };
   return (
     <Dialog open onOpenChange={(o) => !o && onClose()}>
@@ -284,15 +279,15 @@ function ImportDialog({ own, onClose, onAdd }: { own: Template[]; onClose: () =>
           </DialogDescription>
         </DialogHeader>
         <textarea className="bg-background w-full rounded-md border p-2 font-mono text-xs" rows={6} value={text}
-          aria-label="Rule pack JSON" placeholder='{"schemaVersion": 1, "rules": [...], "presets": [...]}'
+          aria-label="Rule pack JSON" placeholder='{"schemaVersion": 1, "rules": [...]}'
           onChange={(e) => { setText(e.target.value); setRead(undefined); }} />
         {read && 'errors' in read && <ul className="text-destructive space-y-1 text-xs">{read.errors.slice(0, 10).map((e) => <li key={e}>{e}</li>)}</ul>}
         {read && 'items' in read && (
           <ul className="space-y-2">
             {read.items.map((i) => (
-              <li key={i.presetId} className="flex items-start gap-2 rounded-md border p-2 text-sm">
-                <Checkbox className="mt-0.5" checked={read.picked.has(i.presetId)}
-                  onCheckedChange={(v: boolean) => setRead({ ...read, picked: new Set(v ? [...read.picked, i.presetId] : [...read.picked].filter((x) => x !== i.presetId)) })} />
+              <li key={i.ruleId} className="flex items-start gap-2 rounded-md border p-2 text-sm">
+                <Checkbox className="mt-0.5" checked={read.picked.has(i.ruleId)}
+                  onCheckedChange={(v: boolean) => setRead({ ...read, picked: new Set(v ? [...read.picked, i.ruleId] : [...read.picked].filter((x) => x !== i.ruleId)) })} />
                 <div className="flex-1 space-y-0.5">
                   <div className="font-medium">{i.template.name} <Badge variant="secondary" className="ms-1 font-normal">{i.rule.status}</Badge></div>
                   <div className="text-muted-foreground text-xs">{summaryOf(i.template)} · {i.rule.id} v{i.rule.version}</div>
@@ -310,7 +305,7 @@ function ImportDialog({ own, onClose, onAdd }: { own: Template[]; onClose: () =>
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>
           {read && 'items' in read
-            ? <Button disabled={!read.picked.size} onClick={() => onAdd(read.items.filter((i) => read.picked.has(i.presetId)).map((i) => i.template))}>
+            ? <Button disabled={!read.picked.size} onClick={() => onAdd(read.items.filter((i) => read.picked.has(i.ruleId)).map((i) => i.template))}>
                 Add {read.picked.size} to your templates
               </Button>
             : <Button disabled={!text.trim()} onClick={check}>Check</Button>}

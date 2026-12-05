@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { figures, monthsHeld, type Term } from './engine.ts';
-import { available, availableFor, BUILT_IN, COUNTRIES, guessCountry, initialSelection, templateOf } from './templates.ts';
+import { available, BUILT_IN, isGeneric, templateOf } from './templates.ts';
 
 const rulesOf = (id: string) => templateOf(id).rules;
 const term = (o: Partial<Term> = {}): Term => ({ id: 't', accountId: 'a', amount: 1_000_000, rate: 1, start: '2026-01-01', months: 36, ...o });
 
-test('every built-in template is complete: rules, terms, a country we name, insurance in a currency code', () => {
+test('every built-in template is complete: rules, usual terms, insurance in a currency code; the newest rule versions', () => {
   const ids = new Set<string>();
   for (const t of BUILT_IN) {
     assert.ok(!ids.has(t.id), `duplicate ${t.id}`);
@@ -14,10 +14,12 @@ test('every built-in template is complete: rules, terms, a country we name, insu
     assert.ok(t.builtIn && t.name && t.note, t.id);
     assert.ok(t.rules.compounding && t.rules.dayCount && t.rules.payout && t.rules.taxPct >= 0 && t.rules.early, t.id);
     assert.ok(t.terms.length && t.terms.every((m) => Number.isInteger(m) && m > 0), t.id);
-    if (t.country) assert.ok(COUNTRIES[t.country], `${t.id}: ${t.country}`);
     if (t.insured) assert.match(t.insured.currency, /^[A-Z]{3}$/, t.id);
   }
   assert.equal(templateOf('nope').id, 'generic');
+  assert.equal(BUILT_IN.length, 20);
+  assert.deepEqual(templateOf('gb-fixed-rate-bond').rule, { id: 'gb-fixed-rate-bond', version: 2 });
+  assert.deepEqual(BUILT_IN.filter(isGeneric).map((t) => t.id), ['generic', 'generic-compound']);
 });
 
 test('months held: whole months, month ends respected', () => {
@@ -67,40 +69,29 @@ test('US CD: the penalty depends on the term (3 months’ interest up to a year,
   assert.equal(at(60).ifBrokenToday, earned(60) - 500);
 });
 
-test('country from the base currency: a guess, unsure for the euro', () => {
-  assert.deepEqual(guessCountry('vnd'), { country: 'VN', sure: true });
-  assert.deepEqual(guessCountry('EUR'), { country: 'DE', sure: false });
-  assert.deepEqual(guessCountry('CHF'), { country: undefined, sure: false });
-  assert.deepEqual(initialSelection('VND'), { countries: ['VN'], templates: [] });
-  assert.deepEqual(initialSelection('CHF'), { countries: [], templates: [] });
-});
-
-test('any mix: whole countries and single templates, your own first, generic always, empty means all', () => {
+test('your list: your own first, generic always, empty means all', () => {
   const ids = (xs: { id: string }[]) => xs.map((t) => t.id);
-  assert.deepEqual(ids(available({ countries: ['VN'], templates: [] })), ['generic', 'generic-compound', 'vn-maturity', 'vn-monthly']);
-  assert.deepEqual(ids(available({ countries: ['VN', 'SG'], templates: ['us-cd'] })),
-    ['generic', 'generic-compound', 'vn-maturity', 'vn-monthly', 'sg-fixed-deposit', 'us-cd']);
-  assert.deepEqual(ids(available({ countries: [], templates: ['de-festgeld'] })), ['generic', 'generic-compound', 'de-festgeld']);
-  assert.equal(available({ countries: [], templates: [] }).length, BUILT_IN.length);
+  assert.deepEqual(ids(available({ templates: ['vn-maturity', 'vn-monthly'] })), ['generic', 'generic-compound', 'vn-maturity', 'vn-monthly']);
+  assert.deepEqual(ids(available({ templates: ['us-cd', 'de-festgeld'] })), ['generic', 'generic-compound', 'us-cd', 'de-festgeld'], 'in the library’s order');
+  assert.equal(available({ templates: [] }).length, BUILT_IN.length);
   const own = { ...BUILT_IN[1], id: 'mine', builtIn: false };
-  assert.equal(available({ countries: ['JP'], templates: [] }, [own])[0].id, 'mine');
-  assert.deepEqual(ids(availableFor({ countries: ['VN'], templates: [] }, [], ['jp-super-teiki'])).at(-1), 'jp-super-teiki',
-    'a template a term uses stays listed after its country is dropped');
+  assert.equal(available({ templates: ['jp-super-teiki'] }, [own])[0].id, 'mine');
 });
 
 test('library: add and remove single built-ins; generic is always there; removing never empties into "all"', async () => {
   const { addTemplate, isAdded, removeTemplate } = await import('./templates.ts');
   const jp = templateOf('jp-super-teiki');
-  let sel = { countries: ['VN'], templates: [] as string[] };
+  let sel = { templates: ['vn-maturity', 'vn-monthly'] };
   assert.equal(isAdded(sel, jp), false);
   sel = addTemplate(sel, jp.id);
   assert.equal(isAdded(sel, jp), true);
   assert.equal(isAdded(sel, templateOf('generic-compound')), true, 'generic: always');
   const noVnMonthly = removeTemplate(sel, 'vn-monthly');
-  assert.deepEqual(noVnMonthly, { countries: [], templates: ['jp-super-teiki', 'vn-maturity'] }, 'the country becomes its other templates');
+  assert.deepEqual(noVnMonthly, { templates: ['vn-maturity', 'jp-super-teiki'] });
   assert.equal(isAdded(noVnMonthly, templateOf('vn-maturity')), true);
-  const all = removeTemplate({ countries: [], templates: [] }, 'us-cd');
+  const all = removeTemplate({ templates: [] }, 'us-cd');
   assert.equal(isAdded(all, templateOf('us-cd')), false);
   assert.equal(isAdded(all, templateOf('de-festgeld')), true);
-  assert.deepEqual(removeTemplate({ countries: [], templates: ['us-cd'] }, 'us-cd'), { countries: [], templates: ['generic'] });
+  assert.deepEqual(removeTemplate({ templates: ['us-cd'] }, 'us-cd'), { templates: ['generic'] });
+  assert.deepEqual(removeTemplate({ templates: ['us-cd'] }, 'generic'), { templates: ['us-cd'] }, 'generic cannot be taken out');
 });

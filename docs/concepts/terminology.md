@@ -89,13 +89,13 @@ Terms are grouped by subject. Within a group, a term appears before the terms th
 - **Interest rule (rule)**: A declarative description of how a deposit earns interest: calculation method, day count, payout frequency, tax
   withheld, rounding, early-withdrawal rule, access and penalties. A rule has an identifier and a version. Rules are
   written in the [rule language](../dsl/index.md).
-- **Rule language**: The JSON format in which rules and product presets are written. The [rule language specification](../dsl/specification.md)
+- **Rule language**: The JSON format in which rules are written. The [rule language specification](../dsl/specification.md)
   defines it. Earlier project material calls it the "JSON DSL" (domain-specific language).
-- **Product preset (preset)**: A description of a product that people buy, such as "Vietnam, term deposit with interest at maturity": a reference
-  to one rule version plus descriptive data such as usual term lengths and the deposit-insurance limit.
-- **Rule pack (pack)**: One JSON file that contains rules and presets, usually for one country.
-- **Template**: The add-on's word for a product preset as the user sees it. A *built-in template* comes from the built-in rule packs
-  and cannot be edited. An *own template* is one that the user created, duplicated or imported.
+- **Product metadata**: The optional fields of a rule that describe the product rather than the calculation: its usual term
+  lengths, its deposit-insurance limit, its local name, search keywords and a note. They never change a figure.
+- **Rule pack (pack)**: One JSON file that contains rules: `schemaVersion` and `rules`, nothing else.
+- **Template**: The add-on's word for a rule as the user chooses it for a term. A *built-in template* is the newest version of
+  one of the built-in rules and cannot be edited. An *own template* is one that the user created, duplicated or imported.
 - **Custom rules**: Rules entered for one term only ("Rules of its own"), without a template.
 - **Rule snapshot (snapshot)**: A copy of a template's rules, with the rule's identifier and version, stored on a term when the term is created.
   The term's figures come from its snapshot, so a later change to the template does not change the term.
@@ -114,8 +114,6 @@ These terms belong to [Wealthfolio](https://wealthfolio.app), the portfolio trac
   type.
 - **INTEREST activity**: A Wealthfolio activity of type `INTEREST`. It records interest received on an account. Wealthfolio counts it in the
   account's balance and in net worth.
-- **Base currency**: The currency in which Wealthfolio reports a portfolio's total value. Fructus reads it once, to suggest templates for
-  the user's country.
 - **Add-on storage**: A per-add-on key-value store that Wealthfolio keeps in its own database. Fructus keeps its terms, settings and
   posting log there.
 

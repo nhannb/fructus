@@ -12,7 +12,7 @@ The keywords MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are used as defined in t
 
 The specification covers:
 
-- the JSON structure of a rule pack, its rules and its product presets;
+- the JSON structure of a rule pack and its rules;
 - the meaning of every field, as a calculation that the engine (`@fructus/engine`) performs;
 - the validation that a pack MUST pass before any of its rules is used.
 
@@ -35,7 +35,6 @@ implementation disagree, the disagreement is a defect: report it as an issue.
 | decimal string | A string matching `^\d{1,20}(\.\d{1,12})?$`: an amount of 0 or more, with up to 20 integer and 12 fraction digits. Amounts are strings so that no precision is lost in JSON parsing. | `"125000000"` |
 | signed decimal string | A decimal string that MAY start with `-`. Used only for expected figures in examples. | `"-922945"` |
 | date | A string `YYYY-MM-DD` that names a real day of the Gregorian calendar. `2026-02-30` is not a date. A date has no time and no time zone. | `"2026-06-01"` |
-| country code | An ISO 3166-1 alpha-2 code: two uppercase letters. Validation checks the form, not that the country exists. | `"VN"` |
 | currency code | An ISO 4217 code: three uppercase letters. Validation checks the form, not that the currency exists. | `"VND"` |
 | list | A JSON array with at most 50 items, unless the vocabulary states another limit. | `[12, 6]` |
 | object | A JSON object. Only the fields listed for it are allowed. | `{ "withheldPct": 0 }` |
@@ -49,25 +48,26 @@ A rule pack is one JSON object:
 ```text
 pack
 ├── schemaVersion          1
-├── jurisdiction?          country code
-├── rules[]                rule definitions
-│   ├── id, version, name, status
-│   ├── jurisdiction?, description?
-│   ├── calculation        method, compounding?, dayCount, payout
-│   ├── tax                withheldPct
-│   ├── rounding           decimals, mode
-│   ├── earlyWithdrawal    kind, and the fields of that kind
-│   ├── access?            early, noticeDays?, minHoldingDays?, partial?
-│   ├── penalties[]?       basis, and the field of that basis, untilMonths?, label?
-│   ├── sources[]?         title, url?
-│   ├── limitations[]?     text
-│   └── examples[]?        principal, ratePct, start, months, asOf, expect, description?
-└── presets[]              product presets
-    ├── id, name, rule {id, version}, terms[]
-    └── localName?, keywords[]?, jurisdiction?, depositInsurance?, note?
+└── rules[]                rule definitions
+    ├── id, version, name, status, description?
+    ├── calculation        method, compounding?, dayCount, payout
+    ├── tax                withheldPct
+    ├── rounding           decimals, mode
+    ├── earlyWithdrawal    kind, and the fields of that kind
+    ├── access?            early, noticeDays?, minHoldingDays?, partial?
+    ├── penalties[]?       basis, and the field of that basis, untilMonths?, label?
+    ├── localName?, keywords[]?, terms[]?, depositInsurance?, note?     (product metadata)
+    ├── sources[]?         title, url?
+    ├── limitations[]?     text
+    └── examples[]?        principal, ratePct, start, months, asOf, expect, description?
 ```
 
 A field marked `?` is optional. Each field is defined in the [vocabulary](vocabulary.md).
+
+A rule describes one product: how it calculates interest and, optionally, how it is sold (its usual term lengths, its
+deposit-insurance limit, its local name and the keywords people search for it with). The language has no separate
+product object and no country field. Built-in rules are kept in one file per country only to organise the
+repository; nothing reads the file name.
 
 ### 3.1 Calculation parameters and descriptive metadata
 
@@ -76,9 +76,7 @@ Rule fields fall into two groups. A change to a **calculation parameter** can ch
 
 | Calculation parameters | Descriptive metadata |
 |---|---|
-| `calculation`, `tax`, `rounding`, `earlyWithdrawal`, `access`, `penalties` | `id`, `version`, `name`, `status`, `jurisdiction`, `description`, `sources`, `limitations`, `examples` |
-
-All preset fields are descriptive metadata except `rule`, which selects the calculation parameters.
+| `calculation`, `tax`, `rounding`, `earlyWithdrawal`, `access`, `penalties` | `id`, `version`, `name`, `status`, `description`, `localName`, `keywords`, `terms`, `depositInsurance`, `note`, `sources`, `limitations`, `examples` |
 
 ## 4. Identifiers and versions
 
@@ -86,8 +84,8 @@ All preset fields are descriptive metadata except `rule`, which selects the calc
 2. A rule's `version` MUST be raised whenever any calculation parameter changes. A published rule version MUST NOT be
    changed afterwards in any way that can change a figure.
 3. Earlier versions SHOULD stay in the pack while deposits may use them. The built-in packs keep every version.
-4. A preset's `id` MUST be unique within the pack.
-5. A preset's `rule.id` and `rule.version` MUST name a rule in the same pack.
+4. Where a pack holds several versions of one rule, the newest version describes the product as it is sold now: the
+   add-on offers only the newest version of each rule as a template, and imports only the newest version.
 
 [Compatibility](compatibility.md) explains how deposits keep their rule version when a newer one appears.
 
@@ -409,19 +407,22 @@ Rule `example-charges`: simple interest paid annually, cents, no early withdrawa
 ```json
 {
   "schemaVersion": 1,
-  "jurisdiction": "VN",
   "rules": [
     {
       "id": "vn-maturity",
       "version": 1,
       "name": "Term deposit, interest at maturity",
-      "jurisdiction": "VN",
       "status": "community",
       "description": "Simple interest on Actual/365, paid with the principal at maturity.",
       "calculation": { "method": "simple-interest", "dayCount": "act365", "payout": "maturity" },
       "tax": { "withheldPct": 0 },
       "rounding": { "decimals": 0, "mode": "half-up" },
       "earlyWithdrawal": { "kind": "demand", "rate": 0.1 },
+      "localName": "Tiền gửi có kỳ hạn (lãi cuối kỳ)",
+      "keywords": ["lãi cuối kỳ", "tiết kiệm"],
+      "terms": [12, 1, 3, 6],
+      "depositInsurance": { "limit": "125000000", "currency": "VND" },
+      "note": "Rates and the demand rate vary by bank.",
       "limitations": ["Some banks pay the demand rate only after the first 7 days."],
       "examples": [
         {
@@ -430,19 +431,6 @@ Rule `example-charges`: simple interest paid annually, cents, no early withdrawa
           "expect": { "accruedGross": "2479452", "expectedGross": "5000000", "expectedNet": "5000000", "earlyWithdrawalNet": "49589" }
         }
       ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "vn-maturity",
-      "name": "Term deposit, interest at maturity",
-      "localName": "Tiền gửi có kỳ hạn (lãi cuối kỳ)",
-      "keywords": ["lãi cuối kỳ", "tiết kiệm"],
-      "jurisdiction": "VN",
-      "rule": { "id": "vn-maturity", "version": 1 },
-      "terms": [12, 1, 3, 6],
-      "depositInsurance": { "limit": "125000000", "currency": "VND" },
-      "note": "Rates and the demand rate vary by bank."
     }
   ]
 }

@@ -7,13 +7,15 @@ import { templateOf } from './templates.ts';
 
 const mine = { ...duplicate(templateOf('vn-maturity'), []), name: 'My bank', rules: { ...templateOf('vn-maturity').rules, taxPct: 5 } };
 
-test('export: your templates as a valid pack, one rule and preset each, ids unique', () => {
+test('export: your templates as a valid pack, one rule each with its product details, ids unique', () => {
   const pack = exportPack([mine, { ...mine, id: 'own-vn-maturity!' }]);
   assert.ok(validatePack(pack).ok);
-  assert.deepEqual(pack.presets.map((p) => p.id), ['own-vn-maturity', 'own-vn-maturity-2']);
+  assert.deepEqual(pack.rules.map((r) => r.id), ['own-vn-maturity', 'own-vn-maturity-2']);
+  assert.deepEqual(Object.keys(pack), ['schemaVersion', 'rules']);
   assert.equal(pack.rules[0].tax.withheldPct, 5);
   assert.equal(pack.rules[0].status, 'community');
-  assert.equal(pack.presets[0].depositInsurance!.limit, '125000000');
+  assert.equal(pack.rules[0].depositInsurance!.limit, '125000000');
+  assert.deepEqual(pack.rules[0].terms, mine.terms);
 });
 
 test('import: a pack becomes templates of your own for review; same rules are spotted; round trip keeps the rules', () => {
@@ -39,7 +41,6 @@ test('import: anything invalid is refused with the reason, nothing half-read', (
 test('import: a rule keeps its version on import, and wrong worked examples are counted for the review', () => {
   const pack = exportPack([mine]);
   pack.rules[0].version = 3;
-  pack.presets[0].rule.version = 3;
   pack.rules[0].examples = [{ principal: '100000000', ratePct: '5.5', start: '2026-06-01', months: 12, asOf: '2027-06-01',
     expect: { expectedGross: '5500000', expectedNet: '1' } }];
   const r = readPack(JSON.stringify(pack), []);
@@ -47,4 +48,8 @@ test('import: a rule keeps its version on import, and wrong worked examples are 
   assert.equal(r.value[0].template.version, 3, 'terms made with it record version 3');
   assert.equal(r.value[0].failedExamples, 1, 'expectedNet is 5,225,000, not 1');
   assert.equal(exportPack([r.value[0].template]).rules[0].version, 3, 'exported again under the same version');
+  const two = { schemaVersion: 1, rules: [pack.rules[0], { ...pack.rules[0], version: 4, examples: undefined }] };
+  const r2 = readPack(JSON.stringify(two), []);
+  assert.ok(r2.ok);
+  assert.deepEqual(r2.value.map((i) => i.template.version), [4], 'several versions of one rule: the newest becomes the template');
 });

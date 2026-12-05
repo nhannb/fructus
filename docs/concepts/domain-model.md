@@ -13,11 +13,10 @@ Fructus runs inside Wealthfolio and never keeps a second copy of a balance that 
 | Cash account (name, currency, archived or not) | Wealthfolio | Wealthfolio database | Read |
 | Account balance | Wealthfolio | Wealthfolio's latest valuation | Read |
 | INTEREST activity (received interest) | Wealthfolio | Wealthfolio database | Read; create one only on **Record** |
-| Base currency | Wealthfolio | Wealthfolio settings | Read once |
 | Term (the deposit contract) | Fructus add-on | Add-on storage, key `terms` | Read and write |
 | Settings, own templates, custom field definitions | Fructus add-on | Add-on storage, key `settings` | Read and write |
 | Posting log | Fructus add-on | Add-on storage, key `postings` | Read and append |
-| Built-in rules and presets | Fructus engine | `packages/engine/rules/*.json`, shipped in the add-on | Read |
+| Built-in rules | Fructus engine | `packages/engine/rules/*.json`, shipped in the add-on | Read |
 | Expected interest, accrued interest, maturity value, liquidity, early-withdrawal figures | Nobody: derived | Recalculated on every view | — |
 
 A term is a **record of a contract**. It is not a ledger entry and it is not money: creating, renewing or deleting a
@@ -82,13 +81,7 @@ classDiagram
     earlyWithdrawal
     access
     penalties
-  }
-  class ProductPreset {
-    <<engine, rule language>>
-    id
-    rule id and version
-    terms[]
-    depositInsurance
+    terms[], depositInsurance, keywords
   }
   class PostingRecord {
     <<add-on, stored>>
@@ -108,8 +101,7 @@ classDiagram
   Account "1" --> "*" InterestActivity : records
   Term "1" --> "0..1" RuleSnapshot : keeps
   Term "*" --> "1" Template : created from
-  Template "1" ..> "0..1" ProductPreset : built-in from
-  ProductPreset "*" --> "1" RuleDefinition : refers to a version of
+  Template "1" ..> "0..1" RuleDefinition : built-in from the newest version of
   Term ..> CalculationResult : calculated as
   PostingRecord "1" --> "1" InterestActivity : created
   InterestActivity ..> Term : matched to a payment of
@@ -119,8 +111,8 @@ Reading the diagram:
 
 - A Wealthfolio **cash account** holds any number of **terms**. A term belongs to exactly one account and takes the
   account's currency.
-- A term is created from a **template**. A built-in template is a **product preset** of the engine; a preset refers to
-  one **rule definition** by identifier and version. An own template has its rules inline.
+- A term is created from a **template**. A built-in template is the newest version of one of the engine's **rule
+  definitions**, product metadata included. An own template has its rules inline.
 - A term keeps a **rule snapshot** of its template's rules (none for Custom rules), so its figures do not change when
   the template changes. See [compatibility](../dsl/compatibility.md).
 - The **calculation result** (expected and accrued interest, early-withdrawal interest, payment schedule) is derived
@@ -136,7 +128,7 @@ figure.
 | Calculation parameters | Descriptive metadata |
 |---|---|
 | Term: `amount`, `rate`, `start`, `months`; the term's rules (snapshot or Custom) | Term: `fields` (Bank, Note and the user's own fields), `history` |
-| Rule: `calculation`, `tax`, `rounding`, `earlyWithdrawal`, `access`, `penalties` | Rule: name, status, description, sources, limitations; preset: local name, keywords, note, usual terms, deposit-insurance limit |
+| Rule: `calculation`, `tax`, `rounding`, `earlyWithdrawal`, `access`, `penalties` | Rule: name, status, description, sources, limitations, and the product metadata (local name, keywords, note, usual terms, deposit-insurance limit) |
 
 The deposit-insurance limit is metadata: it produces a warning, never a figure.
 

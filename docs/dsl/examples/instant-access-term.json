@@ -32,6 +32,9 @@
           "minRemaining": "1000"
         }
       },
+      "terms": [
+        12
+      ],
       "examples": [
         {
           "description": "5,000 at 4% for 12 months, seen after 45 days",
@@ -47,19 +50,6 @@
             "earlyWithdrawalNet": "24.69"
           }
         }
-      ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "example-instant-access",
-      "name": "Term deposit with full early access",
-      "rule": {
-        "id": "example-instant-access",
-        "version": 1
-      },
-      "terms": [
-        12
       ]
     }
   ]

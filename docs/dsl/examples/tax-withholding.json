@@ -29,6 +29,9 @@
           }
         ]
       },
+      "terms": [
+        12
+      ],
       "examples": [
         {
           "description": "1,000,000 at 0.5% for 12 months",
@@ -44,19 +47,6 @@
             "earlyWithdrawalNet": "1992"
           }
         }
-      ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "example-tax",
-      "name": "Interest with 20.315% tax withheld",
-      "rule": {
-        "id": "example-tax",
-        "version": 1
-      },
-      "terms": [
-        12
       ]
     }
   ]

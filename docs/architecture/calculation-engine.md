@@ -27,8 +27,8 @@ consumed as TypeScript source by the add-on and the playground.
 | `daycount.ts` | Day-count conventions | `yearFraction`, `DAY_COUNTS` |
 | `rules.ts` | The internal rule model used by calculations | `Rules`, `EarlyRule`, `Access`, `Penalty`, `mergeRules`, `accessOf`, `roundingOf` |
 | `interest.ts` | Payment schedule, expected and accrued interest, early-withdrawal interest, APY | `calculate`, `schedule`, `interestBetween`, `earlyWithdrawalNet`, `apy`, `maturityOf`, `monthsHeld`, `checkDeposit`, `DepositError` |
-| `rule-schema.ts` | The rule language: types, validation, parsing, conversion, snapshots | `validatePack`, `validateRule`, `validatePreset`, `parsePack`, `rulesOfDefinition`, `definitionOfRules`, `snapshotOf`, `RULE_SCHEMA_VERSION` |
-| `builtins.ts` | The built-in rule packs, validated at load | `BUILT_IN_PACKS`, `BUILT_IN_RULES`, `BUILT_IN_PRESETS`, `findRule` |
+| `rule-schema.ts` | The rule language: types, validation, parsing, conversion, snapshots | `validatePack`, `validateRule`, `parsePack`, `rulesOfDefinition`, `definitionOfRules`, `snapshotOf`, `RULE_SCHEMA_VERSION` |
+| `builtins.ts` | The built-in rule packs, validated at load | `BUILT_IN_PACKS`, `BUILT_IN_RULES`, `latestRules`, `findRule` |
 | `examples.ts` | Running a rule's worked examples | `runExamples`, `exampleDeposit` |
 | `withdrawal.ts` | Early-withdrawal simulation and charges | `simulateWithdrawal`, `penaltiesFor`, `cheapestFirst` |
 | `liquidity.ts` | Liquidity classes, ladder, notes, interest summary, real yield | `classify`, `cashItem`, `overview`, `ladder`, `notes`, `interestSummary`, `realYield` |

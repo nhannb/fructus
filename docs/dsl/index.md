@@ -25,23 +25,26 @@ A **rule** describes the terms under which a fixed-term deposit earns interest:
 A rule does **not** contain a principal, a rate, a start date or a term length. Those belong to one deposit. The same
 rule therefore serves every deposit of the same kind, whatever its amount or rate.
 
-## Rules, presets and deposits
+## Rules and deposits
 
-The language keeps three things apart.
+The language keeps two things apart.
 
 | Concept | What it describes | Where it lives |
 |---|---|---|
-| Rule | How interest is calculated | `rules[]` in a rule pack |
-| Product preset | A product people buy: a reference to one rule version, plus descriptive data (usual term lengths, deposit-insurance limit, local name, search keywords) | `presets[]` in a rule pack |
+| Rule | How a product calculates interest, and optionally how the product is sold (usual term lengths, deposit-insurance limit, local name, search keywords) | `rules[]` in a rule pack |
 | Deposit | One contract: principal, rate, start date, term length, currency | The add-on's stored terms, never a rule pack |
 
-A preset refers to a rule by identifier **and** version. A deposit created from a preset keeps a *snapshot* of that
-rule version (see [compatibility](compatibility.md#how-existing-deposits-keep-their-rules)). In the add-on, a preset
-appears as a *template*.
+A rule file is therefore only `schemaVersion` and `rules`. The language has no separate product object and no
+country field: a product is described by its rule, and a deposit's currency always comes from the Wealthfolio account
+it sits on, so a rule never needs one.
 
-Example: the built-in preset `vn-maturity` ("Term deposit, interest at maturity", Vietnam) refers to rule
-`vn-maturity` version 1. A user's 100,000,000 VND deposit at 5.5 % for 12 months, created from that preset, keeps a
-snapshot of `vn-maturity` version 1.
+A deposit created from a rule keeps a *snapshot* of that rule's version (see
+[compatibility](compatibility.md#how-existing-deposits-keep-their-rules)). In the add-on, the newest version of each
+rule appears as a *template*.
+
+Example: the built-in rule `vn-maturity` version 1 ("Term deposit, interest at maturity") describes a Vietnamese term
+deposit. A user's 100,000,000 VND deposit at 5.5 % for 12 months, created from it, keeps a snapshot of `vn-maturity`
+version 1.
 
 ## Why declarative JSON and not code
 
@@ -64,12 +67,12 @@ described until the engine implements that behaviour (see [what the language can
 
 1. **Parse.** The text is read as JSON. Text longer than 256,000 characters is refused before parsing.
 2. **Validate.** The whole pack is checked against schema version 1: every field, type, range and enumeration value,
-   then the uniqueness of identifiers and the references from presets to rules. All errors are reported together, each
+   then the uniqueness of each rule's identifier and version. All errors are reported together, each
    with the path of the offending value. See [validation](validation.md).
 3. **Convert.** A valid rule is converted to the engine's internal `Rules` value (`rulesOfDefinition`). The
-   calculation fields become calculation parameters; the descriptive fields (name, sources, limitations, keywords)
-   are not used in any calculation.
-4. **Snapshot.** When a deposit is created from a preset, the deposit keeps a copy of the converted rules together with
+   calculation fields become calculation parameters; the descriptive fields (name, sources, limitations, and the
+   product metadata) are not used in any calculation.
+4. **Snapshot.** When a deposit is created from a rule, the deposit keeps a copy of the converted rules together with
    the rule's identifier and version.
 5. **Calculate.** The engine calculates the deposit's figures from its own snapshot, as defined in the
    [calculation semantics](specification.md#5-calculation-semantics).

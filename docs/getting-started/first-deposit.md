@@ -15,13 +15,12 @@ maturity.
 ## Steps
 
 1. Open **Deposits** in Wealthfolio's sidebar.
-2. On a first visit, a card says which country's templates the list starts with. Choose **Keep**, or **Change** to pick
-   other countries in Settings → Templates.
-3. Choose **Add term**. The wizard has three steps.
-4. **Step 1, Choose a product.** Select the template that matches the product, here *Term deposit, interest at
-   maturity* (Vietnam). Choose **What it does** under a template to read its rules. If no template matches, select *Rules of its
-   own* and fill in the rules. Choose **Next**.
-5. **Step 2, Deposit details.** Fill in:
+2. Choose **Add term**. The wizard has three steps.
+3. **Step 1, Choose a product.** Select the template that matches the product, here *Term deposit, interest at
+   maturity*. When the list is long, type in the search box to narrow it, for example "lãi cuối kỳ" or "CD". Choose
+   **What it does** under a template to read its rules. If no template matches, select *Rules of its own* and fill in
+   the rules. Choose **Next**.
+4. **Step 2, Deposit details.** Fill in:
    - **Account it sits on**: the cash account; it sets the currency;
    - **Amount**: `100,000,000`;
    - **Rate, % a year**: `5.5`;
@@ -30,7 +29,7 @@ maturity.
    - custom fields such as **Bank**.
 
    A line under the form shows the maturity date and the interest at maturity as you type. Choose **Next**.
-6. **Step 3, Review and save.** Compare the summary with the contract: amount, rate (and APY when interest
+5. **Step 3, Review and save.** Compare the summary with the contract: amount, rate (and APY when interest
    compounds), term and dates, interest at maturity, tax withheld, and the total at maturity. Choose **Add term**.
 
 ## Expected result

@@ -98,4 +98,3 @@ Fructus has no performance or return-on-investment view, so no figure can count 
 | An INTEREST activity is deleted | The payment becomes unmatched (waiting or late) unless Fructus posted it, in which case the posting log still marks it as paid. |
 | A cash account is archived or deleted | Its terms remain in add-on storage. They are listed under "Account not found (archived or deleted)" and are left out of liquidity figures, because their currency is unknown. |
 | An account's balance changes | The coverage check and the cash outside terms change on the next view. |
-| The base currency changes | Nothing changes; it was used only to suggest templates on the first visit. |

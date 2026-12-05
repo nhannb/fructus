@@ -47,6 +47,16 @@
           "untilMonths": 12
         }
       ],
+      "terms": [
+        24,
+        12,
+        36
+      ],
+      "depositInsurance": {
+        "limit": "100000",
+        "currency": "EUR"
+      },
+      "note": "Illustrative only.",
       "examples": [
         {
           "description": "20,000 at 4% for 24 months, seen after 9 months",
@@ -63,26 +73,6 @@
           }
         }
       ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "example-charges",
-      "name": "Locked deposit with break costs",
-      "rule": {
-        "id": "example-charges",
-        "version": 1
-      },
-      "terms": [
-        24,
-        12,
-        36
-      ],
-      "depositInsurance": {
-        "limit": "100000",
-        "currency": "EUR"
-      },
-      "note": "Illustrative only."
     }
   ]
 }

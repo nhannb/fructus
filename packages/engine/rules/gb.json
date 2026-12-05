@@ -1,13 +1,11 @@
 {
   "schemaVersion": 1,
-  "jurisdiction": "GB",
   "rules": [
     {
-      "status": "community",
       "id": "gb-fixed-rate-bond",
       "version": 1,
       "name": "Fixed-rate bond",
-      "jurisdiction": "GB",
+      "status": "community",
       "calculation": {
         "method": "simple-interest",
         "dayCount": "act365",
@@ -41,11 +39,10 @@
       ]
     },
     {
-      "status": "community",
       "id": "gb-fixed-rate-bond",
       "version": 2,
       "name": "Fixed-rate bond",
-      "jurisdiction": "GB",
+      "status": "community",
       "calculation": {
         "method": "simple-interest",
         "dayCount": "act365",
@@ -64,6 +61,24 @@
       "access": {
         "early": "not-allowed"
       },
+      "keywords": [
+        "fixed rate bond",
+        "fixed-term savings",
+        "savings bond"
+      ],
+      "terms": [
+        12,
+        6,
+        18,
+        24,
+        36,
+        60
+      ],
+      "depositInsurance": {
+        "limit": "120000",
+        "currency": "GBP"
+      },
+      "note": "Interest yearly (some pay monthly, or at maturity on terms up to a year). Paid gross: tax is due above the Personal Savings Allowance, not withheld. Usually no access before maturity. Cash ISAs pay the same way, tax-free.",
       "limitations": [
         "Before maturity the money is locked: most fixed-rate bonds allow no withdrawal."
       ],
@@ -83,35 +98,6 @@
           }
         }
       ]
-    }
-  ],
-  "presets": [
-    {
-      "id": "gb-fixed-rate-bond",
-      "name": "Fixed-rate bond",
-      "keywords": [
-        "fixed rate bond",
-        "fixed-term savings",
-        "savings bond"
-      ],
-      "jurisdiction": "GB",
-      "rule": {
-        "id": "gb-fixed-rate-bond",
-        "version": 2
-      },
-      "terms": [
-        12,
-        6,
-        18,
-        24,
-        36,
-        60
-      ],
-      "depositInsurance": {
-        "limit": "120000",
-        "currency": "GBP"
-      },
-      "note": "Interest yearly (some pay monthly, or at maturity on terms up to a year). Paid gross: tax is due above the Personal Savings Allowance, not withheld. Usually no access before maturity. Cash ISAs pay the same way, tax-free."
     }
   ]
 }

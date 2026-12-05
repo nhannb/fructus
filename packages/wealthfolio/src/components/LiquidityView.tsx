@@ -24,7 +24,6 @@ interface Props {
   matched: Map<string, Paid>;
   fields: FieldDef[];
   templateName: (t: Term) => string;
-  baseCurrency?: string;
   /** Inflation you assume, % a year, by currency (settings). */
   inflation?: Record<string, number>;
   /** Opens Settings where the inflation is set. */
@@ -33,7 +32,7 @@ interface Props {
   focusPlanner?: number;
 }
 
-export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, baseCurrency, inflation, onSetInflation, focusPlanner }: Props) {
+export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, inflation, onSetInflation, focusPlanner }: Props) {
   const first = fields.find((f) => f.column);
   const nameOf = (t: Term) => (first && t.fields?.[first.id]) || templateName(t);
 
@@ -69,9 +68,9 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
   }, [terms, accounts, balances, today, base, matched]);
 
   const currencies = useMemo(() => {
-    const list = overview(items).sort((a, b) => b.total.cmp(a.total)).map((o) => o.currency);
-    return baseCurrency && list.includes(baseCurrency) ? [baseCurrency, ...list.filter((c) => c !== baseCurrency)] : list;
-  }, [items, baseCurrency]);
+    // The currency with the most money first.
+    return overview(items).sort((a, b) => b.total.cmp(a.total)).map((o) => o.currency);
+  }, [items]);
   const [picked, setCcy] = useState<string>();
   const [span, setSpan] = useState<number>();
   const currency = picked && currencies.includes(picked) ? picked : currencies[0];

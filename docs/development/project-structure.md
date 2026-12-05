@@ -13,7 +13,7 @@ This page lists the repository's directories and the files a contributor most of
 ├── packages/
 │   ├── engine/               @fructus/engine
 │   │   ├── src/              one module per concern, each with *.test.ts
-│   │   ├── rules/            built-in rule packs, one per country, plus generic.json
+│   │   ├── rules/            built-in rule packs (one file per country, by convention only), plus generic.json
 │   │   └── scripts/          validate-rules.ts
 │   └── wealthfolio/          fructus-wealthfolio, the add-on
 │       ├── manifest.json     Wealthfolio manifest: id, permissions, sidebar link
@@ -38,7 +38,7 @@ This page lists the repository's directories and the files a contributor most of
 | `coverage.ts` | Terms on an account against its balance. |
 | `insurance.ts` | Deposit-insurance exposure per bank. |
 | `settings.ts` | Stored settings and terms: defaults, reading, upgrades, rule snapshots, template list, custom field checks. |
-| `templates.ts` | Built-in templates from the engine's presets; template selection; `sameRules`, `refOf`. |
+| `templates.ts` | Built-in templates from the newest version of each engine rule; template selection; `sameRules`, `refOf`. |
 | `packs.ts` | Export and import of rule packs. |
 | `compare.ts` | A term's figures under two sets of rules, for updating a term to a newer rule version. |
 | `host.ts` | The Wealthfolio host adapter and the posting log. |

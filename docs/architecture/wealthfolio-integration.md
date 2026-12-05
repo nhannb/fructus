@@ -13,7 +13,6 @@ Fructus uses Wealthfolio's concepts with Wealthfolio's names and adds none in th
 | Account of type Cash | `Account` with `accountType: 'CASH'` | The container of terms. Archived accounts (`isArchived`) are excluded. |
 | Account valuation | `portfolio.getLatestValuations` → `totalValue` | The account's balance, for coverage and cash outside terms. |
 | Interest activity | `ActivityType` `INTEREST` | Received interest; the only kind of record the add-on creates. |
-| Base currency | `settings.get()` → `baseCurrency` | A hint for the first visit's template list. |
 | Add-on storage | `storage.get`, `storage.set` | The add-on's own data. |
 
 Concepts that belong to Fructus and have no Wealthfolio equivalent: the term (deposit contract), the interest rule,
@@ -48,7 +47,6 @@ disable.
 | `portfolio.getLatestValuations(accountIds)` | `hooks/useDeposits.ts` | Each page load. |
 | `activities.search(page, 500, { accountIds, activityTypes: ['INTEREST'] }, '', { id: 'date', desc: true })` | `lib/host.ts` | Each page load, and before recording a payment; paged until all rows are read. |
 | `activities.create({...})` | `lib/host.ts` | Only on **Record**; see the [transaction model](../concepts/transaction-model.md#recording-interest-posting). |
-| `settings.get()` | `hooks/useDeposits.ts` | Each page load; only `baseCurrency` is read. Failure is ignored. |
 | `storage.get` / `storage.set` | `hooks/useDeposits.ts` | Load and save of `terms`, `settings`, `postings`. |
 | `files.openSaveDialog(content, name)` | `hooks/useDeposits.ts` | CSV and rule-pack export. |
 | `toast.success` / `toast.error` | `hooks/useDeposits.ts` | Results of saving and recording. |

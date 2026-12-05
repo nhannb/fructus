@@ -34,6 +34,6 @@ for (const file of files) {
   const wrong = checks.filter((c) => !c.ok);
   for (const c of wrong) console.error(`  ${c.rule} examples[${c.index}].expect.${c.figure}: expected ${c.expected}, the engine gives ${c.actual}`);
   if (wrong.length) failed = true;
-  console.log(`${file}: ${wrong.length ? 'examples fail' : 'valid'} (${v.value.rules.length} rule(s), ${v.value.presets.length} preset(s), ${checks.length - wrong.length}/${checks.length} example figure(s) as written)`);
+  console.log(`${file}: ${wrong.length ? 'examples fail' : 'valid'} (${v.value.rules.length} rule(s), ${checks.length - wrong.length}/${checks.length} example figure(s) as written)`);
 }
 process.exit(failed ? 1 : 0);

@@ -27,8 +27,7 @@ The add-on is distributed as a zip file named `fructus-wealthfolio-<version>.zip
 2. Choose **Install from file** and select the zip file.
 3. Review the permissions (below) and approve them.
 
-Expected result: **Deposits** appears in Wealthfolio's sidebar. Opening it shows the *Term deposits* page and, on the
-first visit, a card naming the country whose templates the list starts with.
+Expected result: **Deposits** appears in Wealthfolio's sidebar. Opening it shows the *Term deposits* page.
 
 ## Permissions
 
@@ -40,7 +39,6 @@ The add-on asks for these Wealthfolio permissions, and uses no others. Each is d
 | Accounts | `getAll` | List the cash accounts on which terms are recorded. |
 | Portfolio | `getLatestValuations` | Read each account's balance, to check that its terms fit in it and to count cash outside terms. |
 | Activities | `search`, `create` | Read INTEREST activities to match the bank's payments to terms. `create` is used only when **Offer to record interest** is on and the user presses **Record** for a due payment. |
-| Settings | `get` | Read the base currency once, to suggest templates for the user's country on the first visit. |
 | Files | `openSaveDialog` | Save a CSV export, or the user's templates exported as a rule pack, where the user chooses. |
 
 Wealthfolio also gives every add-on its own storage, where Fructus keeps its terms, settings and posting log. The

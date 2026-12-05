@@ -9,24 +9,23 @@ import { BUILT_IN, templateOf } from './templates.ts';
 
 const old = (o: Record<string, unknown>) => ({ id: 't1', accountId: 'a', amount: 1_000_000, rate: 6, start: '2026-01-01', months: 12, ...o });
 
-test('first visit: nothing stored; the base currency picks the country, its first template, Bank and Note fields', () => {
-  const l = load(null, null, 'VND');
+test('first visit: nothing stored; every built-in in the list, Generic for new terms, Bank and Note fields', () => {
+  const l = load(null, null);
   assert.equal(l.first, true);
   assert.equal(l.upgraded, false);
-  assert.deepEqual(l.settings.selection, { countries: ['VN'], templates: [] });
-  assert.equal(l.settings.defaultTemplate, 'vn-maturity');
+  assert.deepEqual(l.settings.selection, { templates: [] });
+  assert.equal(l.settings.defaultTemplate, 'generic');
   assert.deepEqual(l.settings.fields, DEFAULT_FIELDS);
   assert.equal(l.settings.calendarMonths, 12);
-  assert.equal(load(null, null, 'CHF').settings.defaultTemplate, 'generic');
 });
 
 test('upgrade from 0.1, preset unchanged: the built-in it matches; bank and note become fields; settings kept', () => {
   const l = load(JSON.stringify({ preset: 'VN', rules: {}, lateAfterDays: 3, recordInterest: true }),
-    JSON.stringify([old({ bank: 'Bank A', note: 'n' })]), 'USD');
+    JSON.stringify([old({ bank: 'Bank A', note: 'n' })]));
   assert.equal(l.upgraded, true);
   assert.equal(l.first, false);
   assert.equal(l.settings.defaultTemplate, 'vn-maturity');
-  assert.deepEqual(l.settings.selection.countries, ['VN'], 'the old preset’s country, not the base currency’s');
+  assert.deepEqual(l.settings.selection, { templates: ['vn-maturity', 'vn-monthly'] }, 'the old preset’s country, as its templates');
   assert.equal(l.settings.lateAfterDays, 3);
   assert.equal(l.settings.recordInterest, true);
   assert.equal(l.settings.onboarded, true);
@@ -54,7 +53,7 @@ test('upgrade from 0.1: a term with its own rules becomes Custom, the overrides 
 });
 
 test('stored v2 is read as it is; junk terms and fields are dropped; unknown months fall back', () => {
-  const s = { ...firstSettings('JPY'), calendarMonths: 7, fields: [{ id: 'x', label: 'X', type: 'text', column: true }, null] };
+  const s = { ...firstSettings(), calendarMonths: 7, fields: [{ id: 'x', label: 'X', type: 'text', column: true }, null] };
   const l = load(JSON.stringify(s), JSON.stringify([old({ templateId: 'jp-super-teiki', fields: { x: '1' } }), { id: 'bad' }, null]));
   assert.equal(l.upgraded, true, 'a term without a rule snapshot gets one, saved back once');
   assert.equal(l.terms.length, 1);
@@ -65,7 +64,7 @@ test('stored v2 is read as it is; junk terms and fields are dropped; unknown mon
 });
 
 test('rules: from the template, or Custom; a deleted own template falls back to Generic; resolved for the engine', () => {
-  const s = { ...firstSettings('VND'), ownTemplates: [{ ...BUILT_IN[0], id: 'mine', builtIn: false, rules: { ...BUILT_IN[0].rules, taxPct: 10 } }] };
+  const s = { ...firstSettings(), ownTemplates: [{ ...BUILT_IN[0], id: 'mine', builtIn: false, rules: { ...BUILT_IN[0].rules, taxPct: 10 } }] };
   const t = { id: 'a', accountId: 'a', amount: 1_000_000, rate: 10, start: '2026-01-01', months: 12, templateId: 'mine' };
   assert.equal(rulesFor(t, s).taxPct, 10);
   assert.equal(rulesFor({ ...t, templateId: 'gone' }, s).taxPct, 0);
@@ -74,7 +73,7 @@ test('rules: from the template, or Custom; a deleted own template falls back to 
 });
 
 test('template list: the selection, your own, and any built-in still used; usage blocks deletion; duplicates are yours', () => {
-  const s = { ...firstSettings('VND') };
+  const s = { ...firstSettings(), selection: { templates: ['vn-maturity', 'vn-monthly'] } };
   const ids = templateList(s, [{ id: 'x', accountId: 'a', amount: 1, rate: 1, start: '2026-01-01', months: 1, templateId: 'us-cd' }]).map((t) => t.id);
   assert.deepEqual(ids, ['generic', 'generic-compound', 'vn-maturity', 'vn-monthly', 'us-cd']);
   assert.equal(usage('us-cd', [{ id: 'x', accountId: 'a', amount: 1, rate: 1, start: '2026-01-01', months: 1, templateId: 'us-cd' }]), 1);
@@ -99,7 +98,7 @@ test('fields: ids from labels, values checked by type, empty allowed', () => {
 });
 
 test('invariant: a term keeps the rule version it was made with; a newer built-in rule does not change its figures', () => {
-  const s = firstSettings('VND');
+  const s = firstSettings();
   const [t] = load(JSON.stringify(s), JSON.stringify([old({ templateId: 'vn-maturity' })])).terms;
   assert.deepEqual([t.snapshot!.ruleId, t.snapshot!.ruleVersion], ['vn-maturity', 1]);
   assert.deepEqual(ruleRefOf(t, s), { id: 'vn-maturity', version: 1 });
@@ -118,16 +117,16 @@ test('invariant: a term keeps the rule version it was made with; a newer built-i
 });
 
 test('inflation: kept per currency when sane, dropped otherwise', () => {
-  const s = { ...firstSettings('VND'), inflation: { VND: 3.5, usd: 2, EUR: 500, GBP: 'x' } };
+  const s = { ...firstSettings(), inflation: { VND: 3.5, usd: 2, EUR: 500, GBP: 'x' } };
   assert.deepEqual(load(JSON.stringify(s), '[]').settings.inflation, { VND: 3.5 });
-  assert.equal(load(JSON.stringify(firstSettings('VND')), '[]').settings.inflation, undefined);
+  assert.equal(load(JSON.stringify(firstSettings()), '[]').settings.inflation, undefined);
 });
 
 test('invariant: editing your own (or an imported) template never changes the terms already made with it', () => {
   const mine = { ...duplicate(templateOf('vn-maturity'), []), rules: { ...templateOf('vn-maturity').rules, taxPct: 5 } };
   let own = saveOwnTemplate([], mine);
   assert.equal(own[0].version, 1);
-  const s = { ...firstSettings('VND'), ownTemplates: own };
+  const s = { ...firstSettings(), ownTemplates: own };
   // Stored before own templates had snapshots: loading gives the term one of the template as it is now.
   const loaded = load(JSON.stringify(s), JSON.stringify([old({ templateId: mine.id })]));
   assert.equal(loaded.upgraded, true, 'saved back once with its new snapshot');
@@ -149,4 +148,10 @@ test('invariant: editing your own (or an imported) template never changes the te
   assert.equal(withSnapshot({ ...t, id: 't2', snapshot: undefined }, own).snapshot!.ruleVersion, 2);
   // A template that is gone: the term keeps its snapshot rather than falling back to Generic.
   assert.equal(rulesFor(withSnapshot(t, []), { ...s, ownTemplates: [] }).taxPct, 5);
+});
+
+test('stored selections of whole countries (test builds) become the countries’ templates', () => {
+  const s = { ...firstSettings(), selection: { countries: ['JP', 'XX'], templates: ['us-cd', 'gone'] } };
+  assert.deepEqual(load(JSON.stringify(s), '[]').settings.selection, { templates: ['jp-super-teiki', 'jp-super-teiki-3y', 'us-cd'] });
+  assert.deepEqual(load(JSON.stringify({ ...firstSettings(), selection: { countries: [], templates: [] } }), '[]').settings.selection, { templates: [] });
 });

@@ -24,7 +24,7 @@ const fmt = (d: Decimal) => {
 
 function fillLists(selected = key(rule)) {
   const options = library
-    .map((r) => `<option value="${esc(key(r))}">${esc(`${r.jurisdiction ?? 'Generic'} · ${r.name}`)} (v${r.version}, ${r.status})</option>`)
+    .map((r) => `<option value="${esc(key(r))}">${esc(r.name)} (v${r.version}, ${r.status})</option>`)
     .join('');
   const compare = field<HTMLSelectElement>('compare').value;
   field<HTMLSelectElement>('rule').innerHTML = options;
@@ -197,9 +197,7 @@ document.querySelector('#copy')!.addEventListener('click', async () => {
 document.querySelector('#download')!.addEventListener('click', () => {
   const pack = {
     schemaVersion: RULE_SCHEMA_VERSION,
-    ...(rule.jurisdiction ? { jurisdiction: rule.jurisdiction } : {}),
-    rules: [rule],
-    presets: [{ id: rule.id, name: rule.name, ...(rule.jurisdiction ? { jurisdiction: rule.jurisdiction } : {}), rule: { id: rule.id, version: rule.version }, terms: [12] }]
+    rules: [rule]
   };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([`${JSON.stringify(pack, null, 2)}\n`], { type: 'application/json' }));

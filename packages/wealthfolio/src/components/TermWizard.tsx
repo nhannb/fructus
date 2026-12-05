@@ -8,7 +8,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { COMPOUNDING, describe, describeEarly, PAYOUT } from '../lib/describe.ts';
 import { calculation, fieldValues, parseTerm, type Rules, type Term } from '../lib/engine.ts';
 import { checkField, CUSTOM, templateList, type Settings } from '../lib/settings.ts';
-import { COUNTRIES, templateOf } from '../lib/templates.ts';
+import { templateOf } from '../lib/templates.ts';
 import type { Account } from '../hooks/useDeposits.ts';
 import { AmountInput } from './AmountInput.tsx';
 import { DateField } from './DateField.tsx';
@@ -102,7 +102,7 @@ export function TermWizard({ open, onOpenChange, accounts, settings, terms, toda
   };
 
   const q = query.trim().toLowerCase();
-  const visible = list.filter((t) => !q || [t.name, t.localName, t.country && COUNTRIES[t.country], ...(t.keywords ?? []), rulesLine(t.rules)]
+  const visible = list.filter((t) => !q || [t.name, t.localName, ...(t.keywords ?? []), rulesLine(t.rules)]
     .some((x) => x?.toLowerCase().includes(q)));
   const errorsHere = tried ? (step === 2 ? [...(parsed.errors ?? []), ...fieldErrors] : stepErrors(step)) : [];
 
@@ -119,14 +119,14 @@ export function TermWizard({ open, onOpenChange, accounts, settings, terms, toda
           <div className="space-y-3">
             <h3 className="text-base font-medium">Which product is it?</h3>
             {list.length > 6 && (
-              <Input aria-label="Search products" placeholder="Search: bank product, country, FD…" value={query} onChange={(e) => setQuery(e.target.value)} />
+              <Input aria-label="Search products" placeholder="Search: product name, FD, CD…" value={query} onChange={(e) => setQuery(e.target.value)} />
             )}
             <div className="space-y-2" role="radiogroup" aria-label="Product">
               {visible.map((t) => (
                 <Choice key={t.id} selected={f.templateId === t.id} onSelect={() => pick(t.id)}
                   icon={<Icons.Calendar className="size-5" />} title={t.name}
                   badge={t.id === settings.defaultTemplate ? 'Your default' : t.builtIn ? undefined : 'Yours'}
-                  line={`${t.country ? `${COUNTRIES[t.country]} · ` : ''}${rulesLine(t.rules)}`}
+                  line={rulesLine(t.rules)}
                   more={shown.includes(t.id) ? `${describe(t.rules)} ${t.note}` : undefined}
                   onMore={() => setShown(shown.includes(t.id) ? shown.filter((x) => x !== t.id) : [...shown, t.id])} />
               ))}

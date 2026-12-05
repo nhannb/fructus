@@ -11,8 +11,9 @@ and were not published; their changes are listed under *Unreleased*.
 
 - **Interest engine** `@fructus/engine`: exact decimal arithmetic in place of floating point, with a calculation
   breakdown and the assumptions behind every figure. Every figure of version 0.1 is unchanged.
-- **Rule language**: interest rules and product presets as strictly validated JSON rule packs (schema version 1),
-  with executable worked examples, `npm run validate-rules`, and a specification.
+- **Rule language**: interest rules as strictly validated JSON rule packs (schema version 1: `schemaVersion` and
+  `rules`), each rule optionally carrying its product details (usual terms, deposit-insurance limit, local name,
+  keywords), with executable worked examples, `npm run validate-rules`, and a specification.
 - **Built-in templates** for 20 products in 12 countries and two generic templates, replacing the 0.1 country presets.
 - **Rule snapshots**: every term keeps the rules it was made with. A newer version of a built-in or own template never
   changes an existing term; **Update rules to vN…** moves one term explicitly, after a side-by-side comparison.
@@ -38,7 +39,9 @@ and were not published; their changes are listed under *Unreleased*.
 - The add-on is named **Fructus Cash & Deposits**; the release file is `fructus-wealthfolio-<version>.zip`. The
   add-on identifier stays `term-deposits`, so stored terms and settings carry over.
 - Editing an own template no longer changes the figures of terms that already use it.
-- New permissions: Settings `get` (base currency, first visit) and Files `openSaveDialog` (export).
+- New permission: Files `openSaveDialog` (export).
+- The template library is one searchable list. Every built-in template is in it at first; there is no country
+  grouping and no guess from the base currency, so the add-on no longer reads Wealthfolio's settings.
 
 ### Fixed
 

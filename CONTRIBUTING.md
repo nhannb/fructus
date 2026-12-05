@@ -108,8 +108,9 @@ contains personal data.
 
 1. **Find authoritative terms**: the bank's published deposit terms, a regulator's page, or the law. Note the title
    and an `https://` link of each source.
-2. **Write the rule and its preset** in `packages/engine/rules/<country>.json`. For a new country, create the file and
-   add it to `packages/engine/src/builtins.ts`. Use the [vocabulary](docs/dsl/vocabulary.md), and try the rule in the
+2. **Write the rule** in `packages/engine/rules/<country>.json`, with its product metadata (usual `terms`,
+   `depositInsurance`, `localName`, `keywords`, `note`). The file name is only a way to organise the repository. For a
+   new file, add it to `packages/engine/src/builtins.ts`. Use the [vocabulary](docs/dsl/vocabulary.md), and try the rule in the
    playground (`npm run playground`), where the form and the JSON edit the same rule.
 3. **Add worked examples** with figures from a real statement or the bank's own calculator. An example computed only by
    Fructus guards against regressions but proves nothing about the bank; say which kind it is in `description`.

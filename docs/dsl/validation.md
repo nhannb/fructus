@@ -7,18 +7,17 @@ that each field must meet.
 ## Policy
 
 1. Validation **rejects**; it never warns and never repairs. A pack with one or more errors is refused as a whole, and
-   none of its rules or presets is used.
+   none of its rules is used.
 2. **Unknown fields are errors.** A field that the vocabulary does not list, at any level, is refused with
    `not a known field`. This is deliberate: a rule that relies on a field from a newer schema version, or that
    contains a misspelt field, fails loudly instead of being calculated without that field.
 3. **All errors are reported together**, up to 100, so that a rule author can fix a file in one pass.
-4. The **order of checks** is: size, JSON syntax, structure and values of every rule and preset, and finally
-   cross-references (unique identifiers and preset-to-rule references). Cross-references are checked only when every
-   rule and preset is otherwise valid.
+4. The **order of checks** is: size, JSON syntax, structure and values of every rule, and finally the uniqueness of
+   each rule's identifier and version. Uniqueness is checked only when every rule is otherwise valid.
 
 The validator is `validatePack` (an object already parsed) and `parsePack` (JSON text) in
-`packages/engine/src/rule-schema.ts`. `validateRule` and `validatePreset` check a single rule or preset; their paths
-start with `rule` and `preset` instead of `pack.rules[i]`.
+`packages/engine/src/rule-schema.ts`. `validateRule` checks a single rule; its paths start with `rule` instead of
+`pack.rules[i]`.
 
 ## Error format
 
@@ -29,8 +28,7 @@ Each error is one string:
 ```
 
 - **path** locates the offending value, starting at `pack`, with `.field` for object fields and `[i]` for list items
-  (zero-based): `pack.rules[0].calculation.dayCount`. A cross-reference error names the list, or the preset by its
-  `id`: `pack.presets.vn-maturity.rule`.
+  (zero-based): `pack.rules[0].calculation.dayCount`. A uniqueness error names the list: `pack.rules`.
 - **requirement** states what the value must be, in the vocabulary's words, and, for an enumeration, the value found:
   `one of act365, act360, 30/360 (not "act/366")`.
 
@@ -55,8 +53,7 @@ that each file fails with exactly those errors.
 | Value out of range | `out-of-range.json` | `pack.rules[0].tax.withheldPct: a number from 0 to 100` |
 | Unsupported combination | `compounding-on-simple-interest.json` | `pack.rules[0].calculation.compounding: only for compound-interest` |
 | Invalid date | `invalid-example-date.json` | `pack.rules[0].examples[0].start: a calendar date, YYYY-MM-DD` |
-| Invalid reference | `missing-rule-reference.json` | `pack.presets.example-simple.rule: example-simple@2 is not in the pack` |
-| Duplicate identifier | — | `pack.rules: vn-maturity@1 twice`, `pack.presets: vn-maturity twice` |
+| Duplicate rule version | `duplicate-rule.json` | `pack.rules: example-simple@1 twice` |
 
 A missing required field that also has a required shape can produce two errors, as the `earlyWithdrawal` example
 shows: one for the absence and one for the shape.
@@ -102,7 +99,7 @@ npm run validate-rules -- path/to/pack.json
 Expected result for a valid file:
 
 ```text
-path/to/pack.json: valid (1 rule(s), 1 preset(s), 4/4 example figure(s) as written)
+path/to/pack.json: valid (1 rule(s), 4/4 example figure(s) as written)
 ```
 
 The command accepts several files. It exits with status 0 when every file is valid and every example figure matches,
@@ -115,4 +112,5 @@ The add-on's **Import** (Settings → Templates) reads a pack with `parsePack`:
 - A pack that fails validation is refused with its errors. Nothing is added.
 - A pack with `schemaVersion` other than 1 is refused. Schema version 1 is the only version; see
   [compatibility](compatibility.md#schema-versions).
-- A valid pack is shown for review. Each preset becomes a template only when the user selects it and confirms.
+- A valid pack is shown for review. The newest version of each rule becomes a template only when the user selects it
+  and confirms.
