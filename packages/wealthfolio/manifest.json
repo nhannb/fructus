@@ -65,6 +65,13 @@
         "get"
       ],
       "purpose": "Read your base currency once, to suggest your country's deposit templates on a first visit"
+    },
+    {
+      "category": "files",
+      "functions": [
+        "openSaveDialog"
+      ],
+      "purpose": "Save a CSV export, or your templates exported as a rule pack, where you choose"
     }
   ],
   "keywords": [

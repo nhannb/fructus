@@ -6,16 +6,18 @@
   "type": "module",
   "workspaces": [
     "packages/engine",
-    "packages/wealthfolio"
+    "packages/wealthfolio",
+    "apps/playground"
   ],
   "scripts": {
-    "check": "npm run type-check && npm test",
+    "check": "npm run type-check && npm test && npm run build -w @fructus/playground",
     "test": "npm test --workspaces",
     "type-check": "npm run type-check --workspaces",
     "validate-rules": "node packages/engine/scripts/validate-rules.ts",
     "build": "npm run build -w fructus-wealthfolio",
     "bundle": "npm run bundle -w fructus-wealthfolio",
-    "preview": "npm run preview -w fructus-wealthfolio"
+    "preview": "npm run preview -w fructus-wealthfolio",
+    "playground": "npm run dev -w @fructus/playground"
   },
   "license": "MIT",
   "author": "nhannb",

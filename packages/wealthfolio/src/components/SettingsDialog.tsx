@@ -1,6 +1,6 @@
 import {
   Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label,
-  Switch
+  Switch, Tabs, TabsContent, TabsList, TabsTrigger
 } from '@wealthfolio/ui';
 import { useEffect, useState } from 'react';
 import { describe } from '../lib/describe.ts';
@@ -9,6 +9,7 @@ import { templateList, type Settings } from '../lib/settings.ts';
 import { BUILT_IN, COUNTRIES, type Template } from '../lib/templates.ts';
 import { InflationSettings } from './InflationSettings.tsx';
 import { Select } from './RulesFields.tsx';
+import { TemplateLibrary } from './TemplateLibrary.tsx';
 
 interface Props {
   open: boolean;
@@ -16,17 +17,25 @@ interface Props {
   settings: Settings;
   terms: Term[];
   onSave: (s: Settings) => void;
+  /** Saves a file (your templates exported as a rule pack). */
+  onExport: (content: string, name: string) => void;
+  /** The tab to open on. */
+  tab?: SettingsTab;
   /** Currencies your terms are in (for the inflation inputs). */
   currencies: string[];
 }
 
-export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, currencies }: Props) {
+export type SettingsTab = 'general' | 'templates';
+
+export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, onExport, tab: initialTab = 'general', currencies }: Props) {
   const [s, setS] = useState(settings);
+  const [tab, setTab] = useState<SettingsTab>(initialTab);
   useEffect(() => {
     if (open) {
       setS(settings);
+      setTab(initialTab);
     }
-  }, [open, settings]);
+  }, [open, settings, initialTab]);
   const set = (patch: Partial<Settings>) => setS((x) => ({ ...x, ...patch }));
   const list = templateList(s, terms);
 
@@ -35,15 +44,22 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, cu
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>Settings</DialogTitle>
-          <DialogDescription>How this page works. Nothing changes until you save.</DialogDescription>
+          <DialogDescription>Your templates and how this page works. Nothing changes until you save.</DialogDescription>
         </DialogHeader>
-        <div className="space-y-4">
+        <Tabs value={tab} onValueChange={(v: SettingsTab) => setTab(v)}>
+          <TabsList>
+            <TabsTrigger value="general">General</TabsTrigger>
+            <TabsTrigger value="templates">Templates</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="general" className="space-y-4 pt-4">
             <div className="space-y-1">
               <Label htmlFor="st-default">Template for new terms</Label>
               <Select id="st-default" value={s.defaultTemplate} options={list.map((t) => [t.id, label(t)] as [string, string])}
                 onChange={(defaultTemplate) => set({ defaultTemplate })} />
               <p className="text-muted-foreground text-xs">
-                {describe((list.find((t) => t.id === s.defaultTemplate) ?? BUILT_IN[0]).rules)}
+                {describe((list.find((t) => t.id === s.defaultTemplate) ?? BUILT_IN[0]).rules)}{' '}
+                <button type="button" className="underline" onClick={() => setTab('templates')}>Add or change templates</button>
               </p>
             </div>
             <div className="space-y-1">
@@ -62,7 +78,12 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, cu
               </span>
             </label>
             <InflationSettings currencies={currencies} value={s.inflation} onChange={(inflation) => set({ inflation })} />
-        </div>
+          </TabsContent>
+
+          <TabsContent value="templates" className="pt-4">
+            <TemplateLibrary settings={s} terms={terms} onChange={setS} onExport={onExport} />
+          </TabsContent>
+        </Tabs>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>Cancel</Button>

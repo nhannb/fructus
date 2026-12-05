@@ -1,0 +1,21 @@
+{
+  "name": "@fructus/playground",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Try @fructus/engine in a browser: pick a rule, enter a deposit, see every figure and how it was worked out",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "type-check": "tsc --noEmit",
+    "test": "node -e \"\""
+  },
+  "dependencies": {
+    "@fructus/engine": "0.1.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2",
+    "vite": "^7.1.5"
+  },
+  "license": "MIT"
+}

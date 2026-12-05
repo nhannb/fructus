@@ -58,6 +58,14 @@ export function useDeposits(ctx: AddonContext) {
   });
 }
 
+/** Saves a file through Wealthfolio's save dialog (a download on the web). */
+export function useSaveFile(ctx: AddonContext) {
+  return useMutation({
+    mutationFn: ({ content, name }: { content: string; name: string }) => ctx.api.files.openSaveDialog(content, name),
+    onError: (e) => ctx.api.toast.error(`Could not save the file: ${(e as Error).message}`)
+  });
+}
+
 export function useSaveTerms(ctx: AddonContext) {
   const qc = useQueryClient();
   return useMutation({

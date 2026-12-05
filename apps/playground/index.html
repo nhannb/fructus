@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Fructus Playground</title>
+    <link rel="stylesheet" href="./src/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Fructus Playground</h1>
+      <p>Edit a rule with the form or as JSON, side by side, and see every figure <code>@fructus/engine</code> gives and how it got there. Nothing is saved or sent.</p>
+    </header>
+    <main>
+      <form id="form" autocomplete="off">
+        <fieldset>
+          <legend>Deposit</legend>
+          <label>Principal <input name="principal" value="100000000" inputmode="decimal" required /></label>
+          <label>Currency <input name="currency" value="VND" maxlength="3" required /></label>
+          <label>Yearly rate, % <input name="ratePct" value="5.5" inputmode="decimal" required /></label>
+          <label>Start <input name="start" type="date" value="2026-06-01" required /></label>
+          <label>Months <input name="months" type="number" min="1" max="600" value="12" required /></label>
+          <label>As of <input name="asOf" type="date" required /></label>
+        </fieldset>
+        <fieldset>
+          <legend>Rule</legend>
+          <label>Start from <select name="rule"></select></label>
+          <label>Compounding <select name="compounding"><option>simple</option><option>daily</option><option>monthly</option><option>quarterly</option><option>semiannual</option><option>annual</option></select></label>
+          <label>Day count <select name="dayCount"><option>act365</option><option>act360</option><option>30/360</option></select></label>
+          <label>Payout <select name="payout"><option>maturity</option><option>monthly</option><option>quarterly</option><option>semiannual</option><option>annual</option></select></label>
+          <label>Tax withheld, % <input name="taxPct" type="number" min="0" max="100" step="any" /></label>
+          <div class="pair">
+            <label>Decimals <input name="decimals" type="number" min="0" max="12" /></label>
+            <label>Rounding <select name="mode"><option>half-up</option><option>half-even</option><option>half-down</option><option>up</option><option>down</option></select></label>
+          </div>
+          <label>Early withdrawal <select name="access"><option value="allowed">allowed</option><option value="not-allowed">not allowed (locked)</option></select></label>
+          <label>Compare with <select name="compare"><option value="">(none)</option></select></label>
+          <p class="hint">Early-withdrawal rules, charges and everything else: edit the JSON.</p>
+        </fieldset>
+      </form>
+      <section class="code">
+        <div class="code-head">
+          <strong>Rule JSON</strong>
+          <span id="jsonState" class="tag">valid</span>
+          <span class="spacer"></span>
+          <button type="button" id="copy">Copy</button>
+          <button type="button" id="download">Download as pack</button>
+        </div>
+        <textarea id="json" spellcheck="false" aria-label="Rule as JSON"></textarea>
+        <output id="jsonErrors"></output>
+        <details>
+          <summary>Import a rule pack</summary>
+          <textarea id="pack" rows="5" placeholder='{"schemaVersion": 1, "rules": [...], "presets": [...]}' aria-label="Rule pack JSON"></textarea>
+          <button type="button" id="import">Check and add</button>
+          <output id="importResult"></output>
+        </details>
+      </section>
+      <section id="out" aria-live="polite"></section>
+    </main>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>

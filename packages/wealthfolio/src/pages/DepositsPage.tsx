@@ -6,9 +6,10 @@ import {
 import { daysBetween, today as todayIn } from '@fructus/engine';
 import { useMemo, useState } from 'react';
 import { AccountTable } from '../components/AccountTable.tsx';
+import { FirstVisit } from '../components/FirstVisit.tsx';
 import { LiquidityView } from '../components/LiquidityView.tsx';
 import { RenewDialog } from '../components/RenewDialog.tsx';
-import { SettingsDialog } from '../components/SettingsDialog.tsx';
+import { SettingsDialog, type SettingsTab } from '../components/SettingsDialog.tsx';
 import { SummaryCards } from '../components/SummaryCards.tsx';
 import { TermCards } from '../components/TermCards.tsx';
 import { TermDialog } from '../components/TermDialog.tsx';
@@ -16,7 +17,7 @@ import { TermWizard } from '../components/TermWizard.tsx';
 import { UpgradeDialog } from '../components/UpgradeDialog.tsx';
 import { WithdrawDialog } from '../components/WithdrawDialog.tsx';
 import {
-  useDeposits, useRecordInterest, useSaveSettings, useSaveTerms, type DepositsData
+  useDeposits, useRecordInterest, useSaveFile, useSaveSettings, useSaveTerms, type DepositsData
 } from '../hooks/useDeposits.ts';
 import { calendar } from '../lib/calendar.ts';
 import { coverage } from '../lib/coverage.ts';
@@ -34,11 +35,13 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
   const q = useDeposits(ctx);
   const isMobile = useIsMobile();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const openSettings = () => setSettingsOpen(true);
+  const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
+  const openSettings = (tab: SettingsTab) => { setSettingsTab(tab); setSettingsOpen(true); };
   const [editing, setEditing] = useState<{ open: boolean; term?: Term }>({ open: false });
   const [view, setView] = useState<View>('table');
   const [plannerTick, setPlannerTick] = useState(0);
   const saveSettings = useSaveSettings(ctx);
+  const saveFile = useSaveFile(ctx);
   const d = q.data;
 
   const needMoney = () => {
@@ -52,7 +55,7 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
           <Icons.HandCoins className={isMobile ? 'h-4 w-4' : 'me-2 h-4 w-4'} />{!isMobile && 'Need money?'}
         </Button>
       )}
-      <Button variant="outline" size={isMobile ? 'icon' : 'default'} aria-label="Settings" onClick={() => openSettings()} disabled={!d}>
+      <Button variant="outline" size={isMobile ? 'icon' : 'default'} aria-label="Settings" onClick={() => openSettings('general')} disabled={!d}>
         {isMobile ? <Icons.Settings className="h-4 w-4" /> : 'Settings'}
       </Button>
       <Button size={isMobile ? 'icon' : 'default'} aria-label="Add term" onClick={() => setEditing({ open: true })} disabled={!d?.accounts.length}>
@@ -68,6 +71,9 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
         {q.error && <p className="text-destructive text-sm">Could not load: {(q.error as Error).message}</p>}
         {d && (
           <>
+            {!d.settings.onboarded && (
+              <FirstVisit data={d} onKeep={() => saveSettings.mutate({ ...d.settings, onboarded: true })} onChange={() => openSettings('templates')} />
+            )}
             {d.terms.length > 0 && (
               <div className="mb-4 flex justify-end">
                 <AnimatedToggleGroup variant="secondary" size={isMobile ? 'xs' : 'sm'} value={view} onValueChange={setView}
@@ -75,10 +81,10 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
               </div>
             )}
             <Deposits ctx={ctx} data={d} view={view} isMobile={isMobile} onEdit={(term) => setEditing({ open: true, term })}
-              onSettings={() => openSettings()} plannerTick={plannerTick} />
-            <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms}
+              onSettings={() => openSettings('general')} plannerTick={plannerTick} />
+            <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms} tab={settingsTab}
               currencies={[...new Set(d.terms.map((t) => d.accounts.find((a) => a.id === t.accountId)?.currency).filter((c): c is string => Boolean(c)))]}
-              onSave={(s) => saveSettings.mutate(s)} />
+              onSave={(s) => saveSettings.mutate(s)} onExport={(content, name) => saveFile.mutate({ content, name })} />
             <TermEditor ctx={ctx} data={d} open={editing.open} term={editing.term} onOpenChange={(open) => setEditing({ open })} />
           </>
         )}
