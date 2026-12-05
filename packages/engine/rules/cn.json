@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "CN",
+  "rules": [
+    {
+      "status": "community",
+      "id": "cn-lump-sum",
+      "version": 1,
+      "name": "Lump-sum fixed deposit",
+      "jurisdiction": "CN",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "30/360",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "demand",
+        "rate": 0.05
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "10000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 12,
+          "asOf": "2026-07-01",
+          "expect": {
+            "accruedGross": "250",
+            "expectedGross": "500",
+            "expectedNet": "500",
+            "earlyWithdrawalNet": "2"
+          }
+        }
+      ]
+    },
+    {
+      "status": "community",
+      "id": "cn-large-cd",
+      "version": 1,
+      "name": "Large-denomination certificate of deposit",
+      "jurisdiction": "CN",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "30/360",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "demand",
+        "rate": 0.05
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "10000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 36,
+          "asOf": "2027-07-01",
+          "expect": {
+            "accruedGross": "750",
+            "expectedGross": "1500",
+            "expectedNet": "1500",
+            "earlyWithdrawalNet": "7"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "cn-lump-sum",
+      "name": "Lump-sum fixed deposit",
+      "localName": "整存整取",
+      "keywords": [
+        "定期存款",
+        "fixed deposit",
+        "time deposit"
+      ],
+      "jurisdiction": "CN",
+      "rule": {
+        "id": "cn-lump-sum",
+        "version": 1
+      },
+      "terms": [
+        12,
+        3,
+        6,
+        24,
+        36,
+        60
+      ],
+      "depositInsurance": {
+        "limit": "500000",
+        "currency": "CNY"
+      },
+      "note": "The contract rate for the whole term (a 360-day year for daily interest). Withdrawing early pays the demand rate (活期, about 0.05% at the large banks) on the amount withdrawn. Interest tax is suspended."
+    },
+    {
+      "id": "cn-large-cd",
+      "name": "Large-denomination certificate of deposit",
+      "localName": "大额存单",
+      "keywords": [
+        "CD",
+        "certificate of deposit",
+        "定期存款"
+      ],
+      "jurisdiction": "CN",
+      "rule": {
+        "id": "cn-large-cd",
+        "version": 1
+      },
+      "terms": [
+        36,
+        12,
+        24,
+        60
+      ],
+      "depositInsurance": {
+        "limit": "500000",
+        "currency": "CNY"
+      },
+      "note": "From 200,000 CNY for individuals, at a rate above ordinary fixed deposits. Many can be transferred to another buyer instead of broken; redeeming early pays the demand rate."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "example-instant-access",
+      "version": 1,
+      "name": "Term deposit with full early access",
+      "status": "generic",
+      "description": "The closest the language comes to a flexible savings account: a fixed term, but early withdrawal keeps all the interest earned and part of the money can be taken out at any time.",
+      "calculation": {
+        "method": "compound-interest",
+        "compounding": "daily",
+        "dayCount": "act365",
+        "payout": "monthly"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 2,
+        "mode": "half-even"
+      },
+      "earlyWithdrawal": {
+        "kind": "fraction",
+        "pct": 100
+      },
+      "access": {
+        "early": "allowed",
+        "noticeDays": 0,
+        "partial": {
+          "minAmount": "100",
+          "minRemaining": "1000"
+        }
+      },
+      "examples": [
+        {
+          "description": "5,000 at 4% for 12 months, seen after 45 days",
+          "principal": "5000",
+          "ratePct": "4",
+          "start": "2026-03-01",
+          "months": 12,
+          "asOf": "2026-04-15",
+          "expect": {
+            "accruedGross": "24.69",
+            "expectedGross": "200.28",
+            "expectedNet": "200.28",
+            "earlyWithdrawalNet": "24.69"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "example-instant-access",
+      "name": "Term deposit with full early access",
+      "rule": {
+        "id": "example-instant-access",
+        "version": 1
+      },
+      "terms": [
+        12
+      ]
+    }
+  ]
+}

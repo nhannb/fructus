@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "example-30-360",
+      "version": 1,
+      "name": "Simple interest on 30/360",
+      "status": "generic",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "30/360",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 2,
+        "mode": "half-even"
+      },
+      "earlyWithdrawal": {
+        "kind": "demand",
+        "rate": 0.05
+      },
+      "examples": [
+        {
+          "description": "1,000,000 at 3.6% for 6 months from 31 January",
+          "principal": "1000000",
+          "ratePct": "3.6",
+          "start": "2026-01-31",
+          "months": 6,
+          "asOf": "2026-03-31",
+          "expect": {
+            "accruedGross": "6000",
+            "expectedGross": "18000",
+            "expectedNet": "18000",
+            "earlyWithdrawalNet": "80.82"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "example-30-360",
+      "name": "Simple interest on 30/360",
+      "rule": {
+        "id": "example-30-360",
+        "version": 1
+      },
+      "terms": [
+        12
+      ]
+    }
+  ]
+}

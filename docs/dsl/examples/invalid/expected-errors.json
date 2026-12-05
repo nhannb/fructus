@@ -1,0 +1,33 @@
+{
+  "compounding-on-simple-interest.json": [
+    "pack.rules[0].calculation.compounding: only for compound-interest"
+  ],
+  "invalid-enum-value.json": [
+    "pack.rules[0].calculation.dayCount: one of act365, act360, 30/360 (not \"act/366\")"
+  ],
+  "invalid-example-date.json": [
+    "pack.rules[0].examples[0].start: a calendar date, YYYY-MM-DD"
+  ],
+  "missing-required-field.json": [
+    "pack.rules[0].earlyWithdrawal: required",
+    "pack.rules[0].earlyWithdrawal: an object with a kind"
+  ],
+  "missing-rule-reference.json": [
+    "pack.presets.example-simple.rule: example-simple@2 is not in the pack"
+  ],
+  "not-json.json": [
+    "file: not JSON (…)"
+  ],
+  "out-of-range.json": [
+    "pack.rules[0].tax.withheldPct: a number from 0 to 100"
+  ],
+  "unknown-field.json": [
+    "pack.rules[0].script: not a known field"
+  ],
+  "unsupported-schema-version.json": [
+    "pack.schemaVersion: 1 (this engine reads schema version 1 only)"
+  ],
+  "wrong-type.json": [
+    "pack.rules[0].tax.withheldPct: a number from 0 to 100"
+  ]
+}

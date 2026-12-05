@@ -1,0 +1,53 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "example-simple",
+      "version": 1,
+      "name": "Simple interest, paid at maturity",
+      "status": "generic",
+      "description": "The most common fixed-term deposit: simple interest on Actual/365, paid once at maturity, no tax withheld.",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "examples": [
+        {
+          "description": "100,000,000 at 5.5% for 12 months, seen on day 187",
+          "principal": "100000000",
+          "ratePct": "5.5",
+          "start": "2026-06-01",
+          "months": 12,
+          "asOf": "2026-12-05",
+          "expect": {
+            "accruedGross": "2817808",
+            "expectedGross": "5500000",
+            "expectedNet": "5500000",
+            "earlyWithdrawalNet": "51233"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "example-simple",
+      "name": "Simple interest, paid at maturity",
+      "rule": {
+        "id": "example-simple",
+        "version": 1
+      },
+      "terms": [
+        12
+      ]
+    }
+  ]
+}

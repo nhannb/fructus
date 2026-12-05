@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "DE",
+  "rules": [
+    {
+      "status": "community",
+      "id": "de-festgeld",
+      "version": 1,
+      "name": "Fixed-term deposit",
+      "jurisdiction": "DE",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "annual"
+      },
+      "tax": {
+        "withheldPct": 26.375
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "none"
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "10000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 12,
+          "asOf": "2026-07-01",
+          "expect": {
+            "accruedGross": "248",
+            "expectedGross": "500",
+            "expectedNet": "368",
+            "earlyWithdrawalNet": "0"
+          }
+        }
+      ]
+    },
+    {
+      "status": "community",
+      "id": "de-festgeld",
+      "version": 2,
+      "name": "Fixed-term deposit",
+      "jurisdiction": "DE",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "annual"
+      },
+      "tax": {
+        "withheldPct": 26.375
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "none"
+      },
+      "access": {
+        "early": "not-allowed"
+      },
+      "limitations": [
+        "Before maturity the money is locked: Festgeld cannot be withdrawn early (a bank may agree to it as a favour)."
+      ],
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "10000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 12,
+          "asOf": "2026-07-01",
+          "expect": {
+            "accruedGross": "248",
+            "expectedGross": "500",
+            "expectedNet": "368",
+            "earlyWithdrawalNet": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "de-festgeld",
+      "name": "Fixed-term deposit",
+      "localName": "Festgeld",
+      "keywords": [
+        "Festgeld",
+        "Termingeld",
+        "fixed-term deposit"
+      ],
+      "jurisdiction": "DE",
+      "rule": {
+        "id": "de-festgeld",
+        "version": 2
+      },
+      "terms": [
+        12,
+        6,
+        24,
+        36,
+        60
+      ],
+      "depositInsurance": {
+        "limit": "100000",
+        "currency": "EUR"
+      },
+      "note": "26.375% withheld (25% Abgeltungsteuer + solidarity surcharge) above the 1,000 € saver’s allowance; set tax to 0 if a Freistellungsauftrag covers it, add church tax if it applies. Interest yearly; no access before maturity."
+    }
+  ]
+}

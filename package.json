@@ -12,6 +12,7 @@
     "check": "npm run type-check && npm test",
     "test": "npm test --workspaces",
     "type-check": "npm run type-check --workspaces",
+    "validate-rules": "node packages/engine/scripts/validate-rules.ts",
     "build": "npm run build -w fructus-wealthfolio",
     "bundle": "npm run bundle -w fructus-wealthfolio"
   },

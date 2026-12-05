@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "KR",
+  "rules": [
+    {
+      "status": "community",
+      "id": "kr-time-deposit",
+      "version": 1,
+      "name": "Time deposit",
+      "jurisdiction": "KR",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 15.4
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "tiered",
+        "by": "share",
+        "floorRate": 0.1,
+        "steps": [
+          {
+            "from": 10,
+            "keepPct": 10
+          },
+          {
+            "from": 30,
+            "keepPct": 30
+          },
+          {
+            "from": 50,
+            "keepPct": 50
+          },
+          {
+            "from": 80,
+            "keepPct": 70
+          }
+        ]
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "100000000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 12,
+          "asOf": "2026-07-01",
+          "expect": {
+            "accruedGross": "2479452",
+            "expectedGross": "5000000",
+            "expectedNet": "4230000",
+            "earlyWithdrawalNet": "629285"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "kr-time-deposit",
+      "name": "Time deposit",
+      "localName": "정기예금",
+      "keywords": [
+        "예금",
+        "정기예금",
+        "time deposit"
+      ],
+      "jurisdiction": "KR",
+      "rule": {
+        "id": "kr-time-deposit",
+        "version": 1
+      },
+      "terms": [
+        12,
+        3,
+        6,
+        24,
+        36
+      ],
+      "depositInsurance": {
+        "limit": "100000000",
+        "currency": "KRW"
+      },
+      "note": "15.4% withheld (14% income tax, 1.4% local) unless the account is tax-favoured (비과세종합저축 etc.). Early termination (중도해지) pays a small fixed rate at first, then a growing share of the contract rate by time held (typical schedule; each bank publishes its own)."
+    }
+  ]
+}

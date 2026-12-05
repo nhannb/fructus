@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "example-tax",
+      "version": 1,
+      "name": "Interest with 20.315% tax withheld",
+      "status": "generic",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 20.315
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "tiered",
+        "by": "months",
+        "floorRate": 0.2,
+        "steps": [
+          {
+            "from": 6,
+            "keepPct": 50
+          }
+        ]
+      },
+      "examples": [
+        {
+          "description": "1,000,000 at 0.5% for 12 months",
+          "principal": "1000000",
+          "ratePct": "0.5",
+          "start": "2026-04-01",
+          "months": 12,
+          "asOf": "2027-04-01",
+          "expect": {
+            "accruedGross": "5000",
+            "expectedGross": "5000",
+            "expectedNet": "3984",
+            "earlyWithdrawalNet": "1992"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "example-tax",
+      "name": "Interest with 20.315% tax withheld",
+      "rule": {
+        "id": "example-tax",
+        "version": 1
+      },
+      "terms": [
+        12
+      ]
+    }
+  ]
+}

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "rules": [
+    {
+      "id": "example-charges",
+      "version": 1,
+      "name": "Locked deposit with break costs",
+      "status": "generic",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "annual"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 2,
+        "mode": "half-even"
+      },
+      "earlyWithdrawal": {
+        "kind": "penaltyMonths",
+        "months": 3,
+        "byTerm": [
+          {
+            "upToMonths": 12,
+            "months": 3
+          },
+          {
+            "upToMonths": 36,
+            "months": 6
+          }
+        ]
+      },
+      "access": {
+        "early": "not-allowed"
+      },
+      "penalties": [
+        {
+          "basis": "fixed",
+          "amount": "25",
+          "label": "Early closure fee"
+        },
+        {
+          "basis": "annualized-bps",
+          "bps": 50,
+          "untilMonths": 12
+        }
+      ],
+      "examples": [
+        {
+          "description": "20,000 at 4% for 24 months, seen after 9 months",
+          "principal": "20000",
+          "ratePct": "4",
+          "start": "2026-01-15",
+          "months": 24,
+          "asOf": "2026-10-15",
+          "expect": {
+            "accruedGross": "598.36",
+            "expectedGross": "1600",
+            "expectedNet": "1600",
+            "earlyWithdrawalNet": "198.36"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "example-charges",
+      "name": "Locked deposit with break costs",
+      "rule": {
+        "id": "example-charges",
+        "version": 1
+      },
+      "terms": [
+        24,
+        12,
+        36
+      ],
+      "depositInsurance": {
+        "limit": "100000",
+        "currency": "EUR"
+      },
+      "note": "Illustrative only."
+    }
+  ]
+}

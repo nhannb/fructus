@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "US",
+  "rules": [
+    {
+      "status": "community",
+      "id": "us-cd",
+      "version": 1,
+      "name": "Certificate of deposit (CD)",
+      "jurisdiction": "US",
+      "calculation": {
+        "method": "compound-interest",
+        "compounding": "daily",
+        "dayCount": "act365",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "penaltyMonths",
+        "months": 12,
+        "byTerm": [
+          {
+            "upToMonths": 12,
+            "months": 3
+          },
+          {
+            "upToMonths": 36,
+            "months": 6
+          }
+        ]
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "10000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 12,
+          "asOf": "2026-07-01",
+          "expect": {
+            "accruedGross": "251",
+            "expectedGross": "513",
+            "expectedNet": "513",
+            "earlyWithdrawalNet": "126"
+          }
+        }
+      ]
+    },
+    {
+      "status": "community",
+      "id": "us-no-penalty-cd",
+      "version": 1,
+      "name": "No-penalty CD",
+      "jurisdiction": "US",
+      "calculation": {
+        "method": "compound-interest",
+        "compounding": "daily",
+        "dayCount": "act365",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "fraction",
+        "pct": 100
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "10000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 11,
+          "asOf": "2026-06-01",
+          "expect": {
+            "accruedGross": "209",
+            "expectedGross": "468",
+            "expectedNet": "468",
+            "earlyWithdrawalNet": "209"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "us-cd",
+      "name": "Certificate of deposit (CD)",
+      "keywords": [
+        "CD",
+        "certificate of deposit",
+        "share certificate"
+      ],
+      "jurisdiction": "US",
+      "rule": {
+        "id": "us-cd",
+        "version": 1
+      },
+      "terms": [
+        12,
+        3,
+        6,
+        18,
+        24,
+        36,
+        60
+      ],
+      "depositInsurance": {
+        "limit": "250000",
+        "currency": "USD"
+      },
+      "note": "Compounded daily and quoted as APY. Taxed each year as ordinary income, not withheld. Early withdrawal costs months of interest by term (typical: 3 up to a year, 6 up to 3 years, 12 beyond), which can reach principal. Brokered CDs are sold rather than broken."
+    },
+    {
+      "id": "us-no-penalty-cd",
+      "name": "No-penalty CD",
+      "keywords": [
+        "CD",
+        "liquid CD",
+        "no-penalty",
+        "certificate of deposit"
+      ],
+      "jurisdiction": "US",
+      "rule": {
+        "id": "us-no-penalty-cd",
+        "version": 1
+      },
+      "terms": [
+        11,
+        7,
+        13
+      ],
+      "depositInsurance": {
+        "limit": "250000",
+        "currency": "USD"
+      },
+      "note": "Withdraw everything after the first 7 days with the interest earned, at a lower rate than a standard CD."
+    }
+  ]
+}

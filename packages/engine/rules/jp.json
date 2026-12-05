@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "JP",
+  "rules": [
+    {
+      "status": "community",
+      "id": "jp-super-teiki",
+      "version": 1,
+      "name": "Super time deposit, under 3 years",
+      "jurisdiction": "JP",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 20.315
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "tiered",
+        "by": "months",
+        "floorRate": 0.2,
+        "steps": [
+          {
+            "from": 6,
+            "keepPct": 50
+          },
+          {
+            "from": 12,
+            "keepPct": 60
+          },
+          {
+            "from": 18,
+            "keepPct": 70
+          },
+          {
+            "from": 24,
+            "keepPct": 80
+          },
+          {
+            "from": 30,
+            "keepPct": 90
+          }
+        ]
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "1000000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 12,
+          "asOf": "2026-07-01",
+          "expect": {
+            "accruedGross": "24795",
+            "expectedGross": "50000",
+            "expectedNet": "39843",
+            "earlyWithdrawalNet": "9879"
+          }
+        }
+      ]
+    },
+    {
+      "status": "community",
+      "id": "jp-super-teiki-3y",
+      "version": 1,
+      "name": "Super time deposit, 3 years or more (half-yearly compounding)",
+      "jurisdiction": "JP",
+      "calculation": {
+        "method": "compound-interest",
+        "compounding": "semiannual",
+        "dayCount": "act365",
+        "payout": "maturity"
+      },
+      "tax": {
+        "withheldPct": 20.315
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "tiered",
+        "by": "months",
+        "floorRate": 0.2,
+        "steps": [
+          {
+            "from": 6,
+            "keepPct": 50
+          },
+          {
+            "from": 12,
+            "keepPct": 60
+          },
+          {
+            "from": 18,
+            "keepPct": 70
+          },
+          {
+            "from": 24,
+            "keepPct": 80
+          },
+          {
+            "from": 30,
+            "keepPct": 90
+          }
+        ]
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "1000000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 36,
+          "asOf": "2027-07-01",
+          "expect": {
+            "accruedGross": "76672",
+            "expectedGross": "159850",
+            "expectedNet": "127376",
+            "earlyWithdrawalNet": "41720"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "jp-super-teiki",
+      "name": "Super time deposit, under 3 years",
+      "localName": "スーパー定期",
+      "keywords": [
+        "定期預金",
+        "teiki yokin",
+        "time deposit"
+      ],
+      "jurisdiction": "JP",
+      "rule": {
+        "id": "jp-super-teiki",
+        "version": 1
+      },
+      "terms": [
+        12,
+        1,
+        3,
+        6,
+        24
+      ],
+      "depositInsurance": {
+        "limit": "10000000",
+        "currency": "JPY"
+      },
+      "note": "20.315% withheld at source (15.315% national incl. reconstruction tax, 5% local). Cancelling early (中途解約) pays the ordinary deposit rate under 6 months, then 50–90% of the contract rate by time held (typical schedule). Terms over a year pay part of the interest each year (中間利払い), not modelled."
+    },
+    {
+      "id": "jp-super-teiki-3y",
+      "name": "Super time deposit, 3 years or more (half-yearly compounding)",
+      "localName": "スーパー定期（半年複利型）",
+      "keywords": [
+        "定期預金",
+        "teiki yokin",
+        "time deposit",
+        "half-yearly compounding"
+      ],
+      "jurisdiction": "JP",
+      "rule": {
+        "id": "jp-super-teiki-3y",
+        "version": 1
+      },
+      "terms": [
+        36,
+        48,
+        60
+      ],
+      "depositInsurance": {
+        "limit": "10000000",
+        "currency": "JPY"
+      },
+      "note": "For individuals, terms of 3 years or more can compound every half-year. Tax and early cancellation as for shorter terms (typical schedule)."
+    }
+  ]
+}

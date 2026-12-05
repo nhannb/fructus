@@ -1,0 +1,117 @@
+{
+  "schemaVersion": 1,
+  "jurisdiction": "GB",
+  "rules": [
+    {
+      "status": "community",
+      "id": "gb-fixed-rate-bond",
+      "version": 1,
+      "name": "Fixed-rate bond",
+      "jurisdiction": "GB",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "annual"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "none"
+      },
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "10000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 12,
+          "asOf": "2026-07-01",
+          "expect": {
+            "accruedGross": "248",
+            "expectedGross": "500",
+            "expectedNet": "500",
+            "earlyWithdrawalNet": "0"
+          }
+        }
+      ]
+    },
+    {
+      "status": "community",
+      "id": "gb-fixed-rate-bond",
+      "version": 2,
+      "name": "Fixed-rate bond",
+      "jurisdiction": "GB",
+      "calculation": {
+        "method": "simple-interest",
+        "dayCount": "act365",
+        "payout": "annual"
+      },
+      "tax": {
+        "withheldPct": 0
+      },
+      "rounding": {
+        "decimals": 0,
+        "mode": "half-up"
+      },
+      "earlyWithdrawal": {
+        "kind": "none"
+      },
+      "access": {
+        "early": "not-allowed"
+      },
+      "limitations": [
+        "Before maturity the money is locked: most fixed-rate bonds allow no withdrawal."
+      ],
+      "examples": [
+        {
+          "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
+          "principal": "10000",
+          "ratePct": "5",
+          "start": "2026-01-01",
+          "months": 12,
+          "asOf": "2026-07-01",
+          "expect": {
+            "accruedGross": "248",
+            "expectedGross": "500",
+            "expectedNet": "500",
+            "earlyWithdrawalNet": "0"
+          }
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "gb-fixed-rate-bond",
+      "name": "Fixed-rate bond",
+      "keywords": [
+        "fixed rate bond",
+        "fixed-term savings",
+        "savings bond"
+      ],
+      "jurisdiction": "GB",
+      "rule": {
+        "id": "gb-fixed-rate-bond",
+        "version": 2
+      },
+      "terms": [
+        12,
+        6,
+        18,
+        24,
+        36,
+        60
+      ],
+      "depositInsurance": {
+        "limit": "120000",
+        "currency": "GBP"
+      },
+      "note": "Interest yearly (some pay monthly, or at maturity on terms up to a year). Paid gross: tax is due above the Personal Savings Allowance, not withheld. Usually no access before maturity. Cash ISAs pay the same way, tax-free."
+    }
+  ]
+}

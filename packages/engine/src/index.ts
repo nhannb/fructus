@@ -7,3 +7,5 @@ export * from './rules.ts';
 export * from './daycount.ts';
 export * from './interest.ts';
 export * from './rule-schema.ts';
+export * from './builtins.ts';
+export * from './examples.ts';
