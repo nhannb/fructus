@@ -1,0 +1,46 @@
+# Withdrawal and termination
+
+This page gives the procedure for simulating an early withdrawal, and explains how to record one that has happened.
+The [deposit lifecycle](deposit-lifecycle.md#3-early-withdrawal-and-termination) describes every early-withdrawal
+scenario; the [specification](../dsl/specification.md#510-access-and-early-withdrawal-charges) defines every figure.
+
+## Simulate an early withdrawal
+
+Prerequisite: the term's status is `running`.
+
+1. Open the term's menu (⋮) and choose **What if I withdraw early…**.
+2. Set **On** to the date of the withdrawal. It defaults to today.
+3. Set **Amount**. It defaults to the whole principal. A smaller amount simulates a partial withdrawal.
+
+Expected result: the dialog shows, for that date and amount:
+
+| Line | Meaning |
+|---|---|
+| Interest if held to maturity | Expected interest on the amount, after tax. |
+| Interest earned so far | Accrued interest on the amount, after tax. |
+| Interest the withdrawal pays | The early-withdrawal rule's interest, after tax; never below 0. |
+| Interest reduction (against maturity) | What the withdrawal pays less than holding to maturity. |
+| Each charge | A fee, percentage or break cost from the contract, with how it was calculated; and, when the rule's penalty exceeds the interest earned, the part that comes out of principal. |
+| Cost against holding to maturity | Interest reduction plus charges. |
+| Cost against what was earned | Interest forfeited plus charges. |
+| You would get | The amount plus the interest paid, minus charges; with the arrival date when the contract requires notice. |
+
+When the contract does not allow the withdrawal (no early withdrawal, a minimum holding period not yet passed, or a
+partial amount that the contract does not permit), the dialog states why, and its figures show what the rule would
+pay if the bank agreed. **How this was worked out** lists the assumptions.
+
+Nothing is recorded or moved: closing the dialog leaves everything as it was.
+
+## Record an early withdrawal that happened
+
+Fructus does not record early withdrawals. After the bank has paid out:
+
+1. In Wealthfolio, record the money as the bank moved it (for example, a withdrawal from the cash account or a
+   transfer), and the interest paid as an INTEREST activity on the term's account.
+2. In Fructus, either:
+   - **Delete** the term, when the whole deposit was withdrawn; or
+   - **Edit** the term's **Amount** to the remaining principal, when part was withdrawn. The term is then recalculated
+     as if the remaining amount had been deposited from the original start date, so its accrued interest before the
+     withdrawal is understated.
+
+Expected result: the term list and Liquidity view no longer count the money that left the deposit.

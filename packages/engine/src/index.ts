@@ -12,3 +12,4 @@ export * from './examples.ts';
 export * from './hash.ts';
 export * from './posting.ts';
 export * from './host.ts';
+export * from './withdrawal.ts';

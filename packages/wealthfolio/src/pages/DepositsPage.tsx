@@ -13,6 +13,7 @@ import { TermCards } from '../components/TermCards.tsx';
 import { TermDialog } from '../components/TermDialog.tsx';
 import { TermWizard } from '../components/TermWizard.tsx';
 import { UpgradeDialog } from '../components/UpgradeDialog.tsx';
+import { WithdrawDialog } from '../components/WithdrawDialog.tsx';
 import {
   useDeposits, useRecordInterest, useSaveSettings, useSaveTerms, type DepositsData
 } from '../hooks/useDeposits.ts';
@@ -95,6 +96,7 @@ function Deposits({ ctx, data, isMobile, onEdit }: {
   const [renewing, setRenewing] = useState<Term | undefined>();
   const [deleting, setDeleting] = useState<Term | undefined>();
   const [upgrading, setUpgrading] = useState<Term | undefined>();
+  const [simulating, setSimulating] = useState<Term | undefined>();
   const today = todayIn();
   const { accounts, balances, paid, settings } = data;
   const raw = data.terms;
@@ -176,7 +178,8 @@ function Deposits({ ctx, data, isMobile, onEdit }: {
           const common = {
             terms: rows, currency: ccy, today, base: BASE, matched, lateAfterDays: settings.lateAfterDays, recordInterest: settings.recordInterest,
             recording: record.isPending, ownTemplates: settings.ownTemplates, fields: settings.fields, templateName, onRenew: (t: Term) => setRenewing(rawOf(t)), onEdit: (t: Term) => onEdit(rawOf(t)),
-            onDelete: (t: Term) => setDeleting(rawOf(t)), onRecord, onUpgrade: (t: Term) => setUpgrading(rawOf(t))
+            onDelete: (t: Term) => setDeleting(rawOf(t)), onRecord, onUpgrade: (t: Term) => setUpgrading(rawOf(t)),
+            onSimulate: (t: Term) => setSimulating(rawOf(t))
           };
           return (
             <Card key={accountId}>
@@ -212,6 +215,11 @@ function Deposits({ ctx, data, isMobile, onEdit }: {
         onClose={() => setRenewing(undefined)}
         onDone={(n) => save.mutate(n ? raw.map((x) => (x.id === n.id ? n : x)) : raw.filter((x) => x.id !== renewing!.id))}
         renewWith={(mode, rate, months, p) => renew(renewing!, mode, rulesFor(renewing!, settings), { rate, months, paid: p })} />
+
+      {simulating && (
+        <WithdrawDialog term={simulating} rules={rulesFor(simulating, settings)} today={today} name={templateName(simulating)}
+          currency={byId.get(simulating.accountId)?.currency ?? 'XXX'} onClose={() => setSimulating(undefined)} />
+      )}
 
       {upgrading && (
         <UpgradeDialog term={upgrading} own={settings.ownTemplates} today={today} currency={byId.get(upgrading.accountId)?.currency ?? 'XXX'} name={templateName(upgrading)}
