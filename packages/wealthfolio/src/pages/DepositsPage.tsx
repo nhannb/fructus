@@ -11,6 +11,7 @@ import { SettingsDialog } from '../components/SettingsDialog.tsx';
 import { SummaryCards } from '../components/SummaryCards.tsx';
 import { TermCards } from '../components/TermCards.tsx';
 import { TermDialog } from '../components/TermDialog.tsx';
+import { TermWizard } from '../components/TermWizard.tsx';
 import { UpgradeDialog } from '../components/UpgradeDialog.tsx';
 import {
   useDeposits, useRecordInterest, useSaveSettings, useSaveTerms, type DepositsData
@@ -68,13 +69,20 @@ const nameOf = (t: Term, s: Settings) => (t.templateId === CUSTOM ? 'Custom rule
 
 function TermEditor({ ctx, data, open, term, onOpenChange }: { ctx: AddonContext; data: DepositsData; open: boolean; term?: Term; onOpenChange: (o: boolean) => void }) {
   const save = useSaveTerms(ctx);
+  // Adding is a three-step wizard; editing an existing term is one form with every field.
+  if (!term) {
+    return (
+      <TermWizard open={open} onOpenChange={onOpenChange} accounts={data.accounts} settings={data.settings} terms={data.terms} today={todayIn()}
+        onSave={(t) => save.mutate([...data.terms, withSnapshot(t, data.settings.ownTemplates)])} />
+    );
+  }
   return (
     <TermDialog open={open} onOpenChange={onOpenChange} accounts={data.accounts} settings={data.settings} terms={data.terms}
       term={term} today={todayIn()}
       onSave={(t) => {
         // An edit on the same template keeps the rule version the term was made with.
         const kept = term?.snapshot && term.templateId === t.templateId ? { ...t, snapshot: term.snapshot } : t;
-        save.mutate(term ? data.terms.map((x) => (x.id === t.id ? withSnapshot(kept, data.settings.ownTemplates) : x)) : [...data.terms, withSnapshot(t, data.settings.ownTemplates)]);
+        save.mutate(data.terms.map((x) => (x.id === t.id ? withSnapshot(kept, data.settings.ownTemplates) : x)));
       }} />
   );
 }
