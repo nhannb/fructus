@@ -11,7 +11,7 @@ test('built-ins: 13 packs, 22 rules (old versions kept), 20 current products, al
   const latest = latestRules();
   assert.equal(latest.length, 20);
   assert.equal(latest.find((r) => r.id === 'gb-fixed-rate-bond')!.version, 2, 'the newest version of each rule');
-  assert.ok(latest.every((r) => r.terms?.length), 'every current product says how it is usually sold');
+  assert.ok(latest.every((r) => r.product?.terms?.length), 'every current product says how it is usually sold');
   assert.deepEqual(latestRules([{ ...findRule('vn-maturity', 1)!, version: 3 }, findRule('vn-maturity', 1)!]).map((r) => r.version), [3]);
   assert.ok(BUILT_IN_RULES.every((r) => r.status !== 'verified' || r.sources?.length), 'verified rules cite sources');
 });

@@ -61,24 +61,6 @@
       "access": {
         "early": "not-allowed"
       },
-      "localName": "Festgeld",
-      "keywords": [
-        "Festgeld",
-        "Termingeld",
-        "fixed-term deposit"
-      ],
-      "terms": [
-        12,
-        6,
-        24,
-        36,
-        60
-      ],
-      "depositInsurance": {
-        "limit": "100000",
-        "currency": "EUR"
-      },
-      "note": "26.375% withheld (25% Abgeltungsteuer + solidarity surcharge) above the 1,000 € saver’s allowance; set tax to 0 if a Freistellungsauftrag covers it, add church tax if it applies. Interest yearly; no access before maturity.",
       "limitations": [
         "Before maturity the money is locked: Festgeld cannot be withdrawn early (a bank may agree to it as a favour)."
       ],
@@ -97,7 +79,27 @@
             "earlyWithdrawalNet": "0"
           }
         }
-      ]
+      ],
+      "product": {
+        "localName": "Festgeld",
+        "keywords": [
+          "Festgeld",
+          "Termingeld",
+          "fixed-term deposit"
+        ],
+        "terms": [
+          12,
+          6,
+          24,
+          36,
+          60
+        ],
+        "depositInsurance": {
+          "limit": "100000",
+          "currency": "EUR"
+        },
+        "note": "26.375% withheld (25% Abgeltungsteuer + solidarity surcharge) above the 1,000 € saver’s allowance; set tax to 0 if a Freistellungsauftrag covers it, add church tax if it applies. Interest yearly; no access before maturity."
+      }
     }
   ]
 }

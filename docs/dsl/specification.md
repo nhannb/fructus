@@ -56,10 +56,10 @@ pack
     ├── earlyWithdrawal    kind, and the fields of that kind
     ├── access?            early, noticeDays?, minHoldingDays?, partial?
     ├── penalties[]?       basis, and the field of that basis, untilMonths?, label?
-    ├── localName?, keywords[]?, terms[]?, depositInsurance?, note?     (product metadata)
     ├── sources[]?         title, url?
     ├── limitations[]?     text
-    └── examples[]?        principal, ratePct, start, months, asOf, expect, description?
+    ├── examples[]?        principal, ratePct, start, months, asOf, expect, description?
+    └── product?           localName?, keywords[]?, terms[]?, depositInsurance?, note?   (never changes a figure)
 ```
 
 A field marked `?` is optional. Each field is defined in the [vocabulary](vocabulary.md).
@@ -422,11 +422,6 @@ Rule `example-charges`: simple interest paid annually, cents, no early withdrawa
       "tax": { "withheldPct": 0 },
       "rounding": { "decimals": 0, "mode": "half-up" },
       "earlyWithdrawal": { "kind": "demand", "rate": 0.1 },
-      "localName": "Tiền gửi có kỳ hạn (lãi cuối kỳ)",
-      "keywords": ["lãi cuối kỳ", "tiết kiệm"],
-      "terms": [12, 1, 3, 6],
-      "depositInsurance": { "limit": "125000000", "currency": "VND" },
-      "note": "Rates and the demand rate vary by bank.",
       "limitations": ["Some banks pay the demand rate only after the first 7 days."],
       "examples": [
         {
@@ -434,7 +429,14 @@ Rule `example-charges`: simple interest paid annually, cents, no early withdrawa
           "principal": "100000000", "ratePct": "5", "start": "2026-01-01", "months": 12, "asOf": "2026-07-01",
           "expect": { "accruedGross": "2479452", "expectedGross": "5000000", "expectedNet": "5000000", "earlyWithdrawalNet": "49589" }
         }
-      ]
+      ],
+      "product": {
+        "localName": "Tiền gửi có kỳ hạn (lãi cuối kỳ)",
+        "keywords": ["lãi cuối kỳ", "tiết kiệm"],
+        "terms": [12, 1, 3, 6],
+        "depositInsurance": { "limit": "125000000", "currency": "VND" },
+        "note": "Rates and the demand rate vary by bank."
+      }
     }
   ]
 }

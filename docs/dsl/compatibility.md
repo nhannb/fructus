@@ -47,8 +47,7 @@ snapshot (`rulesFor` in `packages/wealthfolio/src/lib/settings.ts`), even after 
 A contributor who corrects a built-in rule MUST add a new version and keep the old one:
 
 1. Copy the rule object within its pack file and raise `version` by one in the copy.
-2. Change the copy's calculation parameters, and move the product metadata (`terms`, `depositInsurance` and the others)
-   to the copy, because the add-on describes the product with the newest version.
+2. Change the copy's calculation parameters, and move the `product` block to the copy, because the add-on describes the product with the newest version.
 3. Add or update the copy's `examples`.
 4. Run `npm test`.
 

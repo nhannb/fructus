@@ -1,7 +1,7 @@
 // Templates: the interest rules of common fixed-term deposit products. A starting point, not
 // advice. Figures marked "typical" vary by bank; tax is the usual withholding, not anyone's tax position. Built-ins
 // cannot be edited: duplicate one into your own templates to change it.
-import { DEFAULT_ROUNDING, definitionOfRules, latestRules, resolveEarly, rulesOfDefinition, type RuleStatus } from '@fructus/engine';
+import { DEFAULT_ROUNDING, definitionOfRules, latestRules, resolveEarly, rulesOfDefinition, type ProductInfo, type RuleStatus } from '@fructus/engine';
 import type { Rules } from './engine.ts';
 
 export interface Template {
@@ -37,14 +37,31 @@ export interface Template {
  * the rule's product metadata. Rounding is left out when it is the default (whole units, half up), as templates were
  * before it existed.
  */
+/** A template's product fields from a rule's product block (usual terms default to 12 months). */
+export function fromProduct(p: ProductInfo = {}): Pick<Template, 'localName' | 'keywords' | 'terms' | 'insured' | 'note'> {
+  return {
+    ...(p.localName ? { localName: p.localName } : {}), ...(p.keywords?.length ? { keywords: [...p.keywords] } : {}),
+    terms: [...(p.terms ?? [12])],
+    ...(p.depositInsurance ? { insured: { limit: Number(p.depositInsurance.limit), currency: p.depositInsurance.currency } } : {}),
+    note: p.note ?? ''
+  };
+}
+
+/** A rule's product block from a template's product fields (for export). */
+export function toProduct(t: Template): ProductInfo {
+  return {
+    ...(t.localName ? { localName: t.localName } : {}), ...(t.keywords?.length ? { keywords: t.keywords.slice(0, 50) } : {}),
+    terms: t.terms.length ? t.terms : [12],
+    ...(t.insured ? { depositInsurance: { limit: String(t.insured.limit), currency: t.insured.currency } } : {}),
+    ...(t.note.trim() ? { note: t.note.slice(0, 2000) } : {})
+  };
+}
+
 export const BUILT_IN: Template[] = latestRules().map((def) => {
   const { rounding, ...rest } = rulesOfDefinition(def);
   const rules: Rules = rounding && (rounding.decimals !== DEFAULT_ROUNDING.decimals || rounding.mode !== DEFAULT_ROUNDING.mode) ? { ...rest, rounding } : rest;
   return {
-    id: def.id, name: def.name, ...(def.localName ? { localName: def.localName } : {}), ...(def.keywords?.length ? { keywords: [...def.keywords] } : {}),
-    builtIn: true, status: def.status, rule: { id: def.id, version: def.version }, rules, terms: [...(def.terms ?? [12])],
-    ...(def.depositInsurance ? { insured: { limit: Number(def.depositInsurance.limit), currency: def.depositInsurance.currency } } : {}),
-    note: def.note ?? ''
+    id: def.id, name: def.name, builtIn: true, status: def.status, rule: { id: def.id, version: def.version }, rules, ...fromProduct(def.product)
   };
 });
 

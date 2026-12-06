@@ -46,11 +46,7 @@ A pack has no other field: there is no pack-level country and no separate produc
 | `sources` | list of [Source](#source) | no | No sources | — | At most 50 | Where the rule's terms come from. |
 | `limitations` | list of text | no | None stated | — | At most 50; each 1 to 2,000 characters | What the rule leaves out or simplifies. |
 | `examples` | list of [Example](#example) | no | No examples | — | At most 50 | Worked examples that the engine checks. |
-| `localName` | text | no | none | — | 1 to 2,000 characters | [Product metadata](#product-metadata): the product's name in its own language. |
-| `keywords` | list of strings | no | none | — | At most 50; each 1 to 60 characters, not blank | [Product metadata](#product-metadata): other names people search with. |
-| `terms` | list of integers | no | `[12]` | 1 to 600 each | 1 to 50 items | [Product metadata](#product-metadata): usual term lengths in months; the first is the default. |
-| `depositInsurance` | object | no | No limit known | `{ "limit": decimal string, "currency": currency code }` | Both fields required | [Product metadata](#product-metadata): deposit insurance per depositor per bank. |
-| `note` | text | no | none | — | 1 to 2,000 characters | [Product metadata](#product-metadata): what varies by bank, and what the rule leaves out. |
+| `product` | [Product](#product) | no | No product details | — | — | What the product is called and how it is sold. Never changes a figure. |
 
 ### Status
 
@@ -201,21 +197,27 @@ A worked example states a deposit and the figures the rule MUST produce for it. 
 
 Examples have no currency: the engine runs them in the currency code `XXX` ("no currency").
 
-## Product metadata
+## Product
 
-Five optional rule fields describe the product rather than the calculation: `localName`, `keywords`, `terms`,
-`depositInsurance` and `note`. They MUST NOT change any figure; the test suite checks that a rule converts to the same
-calculation with or without them. The add-on uses them as follows:
+The optional `product` object describes the product rather than the calculation. Its fields MUST NOT change any
+figure; the test suite checks that a rule converts to the same calculation with or without them. Every field is
+optional, and the object allows only these fields.
 
-| Field | Use in the add-on |
-|---|---|
-| `localName` | Shown in a template's details; searched. |
-| `keywords` | Searched, so that "FD", "CD" or "tiết kiệm" find the template. |
-| `terms` | One-tap term lengths in the **Add term** wizard; the first is the default. Without it, 12 months. |
-| `depositInsurance` | The limit for the deposit-insurance warning, compared only with terms on accounts in that currency. |
-| `note` | Shown in a template's details. |
+Keeping them in their own object leaves the rule's top level to the calculation and the rule's own description, so
+it is clear what can change a figure. Files written by add-on 0.4 and 0.5 had these fields at the top of the rule;
+there they are refused with `moved to …product.<field>` (see [validation](validation.md)).
+
+| Field | Type | Default | Allowed values | Constraints | Use in the add-on |
+|---|---|---|---|---|---|
+| `localName` | text | none | — | 1 to 2,000 characters | The product's name in its own language. Shown in a template's details; searched. |
+| `keywords` | list of strings | none | — | At most 50; each 1 to 60 characters, not blank | Other names people search with, so that "FD", "CD" or "tiết kiệm" find the template. |
+| `terms` | list of integers | `[12]` | 1 to 600 each | 1 to 50 items | Usual term lengths in months: one-tap choices in the **Add term** wizard; the first is the default. |
+| `depositInsurance` | object | No limit known | `{ "limit": decimal string, "currency": currency code }` | Both fields required | Deposit insurance per depositor per bank: the limit for the deposit-insurance warning, compared only with terms on accounts in that currency. |
+| `note` | text | none | — | 1 to 2,000 characters | What varies by bank, and what the rule leaves out. Shown in a template's details. |
 
 ```json
-{ "localName": "スーパー定期", "keywords": ["定期預金", "time deposit"], "terms": [12, 1, 3, 6, 24],
-  "depositInsurance": { "limit": "10000000", "currency": "JPY" }, "note": "Rates vary by bank." }
+"product": {
+  "localName": "スーパー定期", "keywords": ["定期預金", "time deposit"], "terms": [12, 1, 3, 6, 24],
+  "depositInsurance": { "limit": "10000000", "currency": "JPY" }, "note": "Rates vary by bank."
+}
 ```

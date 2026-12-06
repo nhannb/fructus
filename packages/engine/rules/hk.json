@@ -21,22 +21,6 @@
       "earlyWithdrawal": {
         "kind": "none"
       },
-      "keywords": [
-        "定期存款",
-        "fixed deposit",
-        "time deposit"
-      ],
-      "terms": [
-        3,
-        1,
-        6,
-        12
-      ],
-      "depositInsurance": {
-        "limit": "800000",
-        "currency": "HKD"
-      },
-      "note": "Short terms, simple interest, not taxed for individuals. Early uplift is often refused, or pays no interest and a fee.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -52,7 +36,25 @@
             "earlyWithdrawalNet": "0"
           }
         }
-      ]
+      ],
+      "product": {
+        "keywords": [
+          "定期存款",
+          "fixed deposit",
+          "time deposit"
+        ],
+        "terms": [
+          3,
+          1,
+          6,
+          12
+        ],
+        "depositInsurance": {
+          "limit": "800000",
+          "currency": "HKD"
+        },
+        "note": "Short terms, simple interest, not taxed for individuals. Early uplift is often refused, or pays no interest and a fee."
+      }
     }
   ]
 }

@@ -7,6 +7,14 @@ and were not published; their changes are part of 0.4.0.
 
 ## Unreleased
 
+### Changed
+
+- **Rule language (breaking)**: a rule's product metadata (`localName`, `keywords`, `terms`, `depositInsurance`,
+  `note`) moves into its own optional `product` block, apart from everything that can change a figure. Schema version
+  1 changes in place. Packs written by 0.4 and 0.5, including exports of own templates, are refused on import with
+  `…terms: moved to …product.terms`; moving the fields into `product` makes them valid again. Stored templates and
+  terms are not affected, and no figure changes.
+
 ## 0.5.0 (2026-12-06)
 
 ### Changed

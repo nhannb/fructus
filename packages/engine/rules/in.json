@@ -23,25 +23,6 @@
         "kind": "ratePenalty",
         "points": 0.5
       },
-      "localName": "FD (cumulative)",
-      "keywords": [
-        "FD",
-        "fixed deposit",
-        "cumulative",
-        "reinvestment"
-      ],
-      "terms": [
-        12,
-        6,
-        24,
-        36,
-        60
-      ],
-      "depositInsurance": {
-        "limit": "500000",
-        "currency": "INR"
-      },
-      "note": "Compounded quarterly, paid at maturity. 10% TDS once a year’s interest at the bank passes the threshold (none with Form 15G/15H). Breaking early pays the rate for the time held less a 0.5–1 point penalty (here: the contract rate less 0.5).",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -57,7 +38,28 @@
             "earlyWithdrawalNet": "201"
           }
         }
-      ]
+      ],
+      "product": {
+        "localName": "FD (cumulative)",
+        "keywords": [
+          "FD",
+          "fixed deposit",
+          "cumulative",
+          "reinvestment"
+        ],
+        "terms": [
+          12,
+          6,
+          24,
+          36,
+          60
+        ],
+        "depositInsurance": {
+          "limit": "500000",
+          "currency": "INR"
+        },
+        "note": "Compounded quarterly, paid at maturity. 10% TDS once a year’s interest at the bank passes the threshold (none with Form 15G/15H). Breaking early pays the rate for the time held less a 0.5–1 point penalty (here: the contract rate less 0.5)."
+      }
     },
     {
       "id": "in-fd-payout",
@@ -80,24 +82,6 @@
         "kind": "ratePenalty",
         "points": 0.5
       },
-      "localName": "FD (non-cumulative)",
-      "keywords": [
-        "FD",
-        "fixed deposit",
-        "quarterly payout",
-        "non-cumulative"
-      ],
-      "terms": [
-        12,
-        24,
-        36,
-        60
-      ],
-      "depositInsurance": {
-        "limit": "500000",
-        "currency": "INR"
-      },
-      "note": "Interest paid every quarter (monthly at a slightly lower rate). TDS and early withdrawal as for cumulative deposits.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -113,7 +97,27 @@
             "earlyWithdrawalNet": "201"
           }
         }
-      ]
+      ],
+      "product": {
+        "localName": "FD (non-cumulative)",
+        "keywords": [
+          "FD",
+          "fixed deposit",
+          "quarterly payout",
+          "non-cumulative"
+        ],
+        "terms": [
+          12,
+          24,
+          36,
+          60
+        ],
+        "depositInsurance": {
+          "limit": "500000",
+          "currency": "INR"
+        },
+        "note": "Interest paid every quarter (monthly at a slightly lower rate). TDS and early withdrawal as for cumulative deposits."
+      }
     }
   ]
 }

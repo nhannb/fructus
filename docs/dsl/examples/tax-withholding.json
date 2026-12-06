@@ -29,9 +29,6 @@
           }
         ]
       },
-      "terms": [
-        12
-      ],
       "examples": [
         {
           "description": "1,000,000 at 0.5% for 12 months",
@@ -47,7 +44,12 @@
             "earlyWithdrawalNet": "1992"
           }
         }
-      ]
+      ],
+      "product": {
+        "terms": [
+          12
+        ]
+      }
     }
   ]
 }

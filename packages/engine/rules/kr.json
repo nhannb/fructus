@@ -41,24 +41,6 @@
           }
         ]
       },
-      "localName": "정기예금",
-      "keywords": [
-        "예금",
-        "정기예금",
-        "time deposit"
-      ],
-      "terms": [
-        12,
-        3,
-        6,
-        24,
-        36
-      ],
-      "depositInsurance": {
-        "limit": "100000000",
-        "currency": "KRW"
-      },
-      "note": "15.4% withheld (14% income tax, 1.4% local) unless the account is tax-favoured (비과세종합저축 etc.). Early termination (중도해지) pays a small fixed rate at first, then a growing share of the contract rate by time held (typical schedule; each bank publishes its own).",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -74,7 +56,27 @@
             "earlyWithdrawalNet": "629285"
           }
         }
-      ]
+      ],
+      "product": {
+        "localName": "정기예금",
+        "keywords": [
+          "예금",
+          "정기예금",
+          "time deposit"
+        ],
+        "terms": [
+          12,
+          3,
+          6,
+          24,
+          36
+        ],
+        "depositInsurance": {
+          "limit": "100000000",
+          "currency": "KRW"
+        },
+        "note": "15.4% withheld (14% income tax, 1.4% local) unless the account is tax-favoured (비과세종합저축 etc.). Early termination (중도해지) pays a small fixed rate at first, then a growing share of the contract rate by time held (typical schedule; each bank publishes its own)."
+      }
     }
   ]
 }

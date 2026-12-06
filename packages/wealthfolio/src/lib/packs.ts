@@ -3,7 +3,7 @@
 import {
   definitionOfRules, latestRules, parsePack, rulesOfDefinition, runExamples, validatePack, type Checked, type RuleDefinition, type RulePack
 } from '@fructus/engine';
-import { BUILT_IN, sameRules, type Template } from './templates.ts';
+import { BUILT_IN, fromProduct, sameRules, toProduct, type Template } from './templates.ts';
 
 const slug = (s: string) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'rule';
 
@@ -16,11 +16,7 @@ export function exportPack(own: Template[]): RulePack {
     for (let n = 2; used.has(id); n++) id = `${slug(t.id)}-${n}`;
     used.add(id);
     rules.push(definitionOfRules(t.rules, {
-      id, version: t.version ?? t.origin?.ruleVersion ?? 1, name: t.name, status: 'community',
-      ...(t.localName ? { localName: t.localName } : {}), ...(t.keywords?.length ? { keywords: t.keywords.slice(0, 50) } : {}),
-      terms: t.terms.length ? t.terms : [12],
-      ...(t.insured ? { depositInsurance: { limit: String(t.insured.limit), currency: t.insured.currency } } : {}),
-      ...(t.note.trim() ? { note: t.note.slice(0, 2000) } : {})
+      id, version: t.version ?? t.origin?.ruleVersion ?? 1, name: t.name, status: 'community', product: toProduct(t)
     }));
   }
   const pack: RulePack = { schemaVersion: 1, rules };
@@ -54,10 +50,8 @@ export function readPack(text: string, own: Template[]): Checked<ImportItem[]> {
     taken.add(id);
     const rules = rulesOfDefinition(rule);
     const template: Template = {
-      id, name: rule.name, ...(rule.localName ? { localName: rule.localName } : {}), ...(rule.keywords?.length ? { keywords: [...rule.keywords] } : {}),
-      builtIn: false, version: rule.version, rules, terms: [...(rule.terms ?? [12])],
-      ...(rule.depositInsurance ? { insured: { limit: Number(rule.depositInsurance.limit), currency: rule.depositInsurance.currency } } : {}),
-      note: [rule.note, ...(rule.limitations ?? [])].filter(Boolean).join(' '),
+      id, name: rule.name, builtIn: false, version: rule.version, rules, ...fromProduct(rule.product),
+      note: [rule.product?.note, ...(rule.limitations ?? [])].filter(Boolean).join(' '),
       origin: { ruleId: rule.id, ruleVersion: rule.version, status: rule.status, sources: rule.sources ?? [] }
     };
     const sameAs = [...BUILT_IN, ...own].find((t) => sameRules(t.rules, rules))?.name;

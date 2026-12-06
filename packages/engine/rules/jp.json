@@ -45,24 +45,6 @@
           }
         ]
       },
-      "localName": "スーパー定期",
-      "keywords": [
-        "定期預金",
-        "teiki yokin",
-        "time deposit"
-      ],
-      "terms": [
-        12,
-        1,
-        3,
-        6,
-        24
-      ],
-      "depositInsurance": {
-        "limit": "10000000",
-        "currency": "JPY"
-      },
-      "note": "20.315% withheld at source (15.315% national incl. reconstruction tax, 5% local). Cancelling early (中途解約) pays the ordinary deposit rate under 6 months, then 50–90% of the contract rate by time held (typical schedule). Terms over a year pay part of the interest each year (中間利払い), not modelled.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -78,7 +60,27 @@
             "earlyWithdrawalNet": "9879"
           }
         }
-      ]
+      ],
+      "product": {
+        "localName": "スーパー定期",
+        "keywords": [
+          "定期預金",
+          "teiki yokin",
+          "time deposit"
+        ],
+        "terms": [
+          12,
+          1,
+          3,
+          6,
+          24
+        ],
+        "depositInsurance": {
+          "limit": "10000000",
+          "currency": "JPY"
+        },
+        "note": "20.315% withheld at source (15.315% national incl. reconstruction tax, 5% local). Cancelling early (中途解約) pays the ordinary deposit rate under 6 months, then 50–90% of the contract rate by time held (typical schedule). Terms over a year pay part of the interest each year (中間利払い), not modelled."
+      }
     },
     {
       "id": "jp-super-teiki-3y",
@@ -125,23 +127,6 @@
           }
         ]
       },
-      "localName": "スーパー定期（半年複利型）",
-      "keywords": [
-        "定期預金",
-        "teiki yokin",
-        "time deposit",
-        "half-yearly compounding"
-      ],
-      "terms": [
-        36,
-        48,
-        60
-      ],
-      "depositInsurance": {
-        "limit": "10000000",
-        "currency": "JPY"
-      },
-      "note": "For individuals, terms of 3 years or more can compound every half-year. Tax and early cancellation as for shorter terms (typical schedule).",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -157,7 +142,26 @@
             "earlyWithdrawalNet": "41720"
           }
         }
-      ]
+      ],
+      "product": {
+        "localName": "スーパー定期（半年複利型）",
+        "keywords": [
+          "定期預金",
+          "teiki yokin",
+          "time deposit",
+          "half-yearly compounding"
+        ],
+        "terms": [
+          36,
+          48,
+          60
+        ],
+        "depositInsurance": {
+          "limit": "10000000",
+          "currency": "JPY"
+        },
+        "note": "For individuals, terms of 3 years or more can compound every half-year. Tax and early cancellation as for shorter terms (typical schedule)."
+      }
     }
   ]
 }

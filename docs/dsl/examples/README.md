@@ -17,7 +17,7 @@ not product information.
 | [`thirty-360-day-count.json`](thirty-360-day-count.json) | The 30/360 day count from the 31st of a month | [6.3](../specification.md#63-30360-from-the-31st) |
 | [`tax-withholding.json`](tax-withholding.json) | 20.315 % tax withheld; a tiered early-withdrawal rule by months held | [6.4](../specification.md#64-tax-withheld) |
 | [`quarterly-payout.json`](quarterly-payout.json) | Interest paid quarterly with per-payment rounding; early withdrawal at the rate less 0.5 points | [6.5](../specification.md#65-quarterly-payout) |
-| [`early-withdrawal-charges.json`](early-withdrawal-charges.json) | Early withdrawal not allowed; a months-of-interest penalty by term length; a fixed fee and a break cost; product metadata with a deposit-insurance limit | [6.6](../specification.md#66-months-of-interest-penalty-and-charges) |
+| [`early-withdrawal-charges.json`](early-withdrawal-charges.json) | Early withdrawal not allowed; a months-of-interest penalty by term length; a fixed fee and a break cost; a `product` block with a deposit-insurance limit | [6.6](../specification.md#66-months-of-interest-penalty-and-charges) |
 | [`instant-access-term.json`](instant-access-term.json) | Daily compounding paid monthly, with full early access and partial withdrawals | [below](#instant-access-term) |
 
 ### Instant-access term

@@ -71,7 +71,7 @@ described until the engine implements that behaviour (see [what the language can
    with the path of the offending value. See [validation](validation.md).
 3. **Convert.** A valid rule is converted to the engine's internal `Rules` value (`rulesOfDefinition`). The
    calculation fields become calculation parameters; the descriptive fields (name, sources, limitations, and the
-   product metadata) are not used in any calculation.
+   `product` block) are not used in any calculation.
 4. **Snapshot.** When a deposit is created from a rule, the deposit keeps a copy of the converted rules together with
    the rule's identifier and version.
 5. **Calculate.** The engine calculates the deposit's figures from its own snapshot, as defined in the

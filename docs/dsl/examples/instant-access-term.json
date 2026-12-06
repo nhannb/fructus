@@ -32,9 +32,6 @@
           "minRemaining": "1000"
         }
       },
-      "terms": [
-        12
-      ],
       "examples": [
         {
           "description": "5,000 at 4% for 12 months, seen after 45 days",
@@ -50,7 +47,12 @@
             "earlyWithdrawalNet": "24.69"
           }
         }
-      ]
+      ],
+      "product": {
+        "terms": [
+          12
+        ]
+      }
     }
   ]
 }

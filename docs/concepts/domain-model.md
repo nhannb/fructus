@@ -128,7 +128,7 @@ figure.
 | Calculation parameters | Descriptive metadata |
 |---|---|
 | Term: `amount`, `rate`, `start`, `months`; the term's rules (snapshot or Custom) | Term: `fields` (Bank, Note and the user's own fields), `history` |
-| Rule: `calculation`, `tax`, `rounding`, `earlyWithdrawal`, `access`, `penalties` | Rule: name, status, description, sources, limitations, and the product metadata (local name, keywords, note, usual terms, deposit-insurance limit) |
+| Rule: `calculation`, `tax`, `rounding`, `earlyWithdrawal`, `access`, `penalties` | Rule: name, status, description, sources, limitations, and the `product` block (local name, keywords, note, usual terms, deposit-insurance limit) |
 
 The deposit-insurance limit is metadata: it produces a warning, never a figure.
 

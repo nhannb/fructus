@@ -22,9 +22,6 @@
         "kind": "ratePenalty",
         "points": 0.5
       },
-      "terms": [
-        12
-      ],
       "examples": [
         {
           "description": "100,000,000 at 5.5% for 12 months, seen on day 187",
@@ -40,7 +37,12 @@
             "earlyWithdrawalNet": "2561644"
           }
         }
-      ]
+      ],
+      "product": {
+        "terms": [
+          12
+        ]
+      }
     }
   ]
 }

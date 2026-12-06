@@ -21,6 +21,10 @@
   "out-of-range.json": [
     "pack.rules[0].tax.withheldPct: a number from 0 to 100"
   ],
+  "product-field-at-top.json": [
+    "pack.rules[0].terms: moved to pack.rules[0].product.terms",
+    "pack.rules[0].depositInsurance: moved to pack.rules[0].product.depositInsurance"
+  ],
   "unknown-field.json": [
     "pack.rules[0].script: not a known field"
   ],

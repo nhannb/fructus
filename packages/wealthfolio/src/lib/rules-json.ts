@@ -3,8 +3,7 @@
 import { definitionOfRules, rulesOfDefinition, validateRule, type Rules } from '@fructus/engine';
 
 /** Fields of a rule definition that say what the product is, not how it pays: dropped from the JSON view. */
-const META = ['id', 'version', 'name', 'status', 'description', 'sources', 'limitations', 'examples', 'localName', 'keywords', 'terms',
-  'depositInsurance', 'note'] as const;
+const META = ['id', 'version', 'name', 'status', 'description', 'sources', 'limitations', 'examples', 'product'] as const;
 
 export function rulesToJson(r: Rules): string {
   const d: Record<string, unknown> = { ...definitionOfRules(r, { id: 'custom', version: 1, name: 'Custom' }) };

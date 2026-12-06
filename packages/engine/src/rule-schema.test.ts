@@ -49,16 +49,25 @@ test('packs: schema version, unique rule versions, only schemaVersion and rules,
   assert.ok(parsePack(JSON.stringify(pack)).ok);
 });
 
-test('product metadata on a rule: names, keywords, usual terms, insurance limit, note; checked, never calculated', () => {
+test('product metadata in its own block: names, keywords, usual terms, insurance limit, note; checked, never calculated', () => {
   const product = { localName: 'Tiền gửi có kỳ hạn', keywords: ['FD', 'lãi cuối kỳ'], terms: [12, 6], depositInsurance: { limit: '125000000', currency: 'VND' }, note: 'Varies by bank.' };
-  assert.deepEqual(errorsOf({ ...rule(), ...product }), []);
-  assert.deepEqual(rulesOfDefinition({ ...rule(), ...product }), rulesOfDefinition(rule()), 'metadata never reaches the calculation');
-  assert.match(errorsOf({ ...rule(), keywords: ['', 'x'.repeat(61)] }).join(), /keywords\[0\][\s\S]*keywords\[1\]/);
-  assert.match(errorsOf({ ...rule(), terms: [] }).join(), /terms: at least one/);
-  assert.match(errorsOf({ ...rule(), terms: [0, 1.5] }).join(), /terms\[0\][\s\S]*terms\[1\]/);
-  assert.match(errorsOf({ ...rule(), depositInsurance: { limit: '-1', currency: 'VND' } }).join(), /depositInsurance\.limit: a decimal string, 0 or more/);
-  assert.match(errorsOf({ ...rule(), depositInsurance: { limit: '1', currency: 'dong' } }).join(), /depositInsurance\.currency: an ISO 4217 code/);
-  assert.match(errorsOf({ ...rule(), depositInsurance: { limit: '1' } }).join(), /depositInsurance\.currency: required/);
+  assert.deepEqual(errorsOf({ ...rule(), product }), []);
+  assert.deepEqual(errorsOf({ ...rule(), product: {} }), []);
+  assert.deepEqual(rulesOfDefinition({ ...rule(), product }), rulesOfDefinition(rule()), 'metadata never reaches the calculation');
+  const p = (x: object) => errorsOf({ ...rule(), product: x }).join();
+  assert.match(p({ keywords: ['', 'x'.repeat(61)] }), /product\.keywords\[0\][\s\S]*product\.keywords\[1\]/);
+  assert.match(p({ terms: [] }), /product\.terms: at least one/);
+  assert.match(p({ terms: [0, 1.5] }), /product\.terms\[0\][\s\S]*product\.terms\[1\]/);
+  assert.match(p({ depositInsurance: { limit: '-1', currency: 'VND' } }), /product\.depositInsurance\.limit: a decimal string, 0 or more/);
+  assert.match(p({ depositInsurance: { limit: '1', currency: 'dong' } }), /product\.depositInsurance\.currency: an ISO 4217 code/);
+  assert.match(p({ depositInsurance: { limit: '1' } }), /product\.depositInsurance\.currency: required/);
+  assert.match(p({ status: 'verified' }), /product\.status: not a known field/);
+  assert.match(errorsOf({ ...rule(), product: [] }).join(), /product: an object/);
+});
+
+test('product fields at the top of a rule (the 0.4 and 0.5 layout) are refused, saying where they moved', () => {
+  const errors = errorsOf({ ...rule(), terms: [12], localName: 'Festgeld', note: 'x' });
+  assert.deepEqual(errors, ['rule.localName: moved to rule.product.localName', 'rule.terms: moved to rule.product.terms', 'rule.note: moved to rule.product.note']);
 });
 
 test('validation: examples need real dates; a share of the term is at most 100%; text and list limits', () => {

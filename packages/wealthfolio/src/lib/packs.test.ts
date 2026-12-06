@@ -14,8 +14,9 @@ test('export: your templates as a valid pack, one rule each with its product det
   assert.deepEqual(Object.keys(pack), ['schemaVersion', 'rules']);
   assert.equal(pack.rules[0].tax.withheldPct, 5);
   assert.equal(pack.rules[0].status, 'community');
-  assert.equal(pack.rules[0].depositInsurance!.limit, '125000000');
-  assert.deepEqual(pack.rules[0].terms, mine.terms);
+  assert.equal(pack.rules[0].product!.depositInsurance!.limit, '125000000');
+  assert.deepEqual(pack.rules[0].product!.terms, mine.terms);
+  for (const k of ['terms', 'depositInsurance', 'localName', 'keywords', 'note']) assert.ok(!(k in pack.rules[0]), `${k} sits in product, not on the rule`);
 });
 
 test('import: a pack becomes templates of your own for review; same rules are spotted; round trip keeps the rules', () => {
@@ -52,4 +53,12 @@ test('import: a rule keeps its version on import, and wrong worked examples are 
   const r2 = readPack(JSON.stringify(two), []);
   assert.ok(r2.ok);
   assert.deepEqual(r2.value.map((i) => i.template.version), [4], 'several versions of one rule: the newest becomes the template');
+});
+
+test('import: a pack from 0.4 or 0.5 (product fields at the top of a rule) is refused, saying where they moved', () => {
+  const old = exportPack([mine]);
+  const { product, ...rest } = old.rules[0];
+  const r = readPack(JSON.stringify({ ...old, rules: [{ ...rest, ...product }] }), [mine]);
+  assert.ok(!r.ok);
+  assert.ok(r.errors.some((e) => /terms: moved to .*product\.terms/.test(e)), r.errors.join('\n'));
 });

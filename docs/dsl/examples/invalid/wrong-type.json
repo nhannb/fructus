@@ -23,9 +23,6 @@
         "kind": "demand",
         "rate": 0.1
       },
-      "terms": [
-        12
-      ],
       "examples": [
         {
           "description": "100,000,000 at 5.5% for 12 months, seen on day 187",
@@ -41,7 +38,12 @@
             "earlyWithdrawalNet": "51233"
           }
         }
-      ]
+      ],
+      "product": {
+        "terms": [
+          12
+        ]
+      }
     }
   ]
 }

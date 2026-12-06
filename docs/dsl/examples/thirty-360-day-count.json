@@ -22,9 +22,6 @@
         "kind": "demand",
         "rate": 0.05
       },
-      "terms": [
-        12
-      ],
       "examples": [
         {
           "description": "1,000,000 at 3.6% for 6 months from 31 January",
@@ -40,7 +37,12 @@
             "earlyWithdrawalNet": "80.82"
           }
         }
-      ]
+      ],
+      "product": {
+        "terms": [
+          12
+        ]
+      }
     }
   ]
 }

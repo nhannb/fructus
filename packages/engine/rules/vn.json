@@ -22,29 +22,6 @@
         "kind": "demand",
         "rate": 0.1
       },
-      "localName": "Tiền gửi có kỳ hạn (lãi cuối kỳ)",
-      "keywords": [
-        "tiết kiệm",
-        "gửi tiết kiệm",
-        "tiền gửi có kỳ hạn",
-        "lãi cuối kỳ"
-      ],
-      "terms": [
-        12,
-        1,
-        3,
-        6,
-        9,
-        13,
-        18,
-        24,
-        36
-      ],
-      "depositInsurance": {
-        "limit": "125000000",
-        "currency": "VND"
-      },
-      "note": "Breaking early pays the demand (non-term) rate for the time held: 0.1–0.5% at most banks (typical 0.1%). Interest is not taxed for individuals. Online deposits at digital banks follow the same rules.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -60,7 +37,32 @@
             "earlyWithdrawalNet": "49589"
           }
         }
-      ]
+      ],
+      "product": {
+        "localName": "Tiền gửi có kỳ hạn (lãi cuối kỳ)",
+        "keywords": [
+          "tiết kiệm",
+          "gửi tiết kiệm",
+          "tiền gửi có kỳ hạn",
+          "lãi cuối kỳ"
+        ],
+        "terms": [
+          12,
+          1,
+          3,
+          6,
+          9,
+          13,
+          18,
+          24,
+          36
+        ],
+        "depositInsurance": {
+          "limit": "125000000",
+          "currency": "VND"
+        },
+        "note": "Breaking early pays the demand (non-term) rate for the time held: 0.1–0.5% at most banks (typical 0.1%). Interest is not taxed for individuals. Online deposits at digital banks follow the same rules."
+      }
     },
     {
       "id": "vn-monthly",
@@ -83,24 +85,6 @@
         "kind": "demand",
         "rate": 0.1
       },
-      "localName": "Tiền gửi có kỳ hạn (lãi hàng tháng)",
-      "keywords": [
-        "tiết kiệm",
-        "gửi tiết kiệm",
-        "lãi hàng tháng",
-        "lĩnh lãi hàng tháng"
-      ],
-      "terms": [
-        12,
-        6,
-        24,
-        36
-      ],
-      "depositInsurance": {
-        "limit": "125000000",
-        "currency": "VND"
-      },
-      "note": "Interest paid every month at a rate a little below the at-maturity rate. Breaking early pays the demand rate for the time held, less the monthly interest already paid.",
       "examples": [
         {
           "description": "Computed by @fructus/engine 0.1 (a regression fixture, not a bank statement)",
@@ -116,7 +100,27 @@
             "earlyWithdrawalNet": "49589"
           }
         }
-      ]
+      ],
+      "product": {
+        "localName": "Tiền gửi có kỳ hạn (lãi hàng tháng)",
+        "keywords": [
+          "tiết kiệm",
+          "gửi tiết kiệm",
+          "lãi hàng tháng",
+          "lĩnh lãi hàng tháng"
+        ],
+        "terms": [
+          12,
+          6,
+          24,
+          36
+        ],
+        "depositInsurance": {
+          "limit": "125000000",
+          "currency": "VND"
+        },
+        "note": "Interest paid every month at a rate a little below the at-maturity rate. Breaking early pays the demand rate for the time held, less the monthly interest already paid."
+      }
     }
   ]
 }
