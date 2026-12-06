@@ -1,6 +1,6 @@
 {
   "compounding-on-simple-interest.json": [
-    "pack.rules[0].calculation.compounding: only for compound-interest"
+    "pack.rules[0].calculation.compounding: only for compound"
   ],
   "duplicate-rule.json": [
     "pack.rules: example-simple@1 twice"

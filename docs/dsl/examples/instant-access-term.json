@@ -8,7 +8,7 @@
       "status": "generic",
       "description": "The closest the language comes to a flexible savings account: a fixed term, but early withdrawal keeps all the interest earned and part of the money can be taken out at any time.",
       "calculation": {
-        "method": "compound-interest",
+        "method": "compound",
         "compounding": "daily",
         "dayCount": "act365",
         "payout": "monthly"

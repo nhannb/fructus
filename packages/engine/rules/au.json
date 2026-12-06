@@ -7,7 +7,7 @@
       "name": "Term deposit",
       "status": "community",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act365",
         "payout": "maturity"
       },

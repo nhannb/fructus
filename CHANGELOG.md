@@ -5,20 +5,19 @@ All notable changes to the Fructus Cash & Deposits add-on are recorded here. The
 as described in the [release process](docs/development/release-process.md). Versions 0.2 and 0.3 were test builds
 and were not published; their changes are part of 0.4.0.
 
-## Unreleased
+## 0.6.0-beta.1 (2026-12-06)
 
 ### Changed
 
-- **Rule language (breaking)**: a rule's product metadata (`localName`, `keywords`, `terms`, `depositInsurance`,
-  `note`) moves into its own optional `product` block, apart from everything that can change a figure. Schema version
-  1 changes in place. Packs written by 0.4 and 0.5, including exports of own templates, are refused on import with
-  `…terms: moved to …product.terms`; moving the fields into `product` makes them valid again. Stored templates and
-  terms are not affected, and no figure changes.
-- **Deposit insurance**: limits are set per currency in Settings → General (**Deposit insurance per bank**), with the
-  add-on's figures for 12 currencies as defaults, instead of on each template. The check now covers every term, Custom
-  ones included, under its account currency's limit. A limit an own template carried moves to the settings on load.
-- **Rule language (breaking)**: `depositInsurance` is removed from rules, built-in and community packs included; a
-  rule that has it is refused with `removed: deposit-insurance limits are not part of a rule`.
+- **Rule language (breaking)**: calculation methods are now `simple` and `compound` instead of `simple-interest` and
+  `compound-interest`. Existing JSON rule packs using the old names must be updated before import.
+- **Rule language (breaking)**: product metadata (`localName`, `keywords`, `terms`, `depositInsurance`, `note`) moves
+  into an optional `product` block, apart from fields that affect calculations. Packs written by 0.4 and 0.5,
+  including exports of own templates, must be updated before import. Stored templates and terms are unaffected.
+- **Deposit insurance**: limits are set per currency in Settings → General (**Deposit insurance per bank**), with
+  defaults for 12 currencies, instead of on each template. The check covers every term, including Custom terms, under
+  its account currency's limit. Limits from own templates are moved to settings on load. `depositInsurance` is no
+  longer a valid rule field.
 
 ## 0.5.0 (2026-12-06)
 

@@ -22,7 +22,7 @@ test('the JSON view has no product details, and takes a rule or a one-rule pack'
 });
 
 test('bad JSON says what is wrong, with a path', () => {
-  const bad = rulesFromJson('{"calculation": {"method": "simple-interest", "dayCount": "act999", "payout": "maturity"}}');
+  const bad = rulesFromJson('{"calculation": {"method": "simple", "dayCount": "act999", "payout": "maturity"}}');
   assert.ok(!bad.ok);
   assert.ok(bad.errors.some((e) => e.startsWith('calculation.dayCount')), bad.errors.join('\n'));
   assert.ok(bad.errors.some((e) => e === 'earlyWithdrawal: required'), bad.errors.join('\n'));

@@ -7,7 +7,7 @@
       "name": "Simple interest on 30/360",
       "status": "generic",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "30/360",
         "payout": "maturity"
       },

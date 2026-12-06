@@ -53,7 +53,7 @@ that each file fails with exactly those errors.
 | Wrong type | `wrong-type.json` | `pack.rules[0].tax.withheldPct: a number from 0 to 100` (the value was the string `"10"`) |
 | Invalid enumeration value | `invalid-enum-value.json` | `pack.rules[0].calculation.dayCount: one of act365, act360, 30/360 (not "act/366")` |
 | Value out of range | `out-of-range.json` | `pack.rules[0].tax.withheldPct: a number from 0 to 100` |
-| Unsupported combination | `compounding-on-simple-interest.json` | `pack.rules[0].calculation.compounding: only for compound-interest` |
+| Unsupported combination | `compounding-on-simple-interest.json` | `pack.rules[0].calculation.compounding: only for compound` |
 | Invalid date | `invalid-example-date.json` | `pack.rules[0].examples[0].start: a calendar date, YYYY-MM-DD` |
 | Duplicate rule version | `duplicate-rule.json` | `pack.rules: example-simple@1 twice` |
 

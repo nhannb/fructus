@@ -8,7 +8,7 @@
       "status": "generic",
       "description": "Written in the 0.4 and 0.5 layout: product fields at the top of the rule instead of in product.",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act365",
         "payout": "maturity"
       },

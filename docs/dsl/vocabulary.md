@@ -60,13 +60,13 @@ A pack has no other field: there is no pack-level country and no separate produc
 
 | Field | Type | Req. | Default | Allowed values | Constraints | Meaning |
 |---|---|---|---|---|---|---|
-| `method` | string | yes | — | `simple-interest`, `compound-interest` | — | Simple or compound interest ([5.3](specification.md#53-simple-interest), [5.4](specification.md#54-compound-interest)). |
-| `compounding` | string | when `method` is `compound-interest` | — | `daily`, `monthly`, `quarterly`, `semiannual`, `annual` | Required for `compound-interest`; MUST be absent for `simple-interest` | Compounding periods a year: 365, 12, 4, 2, 1. |
+| `method` | string | yes | — | `simple`, `compound` | — | Simple or compound interest ([5.3](specification.md#53-simple-interest), [5.4](specification.md#54-compound-interest)). |
+| `compounding` | string | when `method` is `compound` | — | `daily`, `monthly`, `quarterly`, `semiannual`, `annual` | Required for `compound`; MUST be absent for `simple` | Compounding periods a year: 365, 12, 4, 2, 1. |
 | `dayCount` | string | yes | — | `act365`, `act360`, `30/360` | — | Day-count convention ([5.2](specification.md#52-day-count-conventions)). |
 | `payout` | string | yes | — | `maturity`, `monthly`, `quarterly`, `semiannual`, `annual` | — | When interest is paid ([5.5](specification.md#55-payment-schedule-and-payout)). Periods are 1, 3, 6 and 12 months. |
 
 ```json
-{ "method": "compound-interest", "compounding": "monthly", "dayCount": "act365", "payout": "maturity" }
+{ "method": "compound", "compounding": "monthly", "dayCount": "act365", "payout": "maturity" }
 ```
 
 ## Tax

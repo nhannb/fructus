@@ -147,13 +147,13 @@ changes nothing. Under Actual/360, every actual day counts 1/360.
 
 ### 5.3 Simple interest
 
-When `calculation.method` is `simple-interest`, the interest from *a* to *b* is
+When `calculation.method` is `simple`, the interest from *a* to *b* is
 
 > I(*a*, *b*) = *P* × *r* × τ(*a*, *b*)
 
 ### 5.4 Compound interest
 
-When `calculation.method` is `compound-interest`, let *n* be the number of compounding periods a year that
+When `calculation.method` is `compound`, let *n* be the number of compounding periods a year that
 `calculation.compounding` names: `daily` 365, `monthly` 12, `quarterly` 4, `semiannual` 2, `annual` 1. The interest
 from *a* to *b* is
 
@@ -418,7 +418,7 @@ Rule `example-charges`: simple interest paid annually, cents, no early withdrawa
       "name": "Term deposit, interest at maturity",
       "status": "community",
       "description": "Simple interest on Actual/365, paid with the principal at maturity.",
-      "calculation": { "method": "simple-interest", "dayCount": "act365", "payout": "maturity" },
+      "calculation": { "method": "simple", "dayCount": "act365", "payout": "maturity" },
       "tax": { "withheldPct": 0 },
       "rounding": { "decimals": 0, "mode": "half-up" },
       "earlyWithdrawal": { "kind": "demand", "rate": 0.1 },

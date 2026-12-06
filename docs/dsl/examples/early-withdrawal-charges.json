@@ -7,7 +7,7 @@
       "name": "Locked deposit with break costs",
       "status": "generic",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act365",
         "payout": "annual"
       },

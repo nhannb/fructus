@@ -36,7 +36,7 @@ function fillLists(selected = key(rule)) {
 /** The form's rule fields from the rule. */
 function toForm(r: RuleDefinition) {
   const c = r.calculation;
-  field<HTMLSelectElement>('compounding').value = c.method === 'simple-interest' ? 'simple' : c.compounding!;
+  field<HTMLSelectElement>('compounding').value = c.method === 'simple' ? 'simple' : c.compounding!;
   field<HTMLSelectElement>('dayCount').value = c.dayCount;
   field<HTMLSelectElement>('payout').value = c.payout;
   field('taxPct').value = String(r.tax.withheldPct);
@@ -50,7 +50,7 @@ function fromForm(r: RuleDefinition): RuleDefinition {
   const next = structuredClone(r);
   const comp = field<HTMLSelectElement>('compounding').value;
   next.calculation = {
-    method: comp === 'simple' ? 'simple-interest' : 'compound-interest',
+    method: comp === 'simple' ? 'simple' : 'compound',
     ...(comp === 'simple' ? {} : { compounding: comp as NonNullable<RuleDefinition['calculation']['compounding']> }),
     dayCount: field<HTMLSelectElement>('dayCount').value as RuleDefinition['calculation']['dayCount'],
     payout: field<HTMLSelectElement>('payout').value as RuleDefinition['calculation']['payout']

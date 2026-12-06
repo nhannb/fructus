@@ -5,7 +5,7 @@ import { definitionOfRules, parsePack, rulesOfDefinition, validatePack, validate
 
 const rule = (): RuleDefinition => ({
   id: 'vn-maturity', version: 1, name: 'Term deposit, interest at maturity', status: 'community',
-  calculation: { method: 'simple-interest', dayCount: 'act365', payout: 'maturity' },
+  calculation: { method: 'simple', dayCount: 'act365', payout: 'maturity' },
   tax: { withheldPct: 0 }, rounding: { decimals: 0, mode: 'half-up' }, earlyWithdrawal: { kind: 'demand', rate: 0.1 }
 });
 const errorsOf = (x: unknown) => {
@@ -17,8 +17,10 @@ test('validation: unknown fields, unsupported methods and bad values are refused
   assert.deepEqual(errorsOf(rule()), []);
   assert.match(errorsOf({ ...rule(), script: 'alert(1)' }).join(), /rule\.script: not a known field/);
   assert.match(errorsOf({ ...rule(), calculation: { ...rule().calculation, method: 'rule-of-78' } }).join(), /calculation\.method: one of/);
-  assert.match(errorsOf({ ...rule(), calculation: { ...rule().calculation, compounding: 'daily' } }).join(), /only for compound-interest/);
-  assert.match(errorsOf({ ...rule(), calculation: { method: 'compound-interest', dayCount: 'act365', payout: 'maturity' } }).join(), /compounding: one of/);
+  for (const method of ['simple-interest', 'compound-interest'])
+    assert.match(errorsOf({ ...rule(), calculation: { ...rule().calculation, method } }).join(), /calculation\.method: one of simple, compound/);
+  assert.match(errorsOf({ ...rule(), calculation: { ...rule().calculation, compounding: 'daily' } }).join(), /only for compound/);
+  assert.match(errorsOf({ ...rule(), calculation: { method: 'compound', dayCount: 'act365', payout: 'maturity' } }).join(), /compounding: one of/);
   assert.match(errorsOf({ ...rule(), earlyWithdrawal: { kind: 'lottery' } }).join(), /earlyWithdrawal\.kind/);
   assert.match(errorsOf({ ...rule(), earlyWithdrawal: { kind: 'demand', rate: 500 } }).join(), /rate: a number from 0 to 100/);
   assert.match(errorsOf({ ...rule(), tax: { withheldPct: '10' } }).join(), /withheldPct/);
@@ -90,10 +92,10 @@ test('validation: examples need real dates; a share of the term is at most 100%;
 
 test('rules and definitions convert both ways for every calculation method', () => {
   for (const calculation of [
-    { method: 'simple-interest', dayCount: 'act365', payout: 'maturity' },
-    { method: 'simple-interest', dayCount: '30/360', payout: 'quarterly' },
-    { method: 'compound-interest', compounding: 'daily', dayCount: 'act360', payout: 'maturity' },
-    { method: 'compound-interest', compounding: 'monthly', dayCount: 'act365', payout: 'annual' }
+    { method: 'simple', dayCount: 'act365', payout: 'maturity' },
+    { method: 'simple', dayCount: '30/360', payout: 'quarterly' },
+    { method: 'compound', compounding: 'daily', dayCount: 'act360', payout: 'maturity' },
+    { method: 'compound', compounding: 'monthly', dayCount: 'act365', payout: 'annual' }
   ] as RuleDefinition['calculation'][]) {
     const r: RuleDefinition = { ...rule(), calculation };
     const back = definitionOfRules(rulesOfDefinition(r), { id: r.id, version: r.version, name: r.name });

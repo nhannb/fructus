@@ -7,7 +7,7 @@
       "name": "Time savings deposit, compounding",
       "status": "community",
       "calculation": {
-        "method": "compound-interest",
+        "method": "compound",
         "compounding": "monthly",
         "dayCount": "act365",
         "payout": "maturity"
@@ -60,7 +60,7 @@
       "name": "Time savings deposit, monthly interest",
       "status": "community",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act365",
         "payout": "monthly"
       },

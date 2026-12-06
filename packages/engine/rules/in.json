@@ -7,7 +7,7 @@
       "name": "Fixed deposit, cumulative",
       "status": "community",
       "calculation": {
-        "method": "compound-interest",
+        "method": "compound",
         "compounding": "quarterly",
         "dayCount": "act365",
         "payout": "maturity"
@@ -63,7 +63,7 @@
       "name": "Fixed deposit, quarterly interest",
       "status": "community",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act365",
         "payout": "quarterly"
       },

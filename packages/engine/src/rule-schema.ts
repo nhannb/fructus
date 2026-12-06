@@ -34,8 +34,8 @@ export interface RuleDefinition {
   status: RuleStatus;
   description?: string;
   calculation: {
-    method: 'simple-interest' | 'compound-interest';
-    /** Only for compound-interest. */
+    method: 'simple' | 'compound';
+    /** Only for compound. */
     compounding?: Exclude<Compounding, 'simple'>;
     dayCount: DayCount;
     payout: Payout;
@@ -180,9 +180,9 @@ function checkRule(c: Check, r: unknown, path: string) {
   c.text(r.description, `${path}.description`, true);
   const calc = r.calculation;
   if (c.object(calc, `${path}.calculation`, ['method', 'compounding', 'dayCount', 'payout'], ['method', 'dayCount', 'payout'])) {
-    if (c.oneOf(calc.method, `${path}.calculation.method`, ['simple-interest', 'compound-interest'] as const)) {
-      if (calc.method === 'compound-interest') c.oneOf(calc.compounding, `${path}.calculation.compounding`, COMPOUNDING);
-      else if (calc.compounding !== undefined) c.fail(`${path}.calculation.compounding`, 'only for compound-interest');
+    if (c.oneOf(calc.method, `${path}.calculation.method`, ['simple', 'compound'] as const)) {
+      if (calc.method === 'compound') c.oneOf(calc.compounding, `${path}.calculation.compounding`, COMPOUNDING);
+      else if (calc.compounding !== undefined) c.fail(`${path}.calculation.compounding`, 'only for compound');
     }
     c.oneOf(calc.dayCount, `${path}.calculation.dayCount`, DAY_COUNT);
     c.oneOf(calc.payout, `${path}.calculation.payout`, PAYOUT);
@@ -298,7 +298,7 @@ export function parsePack(text: string, maxBytes = 256_000): Checked<RulePack> {
 /** The engine's Rules for a rule definition. Takes a validated definition. */
 export function rulesOfDefinition(d: RuleDefinition): Rules {
   return {
-    compounding: d.calculation.method === 'simple-interest' ? 'simple' : d.calculation.compounding!,
+    compounding: d.calculation.method === 'simple' ? 'simple' : d.calculation.compounding!,
     dayCount: d.calculation.dayCount,
     payout: d.calculation.payout,
     taxPct: d.tax.withheldPct,
@@ -315,7 +315,7 @@ export function definitionOfRules(r: Rules, meta: Pick<RuleDefinition, 'id' | 'v
     status: 'community',
     ...meta,
     calculation: {
-      method: r.compounding === 'simple' ? 'simple-interest' : 'compound-interest',
+      method: r.compounding === 'simple' ? 'simple' : 'compound',
       ...(r.compounding === 'simple' ? {} : { compounding: r.compounding }),
       dayCount: r.dayCount,
       payout: r.payout

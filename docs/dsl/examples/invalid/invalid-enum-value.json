@@ -8,7 +8,7 @@
       "status": "generic",
       "description": "The most common fixed-term deposit: simple interest on Actual/365, paid once at maturity, no tax withheld.",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act/366",
         "payout": "maturity"
       },

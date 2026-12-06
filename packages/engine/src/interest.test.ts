@@ -187,7 +187,7 @@ test('early withdrawal kinds: tiered by months and by share of the term, and the
 test('invariant: a rule snapshot keeps its figures when the rule definition changes later', () => {
   const def: RuleDefinition = {
     id: 'example-rule', version: 1, name: 'Example', status: 'generic',
-    calculation: { method: 'simple-interest', dayCount: 'act365', payout: 'maturity' },
+    calculation: { method: 'simple', dayCount: 'act365', payout: 'maturity' },
     tax: { withheldPct: 0 }, rounding: { decimals: 0, mode: 'half-up' }, earlyWithdrawal: { kind: 'demand', rate: 0.1 }
   };
   assert.ok(validateRule(def).ok);

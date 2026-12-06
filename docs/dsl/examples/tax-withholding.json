@@ -7,7 +7,7 @@
       "name": "Interest with 20.315% tax withheld",
       "status": "generic",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act365",
         "payout": "maturity"
       },

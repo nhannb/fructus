@@ -7,7 +7,7 @@
       "name": "Term deposit, interest at maturity",
       "status": "community",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act365",
         "payout": "maturity"
       },
@@ -66,7 +66,7 @@
       "name": "Term deposit, monthly interest",
       "status": "community",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "act365",
         "payout": "monthly"
       },

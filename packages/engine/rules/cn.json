@@ -7,7 +7,7 @@
       "name": "Lump-sum fixed deposit",
       "status": "community",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "30/360",
         "payout": "maturity"
       },
@@ -62,7 +62,7 @@
       "name": "Large-denomination certificate of deposit",
       "status": "community",
       "calculation": {
-        "method": "simple-interest",
+        "method": "simple",
         "dayCount": "30/360",
         "payout": "maturity"
       },

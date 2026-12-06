@@ -7,7 +7,7 @@
       "name": "Monthly compounding, paid at maturity",
       "status": "generic",
       "calculation": {
-        "method": "compound-interest",
+        "method": "compound",
         "compounding": "monthly",
         "dayCount": "act365",
         "payout": "maturity"

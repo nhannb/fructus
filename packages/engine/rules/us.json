@@ -7,7 +7,7 @@
       "name": "Certificate of deposit (CD)",
       "status": "community",
       "calculation": {
-        "method": "compound-interest",
+        "method": "compound",
         "compounding": "daily",
         "dayCount": "act365",
         "payout": "maturity"
@@ -73,7 +73,7 @@
       "name": "No-penalty CD",
       "status": "community",
       "calculation": {
-        "method": "compound-interest",
+        "method": "compound",
         "compounding": "daily",
         "dayCount": "act365",
         "payout": "maturity"
