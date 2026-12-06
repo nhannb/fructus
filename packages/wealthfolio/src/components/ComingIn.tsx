@@ -26,7 +26,10 @@ export function ComingIn({ terms, today, base, matched, currency, months, onMont
 }) {
   const cal = useMemo(() => calendar(terms, today, base, matched, months), [terms, today, base, matched, months]);
   const rows = cal.months.filter((m) => m.items.length);
-  if (!rows.length) return null;
+  // Hide the card only when nothing comes in over the longest span; an empty shorter span keeps the toggle to switch back.
+  const anyAhead = useMemo(() => rows.length > 0 || calendar(terms, today, base, matched, SPANS.at(-1)!).months.some((m) => m.items.length),
+    [rows.length, terms, today, base, matched]);
+  if (!anyAhead) return null;
   const data = cal.months.map((m, i) => ({ label: tickLabel(`${m.month}-01`, i === 0 || m.month.endsWith('-01')), principal: m.principal, interest: m.interest }));
   const interest = total(rows.map((m) => m.interest));
   const config = { principal: { label: 'Principal', color: 'var(--chart-1)' }, interest: { label: 'Interest', color: 'var(--chart-2)' } } satisfies ChartConfig;
@@ -43,6 +46,9 @@ export function ComingIn({ terms, today, base, matched, currency, months, onMont
           value={String(months)} onValueChange={(v: string) => onMonths(Number(v))} />
       </CardHeader>
       <CardContent className="space-y-4 px-2 pt-0 md:px-6">
+        {!rows.length ? (
+          <p className="text-muted-foreground px-2 py-6 text-center text-sm md:px-0">Nothing comes in over the next {months} months.</p>
+        ) : <>
         <ChartContainer config={config} className="h-56 w-full">
           <BarChart data={data} margin={{ left: 0, right: 8, top: 12, bottom: 4 }}>
             <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.3} />
@@ -74,6 +80,7 @@ export function ComingIn({ terms, today, base, matched, currency, months, onMont
             </li>
           ))}
         </ul>
+        </>}
       </CardContent>
     </Card>
   );

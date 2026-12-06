@@ -17,6 +17,11 @@ and were not published; their changes are part of 0.4.0.
 - **Rule language**: until 1.0.0, every change is made in schema version 1 instead of a new schema version
   ([compatibility](docs/dsl/compatibility.md#schema-versions)).
 
+### Fixed
+
+- **Coming in by month**: choosing a span with nothing coming in no longer hides the card and its span toggle; the
+  card says so, and stays hidden only when nothing comes in over 24 months.
+
 ## 0.4.0 (2026-12-06)
 
 ### Added
