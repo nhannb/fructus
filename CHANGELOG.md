@@ -7,6 +7,8 @@ and were not published; their changes are part of 0.4.0.
 
 ## Unreleased
 
+## 0.5.0 (2026-12-06)
+
 ### Changed
 
 - **Rule editor**: a visual builder with the common fields up front and an Advanced section, and a JSON view to copy
