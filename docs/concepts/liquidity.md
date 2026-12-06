@@ -19,8 +19,9 @@ available money, the maturity date otherwise.
 
 **Cash outside terms** is the account's balance in Wealthfolio minus the principal of the terms recorded on that
 account, when the result is above 0. Fructus assumes that the terms on a cash account are part of that account's
-balance. When the terms add up to more than the balance, the account shows a warning and no cash outside terms is
-counted.
+balance. When the terms add up to more than the latest known balance, the account shows a warning, no cash outside
+terms is counted, and the account's terms are excluded from the emergency planner until the discrepancy is reconciled.
+If Wealthfolio has no valuation for an account, coverage is shown as unchecked rather than treating its balance as 0.
 
 ## Totals and the maturity ladder
 
@@ -66,10 +67,12 @@ nothing. Its order of preference is:
    14 cheapest) that loses the least: interest forfeited plus charges, then the loss against holding to maturity. One
    term in the combination MAY be withdrawn partly, when its contract allows partial withdrawals.
 
-The planner leaves out terms in other currencies, locked terms, terms whose notice period ends after *D*, and terms
-that have not started. It reports the first three kinds of exclusion in its notes, and notes a term that matures within
-30 days after *D* (waiting would cost nothing). It returns the best plan and up to three alternatives (fewest withdrawals, one term only, next
-cheapest). A plan's figures come from the withdrawal simulation defined in the
+The planner leaves out terms in other currencies, terms on accounts where recorded principal exceeds the latest known
+balance, locked terms, terms whose notice period ends after *D*, and terms that have not started. It reports the
+currency, locked-term and notice exclusions in its notes; terms not yet started are left out without a note. An
+over-covered account is called out above the planner. It also notes a term that matures within 30 days after *D*
+(waiting would cost nothing). It returns the best plan and up to three alternatives (fewest withdrawals, one term only,
+next cheapest). A plan's figures come from the withdrawal simulation defined in the
 [specification](../dsl/specification.md#510-access-and-early-withdrawal-charges).
 
 The planner's recommendation follows only the rules recorded for each term. It is not financial advice; a bank's

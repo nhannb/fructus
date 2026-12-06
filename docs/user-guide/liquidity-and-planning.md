@@ -21,6 +21,8 @@ currency, a currency selector appears; every figure in the view is for the selec
 | **Timing** | Notes about concentration of maturities and locked money. Information, not advice. |
 
 Cash on an account outside its terms (the account's balance minus its terms' principal) counts as available.
+If term principal exceeds the latest Wealthfolio balance, Fructus warns and excludes that account's terms from the
+planner until you reconcile the amount. A missing account valuation is shown as unchecked, not as a zero balance.
 
 ## Need money?
 

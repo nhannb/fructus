@@ -252,8 +252,9 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, plannerTick }
                   <span className="text-muted-foreground">In terms </span>
                   <AmountDisplay value={c.inTerms} currency={ccy} />
                   <span className="text-muted-foreground"> of </span>
-                  <AmountDisplay value={c.balance} currency={ccy} />{' '}
-                  {c.over ? <Badge variant="destructive-subtle">more than the balance</Badge> : <Badge variant="success-subtle">fits</Badge>}
+                  {c.balanceKnown ? <AmountDisplay value={c.balance} currency={ccy} /> : <span className="text-muted-foreground">balance unavailable</span>}{' '}
+                  {c.over ? <Badge variant="destructive-subtle">more than the balance</Badge>
+                    : c.balanceKnown ? <Badge variant="success-subtle">fits</Badge> : <Badge variant="warning-subtle">not checked</Badge>}
                 </div>
               </CardHeader>
               <CardContent>

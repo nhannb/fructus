@@ -14,6 +14,7 @@ Wealthfolio:
 - **more than the balance**: the terms add up to more than the balance. Either a term is on the wrong account, or the
   balance in Wealthfolio does not yet include the deposit. Fructus does not change the balance; correct it in
   Wealthfolio.
+- **not checked**: Wealthfolio did not return a latest valuation for the account.
 
 A term whose account has been archived or deleted in Wealthfolio is listed under "Account not found (archived or
 deleted)".

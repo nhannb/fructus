@@ -6,6 +6,7 @@ import { AmountDisplay, AnimatedToggleGroup, Card, CardContent, CardHeader, Card
 import { cashItem, classify, interestSummary, ladder, notes, overview, type LiquidityItem, type PlanCash } from '@fructus/engine';
 import { useMemo, useState } from 'react';
 import { plus, rulesOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
+import { coverage, plannerEligibleTerms } from '../lib/coverage.ts';
 import type { Paid } from '../lib/matching.ts';
 import type { FieldDef } from '../lib/settings.ts';
 import type { Account } from '../hooks/useDeposits.ts';
@@ -77,6 +78,9 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
   if (!currency) return <p className="text-muted-foreground text-sm">No terms on accounts with a currency yet.</p>;
 
   const mine = items.filter((i) => i.currency === currency);
+  const accountCoverage = coverage(terms, balances);
+  const mismatchedAccounts = [...accountCoverage.entries()]
+    .filter(([id, c]) => c.over && accounts.get(id)?.currency === currency);
   const o = overview(mine)[0];
   const total = o.total.toNumber();
   const rungs = ladder(mine, today).get(currency)!;
@@ -94,8 +98,25 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
         </div>
       )}
 
+      {mismatchedAccounts.length > 0 && (
+        <Card className="border-destructive">
+          <CardContent className="space-y-2 p-4 text-sm">
+            <p>Recorded term principal exceeds the latest Wealthfolio balance. These accounts’ terms are excluded from Need money? until you reconcile the account balance or term records.</p>
+            <ul className="list-disc space-y-1 ps-5">
+              {mismatchedAccounts.map(([id, c]) => (
+                <li key={id}>
+                  {accounts.get(id)?.name ?? 'Account'}: <AmountDisplay value={c.inTerms} currency={currency} /> in terms vs{' '}
+                  <AmountDisplay value={c.balance} currency={currency} /> balance
+                  (<AmountDisplay value={plus(c.inTerms, -c.balance)} currency={currency} /> over).
+                </li>
+              ))}
+            </ul>
+          </CardContent>
+        </Card>
+      )}
+
       <Planner currency={currency} today={today} cash={cash} focus={focusPlanner}
-        sources={terms.filter((t) => accounts.get(t.accountId)?.currency === currency)
+        sources={plannerEligibleTerms(terms, balances).filter((t) => accounts.get(t.accountId)?.currency === currency)
           .map((t) => ({ deposit: toDeposit(t, currency), rules: rulesOf(t, base), label: nameOf(t) }))} />
 
       <Card>
