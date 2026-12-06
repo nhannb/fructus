@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  apy, calculate, dec, DepositError, earlyWithdrawalNet, interestBetween, maturityOf, monthsHeld, schedule, snapshotOf, validateRule,
+  apy, calculate, dec, resolveEarly, DepositError, earlyWithdrawalNet, interestBetween, maturityOf, monthsHeld, schedule, snapshotOf, validateRule,
   type Deposit, type RuleDefinition, type Rules
 } from './index.ts';
 
@@ -199,4 +199,20 @@ test('invariant: a rule snapshot keeps its figures when the rule definition chan
   assert.equal(after.accrued.gross.toString(), before.accrued.gross.toString());
   assert.equal(after.earlyWithdrawal.net.toString(), before.earlyWithdrawal.net.toString());
   assert.deepEqual([snap.ruleId, snap.ruleVersion], ['example-rule', 1]);
+});
+
+test('demand and none are shorthand: the same figures as tiered with no steps, on any day and tax', () => {
+  const days = ['2026-06-01', '2026-06-02', '2026-07-01', '2026-09-15', '2026-12-05', '2027-05-31'];
+  const tiered = (floorRate: number): Rules['early'] => ({ kind: 'tiered', by: 'months', floorRate, steps: [] });
+  const pairs: [Rules['early'], Rules['early']][] = [
+    [{ kind: 'demand', rate: 0.1 }, tiered(0.1)], [{ kind: 'demand', rate: 3.65 }, tiered(3.65)], [{ kind: 'none' }, tiered(0)]
+  ];
+  for (const [short, long] of pairs)
+    for (const taxPct of [0, 20.315])
+      for (const day of days)
+        assert.equal(calculate(d, { ...VN, taxPct, early: short }, day).earlyWithdrawal.net.toString(),
+          calculate(d, { ...VN, taxPct, early: long }, day).earlyWithdrawal.net.toString(), `${JSON.stringify(short)} ${taxPct}% ${day}`);
+  assert.deepEqual(resolveEarly({ kind: 'demand', rate: 0.5 }), tiered(0.5));
+  assert.deepEqual(resolveEarly({ kind: 'none' }), tiered(0));
+  assert.deepEqual(resolveEarly({ kind: 'fraction', pct: 80 }), { kind: 'fraction', pct: 80 }, 'other kinds pass through');
 });

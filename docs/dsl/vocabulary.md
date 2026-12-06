@@ -107,6 +107,10 @@ An object whose `kind` selects one of six forms. Each form allows only the field
 | `penaltyMonths` | `months`: number, 0 to 120; optionally `byTerm` | The interest accrued less this many months' interest. The result can be below 0. |
 | `tiered` | `by`, `steps`, `floorRate` | A share of the contract rate, by how long the deposit was held. |
 
+`demand` and `none` are shorthand for the most common contracts. Each means the same as a `tiered` rule with no steps,
+and gives identical figures: `{ "kind": "demand", "rate": 0.1 }` is `{ "kind": "tiered", "by": "months", "floorRate":
+0.1, "steps": [] }`, and `none` is the same with `floorRate` 0. Write the shorthand when the contract says it.
+
 `penaltyMonths.byTerm` is an optional list (at most 50) of objects, each with both fields required:
 
 | Field | Type | Allowed values | Meaning |

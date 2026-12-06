@@ -6,7 +6,7 @@
 import { addMonths, daysBetween, isDate } from './dates.ts';
 import { yearFraction, DAY_COUNTS } from './daycount.ts';
 import { dec, roundTo, sum, ZERO, type Decimal, type DecimalLike } from './decimal.ts';
-import { accessOf, PAYOUT_MONTHS, PER_YEAR, roundingOf, type Compounding, type Rules } from './rules.ts';
+import { accessOf, PAYOUT_MONTHS, PER_YEAR, resolveEarly, roundingOf, type Compounding, type Rules } from './rules.ts';
 
 /** A fixed-term deposit contract, as the engine sees it. */
 export interface Deposit {
@@ -185,14 +185,12 @@ const max0 = (x: Decimal) => (x.isNegative() ? ZERO : x);
  * months-of-interest penalty is more than was earned (it cuts into principal); never taxed then.
  */
 export function earlyWithdrawalNet(d: Deposit, day: string, r: Rules, accrued: Decimal): Decimal {
-  const e = r.early;
+  const e = resolveEarly(r.early);
   const principal = dec(d.principal);
   const rate = dec(d.ratePct);
   const simple = (ratePct: Decimal) => principal.times(max0(ratePct).div(100)).times(yearFraction(d.start, day, 'act365'));
   let gross: Decimal;
-  if (e.kind === 'none') gross = ZERO;
-  else if (e.kind === 'demand') gross = simple(dec(e.rate));
-  else if (e.kind === 'fraction') gross = accrued.times(e.pct).div(100);
+  if (e.kind === 'fraction') gross = accrued.times(e.pct).div(100);
   else if (e.kind === 'ratePenalty') gross = simple(rate.minus(e.points));
   else if (e.kind === 'tiered') {
     const held = e.by === 'months' ? monthsHeld(d.start, day) : (100 * daysBetween(d.start, day)) / Math.max(1, daysBetween(d.start, maturityOf(d)));

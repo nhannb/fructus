@@ -1,7 +1,7 @@
 // Templates: the interest rules of common fixed-term deposit products. A starting point, not
 // advice. Figures marked "typical" vary by bank; tax is the usual withholding, not anyone's tax position. Built-ins
 // cannot be edited: duplicate one into your own templates to change it.
-import { DEFAULT_ROUNDING, definitionOfRules, latestRules, rulesOfDefinition, type RuleStatus } from '@fructus/engine';
+import { DEFAULT_ROUNDING, definitionOfRules, latestRules, resolveEarly, rulesOfDefinition, type RuleStatus } from '@fructus/engine';
 import type { Rules } from './engine.ts';
 
 export interface Template {
@@ -51,9 +51,15 @@ export const BUILT_IN: Template[] = latestRules().map((def) => {
 /** A built-in that describes no particular product: always in the list. */
 export const isGeneric = (t: Template) => t.builtIn === true && t.status === 'generic';
 
-/** Rules in one spelling (defaults filled in, keys sorted at every level), to tell when two are the same. */
+/** An early-withdrawal rule in one spelling: shorthand expanded; with no steps, how time is counted does not matter. */
+function oneEarly(e: Rules['early']): Rules['early'] {
+  const x = resolveEarly(e);
+  return x.kind === 'tiered' && !x.steps.length ? { ...x, by: 'months' } : x;
+}
+
+/** Rules in one spelling (defaults filled in, shorthand expanded, keys sorted at every level), to tell when two are the same. */
 const canonical = (r: Rules) =>
-  JSON.stringify(rulesOfDefinition(definitionOfRules(r, { id: 'x', version: 1, name: 'x' })), (_, v) =>
+  JSON.stringify(rulesOfDefinition(definitionOfRules({ ...r, early: oneEarly(r.early) }, { id: 'x', version: 1, name: 'x' })), (_, v) =>
     v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v);
 
 /** Whether two sets of rules calculate the same (absent defaults and key order do not matter). */

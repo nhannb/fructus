@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { figures, monthsHeld, type Term } from './engine.ts';
-import { available, BUILT_IN, isGeneric, templateOf } from './templates.ts';
+import { available, BUILT_IN, isGeneric, sameRules, templateOf } from './templates.ts';
 
 const rulesOf = (id: string) => templateOf(id).rules;
 const term = (o: Partial<Term> = {}): Term => ({ id: 't', accountId: 'a', amount: 1_000_000, rate: 1, start: '2026-01-01', months: 36, ...o });
@@ -94,4 +94,11 @@ test('library: add and remove single built-ins; generic is always there; removin
   assert.equal(isAdded(all, templateOf('de-festgeld')), true);
   assert.deepEqual(removeTemplate({ templates: ['us-cd'] }, 'us-cd'), { templates: ['generic'] });
   assert.deepEqual(removeTemplate({ templates: ['us-cd'] }, 'generic'), { templates: ['us-cd'] }, 'generic cannot be taken out');
+});
+
+test('demand and tiered with no steps are the same rules (no new template version for a change of spelling)', () => {
+  const vn = templateOf('vn-maturity').rules;
+  assert.ok(sameRules({ ...vn, early: { kind: 'demand', rate: 0.1 } }, { ...vn, early: { kind: 'tiered', by: 'share', floorRate: 0.1, steps: [] } }));
+  assert.ok(sameRules({ ...vn, early: { kind: 'none' } }, { ...vn, early: { kind: 'tiered', by: 'months', floorRate: 0, steps: [] } }));
+  assert.ok(!sameRules({ ...vn, early: { kind: 'demand', rate: 0.1 } }, { ...vn, early: { kind: 'none' } }));
 });

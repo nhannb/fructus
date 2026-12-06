@@ -7,6 +7,11 @@ and were not published; their changes are part of 0.4.0.
 
 ## Unreleased
 
+### Changed
+
+- **Engine**: `demand` and `none` stay in the rule language as shorthand, and the engine evaluates them as `tiered`
+  with no steps (`resolveEarly`): one calculation path, identical figures.
+
 ## 0.4.0 (2026-12-06)
 
 ### Added

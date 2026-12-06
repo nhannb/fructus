@@ -41,6 +41,7 @@ export function describeEarly(e: EarlyRule): string {
       return `the interest less ${steps.length ? `${steps.join(', ')}, ${e.months} beyond` : e.months} months’ interest`;
     }
     case 'tiered': {
+      if (!e.steps.length) return describeEarly(e.floorRate > 0 ? { kind: 'demand', rate: e.floorRate } : { kind: 'none' });
       const unit = e.by === 'months' ? ' months' : '% of the term';
       const steps = e.steps.map((x) => `${x.keepPct}% from ${x.from}${unit}`).join(', ');
       return `${e.floorRate}% at first, then a share of the rate: ${steps}`;

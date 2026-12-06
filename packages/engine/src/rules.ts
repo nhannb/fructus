@@ -23,6 +23,20 @@ export type EarlyRule =
   | { kind: 'tiered'; by: 'months' | 'share'; steps: { from: number; keepPct: number }[]; floorRate: number }
   | { kind: 'none' }; // no interest
 
+/**
+ * An early-withdrawal rule as the engine evaluates it. `demand` and `none` are shorthand in the rule language, kept
+ * because they are what most banks' contracts say; the engine reads them as `tiered` with no steps (the demand rate,
+ * or 0, whatever the time held), so the calculation has one path for every rate-for-the-time-held rule.
+ */
+export type ResolvedEarlyRule = Exclude<EarlyRule, { kind: 'demand' } | { kind: 'none' }>;
+
+/** The early-withdrawal rule with its shorthand expanded: `demand` and `none` become `tiered` with no steps. */
+export function resolveEarly(e: EarlyRule): ResolvedEarlyRule {
+  if (e.kind === 'demand') return { kind: 'tiered', by: 'months', floorRate: e.rate, steps: [] };
+  if (e.kind === 'none') return { kind: 'tiered', by: 'months', floorRate: 0, steps: [] };
+  return e;
+}
+
 export interface Rules {
   compounding: Compounding;
   dayCount: DayCount;

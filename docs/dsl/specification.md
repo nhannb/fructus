@@ -254,6 +254,10 @@ whatever the rule's own method and day count.
 | `penaltyMonths` | *A* − *P* × *r* × *k* / 12, where *k* is `months`, or, when `byTerm` is given, the `months` of the first `byTerm` step (in ascending order of `upToMonths`) whose `upToMonths` ≥ *N*; if no step covers *N*, `months` |
 | `tiered` | Let *h* be monthsHeld(*s*, *x̂*) when `by` is `months`, or 100 × days(*s*, *x̂*) / days(*s*, *m*) when `by` is `share`. Take the step with the largest `from` that is ≤ *h*. If there is one: simple(*R* × `keepPct` / 100). If there is none: simple(`floorRate`) |
 
+`demand` and `none` are shorthand: an implementation MUST give them the figures of `tiered` with no steps and
+`floorRate` equal to `rate` (0 for `none`), which the rows above do. The reference engine evaluates them that way
+(`resolveEarly` in `packages/engine/src/rules.ts`), so every rate-for-the-time-held rule follows one path.
+
 The net early-withdrawal interest is round(gross × (100 − *t*) / 100) when gross is above 0, and round(gross) otherwise.
 Under `penaltyMonths`, gross can be below 0: the penalty is more than the interest earned and cuts into principal. A
 negative amount is not taxed.
