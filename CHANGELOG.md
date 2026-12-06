@@ -14,6 +14,8 @@ and were not published; their changes are part of 0.4.0.
   with no steps is saved as `demand`, or `none` at 0%.
 - **Engine**: `demand` and `none` stay in the rule language as shorthand, and the engine evaluates them as `tiered`
   with no steps (`resolveEarly`): one calculation path, identical figures.
+- **Rule language**: until 1.0.0, every change is made in schema version 1 instead of a new schema version
+  ([compatibility](docs/dsl/compatibility.md#schema-versions)).
 
 ## 0.4.0 (2026-12-06)
 

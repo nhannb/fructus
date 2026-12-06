@@ -92,7 +92,8 @@ A new field or enumeration value is a change to the public rule language. It MUS
 
 1. be added to `packages/engine/src/rule-schema.ts`: the type, the validator (with a range for every number and a
    closed list for every string), and `rulesOfDefinition` / `definitionOfRules`;
-2. be optional, or the schema version MUST be raised and a migration provided
+2. before 1.0.0, be made in schema version 1 and keep every existing deposit's figures; from 1.0.0, be optional, or
+   the schema version MUST be raised and a migration provided
    ([schema versions](docs/dsl/compatibility.md#schema-versions));
 3. have validation tests for valid values, invalid types, out-of-range values and unknown neighbouring fields;
 4. be documented in the [vocabulary](docs/dsl/vocabulary.md) with every attribute, and in the specification's

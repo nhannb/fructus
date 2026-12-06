@@ -57,16 +57,34 @@ created with it.
 
 ## Schema versions
 
-`schemaVersion` identifies the language itself, separately from any rule's `version`.
+`schemaVersion` identifies the language itself, separately from any rule's `version`. The engine reads schema
+version 1 only, and refuses any other value.
 
-- The engine reads schema version 1 only, and refuses any other value.
-- A change that adds a field, an enumeration value or a calculation behaviour creates a new schema version. Because
-  unknown fields are errors, a schema version 1 engine refuses a file that uses them; the file must not be calculated
-  without the behaviour it relies on.
-- When a later schema version exists, the engine SHOULD continue to read version 1 files unchanged, and a migration
-  from version 1 MUST produce identical figures for every rule.
+### Before 1.0.0: version 1 changes in place
 
-No schema migration exists today, because only version 1 has been published.
+Until Fructus reaches 1.0.0, every change to the rule language is made in schema version 1, and `schemaVersion` stays
+`1`. This includes changes that would otherwise need a new schema version: a new field or enumeration value, a new
+calculation behaviour, a renamed or removed field or value, or a required field made optional. No migration between
+schema versions is written before 1.0.0.
+
+Such a change MUST:
+
+- keep [the guarantee](#the-guarantee): stored snapshots and rules still read, and every existing deposit keeps its
+  figures. A spelling that is replaced stays readable, or the add-on rewrites stored data on load with identical
+  figures;
+- update the built-in packs, the documentation examples, the [vocabulary](vocabulary.md) and the
+  [specification](specification.md) in the same change;
+- be recorded in the [changelog](../../CHANGELOG.md), marked as breaking when a file that was valid before is refused
+  afterwards, or a file written with it is refused by an earlier add-on.
+
+Because unknown fields are errors, an earlier engine refuses a file that uses a newer field or value: the file is not
+calculated without the behaviour it relies on. Before 1.0.0 this is accepted.
+
+### From 1.0.0
+
+- A change that adds a field, an enumeration value or a calculation behaviour creates a new schema version.
+- The engine SHOULD continue to read version 1 files unchanged, and a migration from version 1 MUST produce identical
+  figures for every rule.
 
 ## Stored-data compatibility in the add-on
 
