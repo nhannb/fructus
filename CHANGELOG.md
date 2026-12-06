@@ -9,6 +9,9 @@ and were not published; their changes are part of 0.4.0.
 
 ### Changed
 
+- **Rule editor**: a visual builder with the common fields up front and an Advanced section, and a JSON view to copy
+  and paste rules in the rule file format. The early-withdrawal rate and its optional steps are one control; a rate
+  with no steps is saved as `demand`, or `none` at 0%.
 - **Engine**: `demand` and `none` stay in the rule language as shorthand, and the engine evaluates them as `tiered`
   with no steps (`resolveEarly`): one calculation path, identical figures.
 
