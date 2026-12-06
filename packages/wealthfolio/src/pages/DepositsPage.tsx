@@ -23,7 +23,7 @@ import { calendar } from '../lib/calendar.ts';
 import { coverage } from '../lib/coverage.ts';
 import { paymentsCsv, termsCsv } from '../lib/csv.ts';
 import { figures, plus, schedule, total, type Payment, type Term } from '../lib/engine.ts';
-import { insurance } from '../lib/insurance.ts';
+import { insurance, insuranceLimits } from '../lib/insurance.ts';
 import { matchPayments, withPostings } from '../lib/matching.ts';
 import { renew } from '../lib/renewal.ts';
 import { CUSTOM, resolved, rulesFor, upgradeRule, withSnapshot, type Settings } from '../lib/settings.ts';
@@ -154,8 +154,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, plannerTick }
   const payments = useMemo(() => terms.flatMap((t) => schedule(t, BASE)), [terms]);
   const matched = useMemo(() => withPostings(matchPayments(payments, paid, today), data.postings, terms), [payments, paid, today, data.postings, terms]);
   const cover = coverage(terms, balances);
-  const insured = insurance(terms, today, BASE, settings.insuranceField,
-    (t) => (t.templateId === CUSTOM ? undefined : templateOf(t.templateId, settings.ownTemplates).insured), (id) => byId.get(id)?.currency);
+  const insured = insurance(terms, today, BASE, settings.insuranceField, insuranceLimits(settings.insuranceLimits), (id) => byId.get(id)?.currency);
   const templateName = (t: Term) => nameOf(t, settings);
   const insField = settings.fields.find((f) => f.id === settings.insuranceField);
 

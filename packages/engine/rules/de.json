@@ -94,10 +94,6 @@
           36,
           60
         ],
-        "depositInsurance": {
-          "limit": "100000",
-          "currency": "EUR"
-        },
         "note": "26.375% withheld (25% Abgeltungsteuer + solidarity surcharge) above the 1,000 € saver’s allowance; set tax to 0 if a Freistellungsauftrag covers it, add church tax if it applies. Interest yearly; no access before maturity."
       }
     }

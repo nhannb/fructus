@@ -49,10 +49,6 @@
           12,
           24
         ],
-        "depositInsurance": {
-          "limit": "100000",
-          "currency": "SGD"
-        },
         "note": "Simple interest, not taxed for individuals. Withdrawing early usually forfeits the interest, and some banks charge a fee."
       }
     }

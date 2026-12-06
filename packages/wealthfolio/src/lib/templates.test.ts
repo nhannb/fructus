@@ -14,7 +14,6 @@ test('every built-in template is complete: rules, usual terms, insurance in a cu
     assert.ok(t.builtIn && t.name && t.note, t.id);
     assert.ok(t.rules.compounding && t.rules.dayCount && t.rules.payout && t.rules.taxPct >= 0 && t.rules.early, t.id);
     assert.ok(t.terms.length && t.terms.every((m) => Number.isInteger(m) && m > 0), t.id);
-    if (t.insured) assert.match(t.insured.currency, /^[A-Z]{3}$/, t.id);
   }
   assert.equal(templateOf('nope').id, 'generic');
   assert.equal(BUILT_IN.length, 20);

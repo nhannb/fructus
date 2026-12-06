@@ -48,6 +48,7 @@ that each file fails with exactly those errors.
 | Unsupported schema version | `unsupported-schema-version.json` | `pack.schemaVersion: 1 (this engine reads schema version 1 only)` |
 | Unknown field | `unknown-field.json` | `pack.rules[0].script: not a known field` |
 | Product field outside `product` (the 0.4 and 0.5 layout) | `product-field-at-top.json` | `pack.rules[0].terms: moved to pack.rules[0].product.terms` (one error per field) |
+| Deposit-insurance limit in a rule (removed from the language) | — | `pack.rules[0].product.depositInsurance: removed: deposit-insurance limits are not part of a rule (the add-on sets them per currency)` |
 | Missing required field | `missing-required-field.json` | `pack.rules[0].earlyWithdrawal: required` and `pack.rules[0].earlyWithdrawal: an object with a kind` |
 | Wrong type | `wrong-type.json` | `pack.rules[0].tax.withheldPct: a number from 0 to 100` (the value was the string `"10"`) |
 | Invalid enumeration value | `invalid-enum-value.json` | `pack.rules[0].calculation.dayCount: one of act365, act360, 30/360 (not "act/366")` |

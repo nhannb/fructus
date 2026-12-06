@@ -14,7 +14,7 @@ Settings → **Templates** lists:
   Germany, Australia and India). They cannot be edited. **Add** puts one in your list; **Added** takes it out again
   (not while a term uses it). Generic templates are always in the list.
 
-Search by product name, local name, the currency of the insurance limit, or common abbreviations ("FD", "CD", "tiết
+Search by product name, local name, or common abbreviations ("FD", "CD", "tiết
 kiệm"); the filter shows all templates, those in your list, or the generic ones. The list that **Add term** offers is
 your templates, the generic templates, and the built-ins in your list.
 
@@ -32,8 +32,8 @@ units.
 
 1. In Settings → Templates, choose **New template**, or open a template's details and choose **Duplicate to edit**.
 2. Set **Name**, the rule fields (compounding, day count, interest paid, *Each payment rounded to*, tax withheld,
-   breaking early, access and charges), **Usual terms (months)**, **Insured per bank** with **In currency**, and
-   **Note**.
+   breaking early, access and charges), **Usual terms (months)** and **Note**. Deposit-insurance limits are set
+   per currency in Settings → General, not on a template.
 3. Choose **Save**, then **Save** in Settings.
 
 Expected result: the template appears under *Your templates* and in **Add term**.

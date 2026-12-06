@@ -64,10 +64,6 @@
           36,
           60
         ],
-        "depositInsurance": {
-          "limit": "250000",
-          "currency": "USD"
-        },
         "note": "Compounded daily and quoted as APY. Taxed each year as ordinary income, not withheld. Early withdrawal costs months of interest by term (typical: 3 up to a year, 6 up to 3 years, 12 beyond), which can reach principal. Brokered CDs are sold rather than broken."
       }
     },
@@ -121,10 +117,6 @@
           7,
           13
         ],
-        "depositInsurance": {
-          "limit": "250000",
-          "currency": "USD"
-        },
         "note": "Withdraw everything after the first 7 days with the interest earned, at a lower rate than a standard CD."
       }
     }

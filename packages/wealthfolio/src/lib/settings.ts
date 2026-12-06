@@ -35,6 +35,8 @@ export interface Settings {
   recordInterest: boolean;
   /** Inflation you assume, % a year, by currency: for the yield after inflation. Never looked up. */
   inflation?: Record<string, number>;
+  /** Your deposit-insurance limits per bank, by currency, over the defaults (insurance.ts). Never looked up. */
+  insuranceLimits?: Record<string, number>;
   /** Settings shows its deeper sections. */
   advanced: boolean;
   /** Unused since the first-visit card went (it guessed a country); kept so stored settings read the same. */
@@ -121,7 +123,10 @@ export function load(settingsJson: string | null, termsJson: string | null): Loa
   let settings: Settings;
   let upgraded = false;
   let oldRules: Rules | undefined;
-  if (raw && raw.version === 2) settings = clean(raw);
+  if (raw && raw.version === 2) {
+    settings = clean(raw);
+    upgraded ||= Array.isArray(raw.ownTemplates) && raw.ownTemplates.some((t: unknown) => t && typeof t === 'object' && 'insured' in t);
+  }
   else {
     settings = firstSettings();
     if (raw && typeof raw === 'object') {
@@ -168,6 +173,34 @@ function cleanInflation(x: unknown): Record<string, number> | undefined {
   return Object.keys(out).length ? (out as Record<string, number>) : undefined;
 }
 
+/** Currency codes to limits of 0 or more; anything else is dropped. */
+function cleanLimits(x: unknown): Record<string, number> | undefined {
+  if (!x || typeof x !== 'object') return;
+  const out = Object.fromEntries(Object.entries(x as Record<string, unknown>)
+    .filter(([k, v]) => /^[A-Z]{3}$/.test(k) && typeof v === 'number' && Number.isFinite(v) && v >= 0));
+  return Object.keys(out).length ? (out as Record<string, number>) : undefined;
+}
+
+/**
+ * Limits an own template carried before they moved to settings (add-on 0.5 and earlier: `insured` on the template),
+ * as settings overrides: a template's figure wins over the default; two templates in one currency, the smaller.
+ */
+function limitsFromTemplates(templates: unknown[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const t of templates) {
+    const ins = (t as { insured?: { limit?: unknown; currency?: unknown } } | null)?.insured;
+    if (!ins || typeof ins.currency !== 'string' || !/^[A-Z]{3}$/.test(ins.currency) || typeof ins.limit !== 'number' || !(ins.limit >= 0)) continue;
+    out[ins.currency] = Math.min(out[ins.currency] ?? Infinity, ins.limit);
+  }
+  return out;
+}
+
+/** Stored limits, with any an own template still carries moved in (the stored figure wins). */
+function limitsOf(x: Record<string, unknown>): Record<string, number> | undefined {
+  const own = { ...limitsFromTemplates(Array.isArray(x.ownTemplates) ? x.ownTemplates : []), ...(cleanLimits(x.insuranceLimits) ?? {}) };
+  return Object.keys(own).length ? own : undefined;
+}
+
 function clean(x: Record<string, unknown>): Settings {
   const d = firstSettings();
   const arr = (v: unknown) => (Array.isArray(v) ? v.filter((s) => typeof s === 'string') : []);
@@ -177,13 +210,17 @@ function clean(x: Record<string, unknown>): Settings {
     version: 2,
     defaultTemplate: typeof x.defaultTemplate === 'string' ? x.defaultTemplate : d.defaultTemplate,
     selection: selectionOf(arr(sel.countries), arr(sel.templates)),
-    ownTemplates: Array.isArray(x.ownTemplates) ? (x.ownTemplates as Template[]).filter((t) => t && typeof t.id === 'string' && t.rules) : [],
+    // `insured` on a template moved to insuranceLimits (below).
+    ownTemplates: Array.isArray(x.ownTemplates)
+      ? (x.ownTemplates as (Template & { insured?: unknown })[]).filter((t) => t && typeof t.id === 'string' && t.rules).map(({ insured: _, ...t }) => t)
+      : [],
     fields,
     insuranceField: typeof x.insuranceField === 'string' ? x.insuranceField : d.insuranceField,
     calendarMonths: CALENDAR_MONTHS.includes(x.calendarMonths as number) ? (x.calendarMonths as number) : d.calendarMonths,
     lateAfterDays: Number.isInteger(x.lateAfterDays) && (x.lateAfterDays as number) >= 0 ? (x.lateAfterDays as number) : d.lateAfterDays,
     recordInterest: x.recordInterest === true,
     ...(cleanInflation(x.inflation) ? { inflation: cleanInflation(x.inflation) } : {}),
+    ...(limitsOf(x) ? { insuranceLimits: limitsOf(x) } : {}),
     advanced: x.advanced === true,
     onboarded: x.onboarded === true
   };

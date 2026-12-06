@@ -23,12 +23,18 @@ options. Deleting a field hides it; values that terms already have are kept in s
 
 Settings → General → **Deposit insurance check groups terms by** names the field (Bank, by default) whose value
 identifies the bank. For each bank and currency, the add-on adds the principal and the interest earned so far of the
-terms on that bank, and compares the total with the deposit-insurance limit of the terms' templates (the lowest, when
-they differ). A warning above the list names each bank above its limit.
+terms on that bank, and compares the total with the deposit-insurance limit for the currency of the terms' account. A
+warning above the list names each bank above its limit.
 
-Values are compared ignoring letter case and surrounding spaces, so "Bank A" and "bank a " are the same bank. Terms on
-Custom rules, and terms whose template has no limit or a limit in another currency, are not checked. The limits are
-those in the templates; they are not looked up from any deposit-insurance scheme and can be out of date.
+**Deposit insurance per bank**, below it, shows one box per currency your terms are in. Each box shows the add-on's
+figure for that currency as a placeholder: AUD 250,000; CNY 500,000; EUR 100,000; GBP 120,000; HKD 800,000;
+INR 500,000; JPY 10,000,000; KRW 100,000,000; SGD 100,000; TWD 3,000,000; USD 250,000; VND 125,000,000. Type a figure
+to replace one, for example when your country's scheme changes or your bank is covered differently; leave the box
+empty to use the add-on's figure. A currency with no figure is not checked.
+
+Values are compared ignoring letter case and surrounding spaces, so "Bank A" and "bank a " are the same bank. Every
+term counts, whatever its template. The add-on's figures are not looked up from any deposit-insurance scheme and can be
+out of date.
 
 ## CSV export
 

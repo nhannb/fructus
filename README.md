@@ -64,7 +64,7 @@ interest is a recorded fact. The [terminology](docs/concepts/terminology.md) def
 - Describes interest rules in a declarative JSON [rule language](docs/dsl/index.md), with built-in templates for 20
   products in 12 countries, your own templates, and import and export of rule packs. A deposit keeps the rule version
   it was created with.
-- Warns when deposits at one bank exceed the template's deposit-insurance limit.
+- Warns when deposits at one bank exceed the deposit-insurance limit for their currency (editable in Settings).
 - Exports terms and payments as CSV.
 
 ## Limitations and assumptions

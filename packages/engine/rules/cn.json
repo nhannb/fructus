@@ -53,10 +53,6 @@
           36,
           60
         ],
-        "depositInsurance": {
-          "limit": "500000",
-          "currency": "CNY"
-        },
         "note": "The contract rate for the whole term (a 360-day year for daily interest). Withdrawing early pays the demand rate (活期, about 0.05% at the large banks) on the amount withdrawn. Interest tax is suspended."
       }
     },
@@ -110,10 +106,6 @@
           24,
           60
         ],
-        "depositInsurance": {
-          "limit": "500000",
-          "currency": "CNY"
-        },
         "note": "From 200,000 CNY for individuals, at a rate above ordinary fixed deposits. Many can be transferred to another buyer instead of broken; redeeming early pays the demand rate."
       }
     }

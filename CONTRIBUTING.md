@@ -110,7 +110,8 @@ contains personal data.
 1. **Find authoritative terms**: the bank's published deposit terms, a regulator's page, or the law. Note the title
    and an `https://` link of each source.
 2. **Write the rule** in `packages/engine/rules/<country>.json`, with its `product` block (usual `terms`,
-   `depositInsurance`, `localName`, `keywords`, `note`). The file name is only a way to organise the repository. For a
+   `localName`, `keywords`, `note`). A country's deposit-insurance limit goes in `DEFAULT_INSURANCE`
+   (`packages/wealthfolio/src/lib/insurance.ts`), not in the rule. The file name is only a way to organise the repository. For a
    new file, add it to `packages/engine/src/builtins.ts`. Use the [vocabulary](docs/dsl/vocabulary.md), and try the rule in the
    playground (`npm run playground`), where the form and the JSON edit the same rule.
 3. **Add worked examples** with figures from a real statement or the bank's own calculator. An example computed only by

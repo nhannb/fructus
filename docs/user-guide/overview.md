@@ -27,7 +27,7 @@ The add-on adds **Deposits** to Wealthfolio's sidebar. The page, *Term deposits*
 | A term's menu (⋮) | Renew or close, record interest, simulate early withdrawal, update rules, edit, delete | [Deposit lifecycle](deposit-lifecycle.md) |
 
 Warnings appear above the list: an account whose terms add up to more than its balance, deposits at one bank above
-the template's deposit-insurance limit, and payments past due with no interest recorded.
+the deposit-insurance limit for their currency, and payments past due with no interest recorded.
 
 ## Principles
 

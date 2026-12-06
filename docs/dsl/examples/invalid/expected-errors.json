@@ -23,7 +23,7 @@
   ],
   "product-field-at-top.json": [
     "pack.rules[0].terms: moved to pack.rules[0].product.terms",
-    "pack.rules[0].depositInsurance: moved to pack.rules[0].product.depositInsurance"
+    "pack.rules[0].note: moved to pack.rules[0].product.note"
   ],
   "unknown-field.json": [
     "pack.rules[0].script: not a known field"

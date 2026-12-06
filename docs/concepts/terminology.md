@@ -92,7 +92,7 @@ Terms are grouped by subject. Within a group, a term appears before the terms th
 - **Rule language**: The JSON format in which rules are written. The [rule language specification](../dsl/specification.md)
   defines it. Earlier project material calls it the "JSON DSL" (domain-specific language).
 - **Product metadata**: A rule's optional `product` block, which describes the product rather than the calculation: its usual term
-  lengths, its deposit-insurance limit, its local name, search keywords and a note. They never change a figure.
+  lengths, its local name, search keywords and a note. They never change a figure.
 - **Rule pack (pack)**: One JSON file that contains rules: `schemaVersion` and `rules`, nothing else.
 - **Template**: The add-on's word for a rule as the user chooses it for a term. A *built-in template* is the newest version of
   one of the built-in rules and cannot be edited. An *own template* is one that the user created, duplicated or imported.

@@ -54,10 +54,6 @@
           36,
           60
         ],
-        "depositInsurance": {
-          "limit": "500000",
-          "currency": "INR"
-        },
         "note": "Compounded quarterly, paid at maturity. 10% TDS once a year’s interest at the bank passes the threshold (none with Form 15G/15H). Breaking early pays the rate for the time held less a 0.5–1 point penalty (here: the contract rate less 0.5)."
       }
     },
@@ -112,10 +108,6 @@
           36,
           60
         ],
-        "depositInsurance": {
-          "limit": "500000",
-          "currency": "INR"
-        },
         "note": "Interest paid every quarter (monthly at a slightly lower rate). TDS and early withdrawal as for cumulative deposits."
       }
     }

@@ -94,10 +94,6 @@
           36,
           60
         ],
-        "depositInsurance": {
-          "limit": "120000",
-          "currency": "GBP"
-        },
         "note": "Interest yearly (some pay monthly, or at maturity on terms up to a year). Paid gross: tax is due above the Personal Savings Allowance, not withheld. Usually no access before maturity. Cash ISAs pay the same way, tax-free."
       }
     }

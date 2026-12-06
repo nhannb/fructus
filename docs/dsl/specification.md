@@ -59,14 +59,14 @@ pack
     ├── sources[]?         title, url?
     ├── limitations[]?     text
     ├── examples[]?        principal, ratePct, start, months, asOf, expect, description?
-    └── product?           localName?, keywords[]?, terms[]?, depositInsurance?, note?   (never changes a figure)
+    └── product?           localName?, keywords[]?, terms[]?, note?   (never changes a figure)
 ```
 
 A field marked `?` is optional. Each field is defined in the [vocabulary](vocabulary.md).
 
-A rule describes one product: how it calculates interest and, optionally, how it is sold (its usual term lengths, its
-deposit-insurance limit, its local name and the keywords people search for it with). The language has no separate
-product object and no country field. Built-in rules are kept in one file per country only to organise the
+A rule describes one product: how it calculates interest and, optionally, how it is sold (in its `product` block: its usual
+term lengths, its local name, the keywords people search for it with and a note). The language has no country field
+and no deposit-insurance limit, which belongs to a country's scheme rather than to a product. Built-in rules are kept in one file per country only to organise the
 repository; nothing reads the file name.
 
 ### 3.1 Calculation parameters and descriptive metadata
@@ -76,7 +76,7 @@ Rule fields fall into two groups. A change to a **calculation parameter** can ch
 
 | Calculation parameters | Descriptive metadata |
 |---|---|
-| `calculation`, `tax`, `rounding`, `earlyWithdrawal`, `access`, `penalties` | `id`, `version`, `name`, `status`, `description`, `localName`, `keywords`, `terms`, `depositInsurance`, `note`, `sources`, `limitations`, `examples` |
+| `calculation`, `tax`, `rounding`, `earlyWithdrawal`, `access`, `penalties` | `id`, `version`, `name`, `status`, `description`, `sources`, `limitations`, `examples`, and the `product` block (`localName`, `keywords`, `terms`, `note`) |
 
 ## 4. Identifiers and versions
 
@@ -434,7 +434,6 @@ Rule `example-charges`: simple interest paid annually, cents, no early withdrawa
         "localName": "Tiền gửi có kỳ hạn (lãi cuối kỳ)",
         "keywords": ["lãi cuối kỳ", "tiết kiệm"],
         "terms": [12, 1, 3, 6],
-        "depositInsurance": { "limit": "125000000", "currency": "VND" },
         "note": "Rates and the demand rate vary by bank."
       }
     }

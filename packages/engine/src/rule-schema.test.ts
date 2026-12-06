@@ -49,8 +49,8 @@ test('packs: schema version, unique rule versions, only schemaVersion and rules,
   assert.ok(parsePack(JSON.stringify(pack)).ok);
 });
 
-test('product metadata in its own block: names, keywords, usual terms, insurance limit, note; checked, never calculated', () => {
-  const product = { localName: 'Tiền gửi có kỳ hạn', keywords: ['FD', 'lãi cuối kỳ'], terms: [12, 6], depositInsurance: { limit: '125000000', currency: 'VND' }, note: 'Varies by bank.' };
+test('product metadata in its own block: names, keywords, usual terms, note; checked, never calculated', () => {
+  const product = { localName: 'Tiền gửi có kỳ hạn', keywords: ['FD', 'lãi cuối kỳ'], terms: [12, 6], note: 'Varies by bank.' };
   assert.deepEqual(errorsOf({ ...rule(), product }), []);
   assert.deepEqual(errorsOf({ ...rule(), product: {} }), []);
   assert.deepEqual(rulesOfDefinition({ ...rule(), product }), rulesOfDefinition(rule()), 'metadata never reaches the calculation');
@@ -58,9 +58,10 @@ test('product metadata in its own block: names, keywords, usual terms, insurance
   assert.match(p({ keywords: ['', 'x'.repeat(61)] }), /product\.keywords\[0\][\s\S]*product\.keywords\[1\]/);
   assert.match(p({ terms: [] }), /product\.terms: at least one/);
   assert.match(p({ terms: [0, 1.5] }), /product\.terms\[0\][\s\S]*product\.terms\[1\]/);
-  assert.match(p({ depositInsurance: { limit: '-1', currency: 'VND' } }), /product\.depositInsurance\.limit: a decimal string, 0 or more/);
-  assert.match(p({ depositInsurance: { limit: '1', currency: 'dong' } }), /product\.depositInsurance\.currency: an ISO 4217 code/);
-  assert.match(p({ depositInsurance: { limit: '1' } }), /product\.depositInsurance\.currency: required/);
+  const removed = /depositInsurance: removed: deposit-insurance limits are not part of a rule/;
+  assert.match(p({ depositInsurance: { limit: '1', currency: 'VND' } }), removed);
+  assert.match(errorsOf({ ...rule(), depositInsurance: { limit: '1', currency: 'VND' } }).join(), removed);
+  assert.equal(errorsOf({ ...rule(), product: { depositInsurance: {} } }).length, 1, 'one error, not also "not a known field"');
   assert.match(p({ status: 'verified' }), /product\.status: not a known field/);
   assert.match(errorsOf({ ...rule(), product: [] }).join(), /product: an object/);
 });

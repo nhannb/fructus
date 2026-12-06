@@ -9,6 +9,7 @@ import { templateList, type Settings } from '../lib/settings.ts';
 import { BUILT_IN, type Template } from '../lib/templates.ts';
 import { FieldsEditor } from './FieldsEditor.tsx';
 import { InflationSettings } from './InflationSettings.tsx';
+import { InsuranceSettings } from './InsuranceSettings.tsx';
 import { Select } from './RulesFields.tsx';
 import { TemplateLibrary } from './TemplateLibrary.tsx';
 
@@ -87,6 +88,8 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, on
                 </span>
               </span>
             </label>
+            <InsuranceSettings currencies={currencies} value={s.insuranceLimits} disabled={!s.insuranceField}
+              onChange={(insuranceLimits) => set({ insuranceLimits })} />
             <InflationSettings currencies={currencies} value={s.inflation} onChange={(inflation) => set({ inflation })} />
           </TabsContent>
 

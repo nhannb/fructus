@@ -71,10 +71,6 @@
           24,
           36
         ],
-        "depositInsurance": {
-          "limit": "100000000",
-          "currency": "KRW"
-        },
         "note": "15.4% withheld (14% income tax, 1.4% local) unless the account is tax-favoured (비과세종합저축 etc.). Early termination (중도해지) pays a small fixed rate at first, then a growing share of the contract rate by time held (typical schedule; each bank publishes its own)."
       }
     }

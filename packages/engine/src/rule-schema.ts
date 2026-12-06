@@ -4,7 +4,7 @@
 //
 // Two things are kept apart:
 //   RuleDefinition  how a product's interest is calculated (method, day count, payout, tax, rounding, early
-//                   withdrawal), plus an optional `product` block (usual terms, insurance limit, names) that
+//                   withdrawal), plus an optional `product` block (usual terms, names, a note) that
 //                   never changes a figure.
 //   Deposit         an actual contract (interest.ts); it keeps a snapshot of the rule version it was made with.
 import { isDate } from './dates.ts';
@@ -62,14 +62,15 @@ export interface ProductInfo {
   keywords?: string[];
   /** Term lengths in months the product is usually sold in; the first is the default. */
   terms?: number[];
-  /** Deposit insurance per depositor per institution. */
-  depositInsurance?: { limit: string; currency: string };
   /** What varies by bank, and what the rule leaves out. */
   note?: string;
 }
 
 /** The fields of the product block. Before it existed they sat at the top of the rule; there they are refused. */
-const PRODUCT_FIELDS = ['localName', 'keywords', 'terms', 'depositInsurance', 'note'] as const;
+const PRODUCT_FIELDS = ['localName', 'keywords', 'terms', 'note'] as const;
+
+/** Deposit insurance belongs to a country's scheme, not to a product: hosts set it per currency. Refused in a rule. */
+const NO_INSURANCE = 'removed: deposit-insurance limits are not part of a rule (the add-on sets them per currency)';
 
 /** A file of rules. */
 export interface RulePack {
@@ -170,7 +171,7 @@ function checkEarly(c: Check, e: unknown, path: string) {
 
 function checkRule(c: Check, r: unknown, path: string) {
   const fields = ['id', 'version', 'name', 'status', 'description', 'calculation', 'tax', 'rounding', 'earlyWithdrawal', 'access', 'penalties',
-    'sources', 'limitations', 'examples', 'product', ...PRODUCT_FIELDS];
+    'sources', 'limitations', 'examples', 'product', 'depositInsurance', ...PRODUCT_FIELDS];
   if (!c.object(r, path, fields, ['id', 'version', 'name', 'status', 'calculation', 'tax', 'rounding', 'earlyWithdrawal'])) return;
   c.id(r.id, `${path}.id`);
   c.number(r.version, `${path}.version`, 1, 1_000_000, true);
@@ -239,11 +240,13 @@ function checkRule(c: Check, r: unknown, path: string) {
         for (const [k, v] of Object.entries(e.expect)) if (typeof v !== 'string' || !DECIMAL.test(v)) c.fail(`${p}.expect.${k}`, 'a decimal string');
     });
   for (const k of PRODUCT_FIELDS) if (k in r) c.fail(`${path}.${k}`, `moved to ${path}.product.${k}`);
+  if ('depositInsurance' in r) c.fail(`${path}.depositInsurance`, NO_INSURANCE);
   if (r.product !== undefined) checkProduct(c, r.product, `${path}.product`);
 }
 
 function checkProduct(c: Check, x: unknown, path: string) {
-  if (!c.object(x, path, PRODUCT_FIELDS, [])) return;
+  if (!c.object(x, path, [...PRODUCT_FIELDS, 'depositInsurance'], [])) return;
+  if ('depositInsurance' in x) c.fail(`${path}.depositInsurance`, NO_INSURANCE);
   c.text(x.localName, `${path}.localName`, true);
   if (c.list(x.keywords, `${path}.keywords`, true))
     (x.keywords as unknown[]).forEach((k, i) => {
@@ -252,11 +255,6 @@ function checkProduct(c: Check, x: unknown, path: string) {
   if (c.list(x.terms, `${path}.terms`, true)) {
     if (!(x.terms as unknown[]).length) c.fail(`${path}.terms`, 'at least one');
     (x.terms as unknown[]).forEach((t, i) => c.number(t, `${path}.terms[${i}]`, 1, 600, true));
-  }
-  const ins = x.depositInsurance;
-  if (ins !== undefined && c.object(ins, `${path}.depositInsurance`, ['limit', 'currency'], ['limit', 'currency'])) {
-    if (typeof ins.limit !== 'string' || !AMOUNT.test(ins.limit)) c.fail(`${path}.depositInsurance.limit`, 'a decimal string, 0 or more');
-    if (typeof ins.currency !== 'string' || !/^[A-Z]{3}$/.test(ins.currency)) c.fail(`${path}.depositInsurance.currency`, 'an ISO 4217 code');
   }
   c.text(x.note, `${path}.note`, true);
 }

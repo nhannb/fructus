@@ -31,7 +31,7 @@ The language keeps two things apart.
 
 | Concept | What it describes | Where it lives |
 |---|---|---|
-| Rule | How a product calculates interest, and optionally how the product is sold (usual term lengths, deposit-insurance limit, local name, search keywords) | `rules[]` in a rule pack |
+| Rule | How a product calculates interest, and optionally how the product is sold (usual term lengths, local name, search keywords) | `rules[]` in a rule pack |
 | Deposit | One contract: principal, rate, start date, term length, currency | The add-on's stored terms, never a rule pack |
 
 A rule file is therefore only `schemaVersion` and `rules`. The language has no separate product object and no

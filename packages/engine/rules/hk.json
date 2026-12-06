@@ -49,10 +49,6 @@
           6,
           12
         ],
-        "depositInsurance": {
-          "limit": "800000",
-          "currency": "HKD"
-        },
         "note": "Short terms, simple interest, not taxed for individuals. Early uplift is often refused, or pays no interest and a fee."
       }
     }

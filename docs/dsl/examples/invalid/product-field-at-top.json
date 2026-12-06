@@ -42,10 +42,7 @@
       "terms": [
         12
       ],
-      "depositInsurance": {
-        "limit": "100000",
-        "currency": "EUR"
-      }
+      "note": "Rates vary by bank."
     }
   ]
 }

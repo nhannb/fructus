@@ -75,10 +75,6 @@
           6,
           24
         ],
-        "depositInsurance": {
-          "limit": "10000000",
-          "currency": "JPY"
-        },
         "note": "20.315% withheld at source (15.315% national incl. reconstruction tax, 5% local). Cancelling early (中途解約) pays the ordinary deposit rate under 6 months, then 50–90% of the contract rate by time held (typical schedule). Terms over a year pay part of the interest each year (中間利払い), not modelled."
       }
     },
@@ -156,10 +152,6 @@
           48,
           60
         ],
-        "depositInsurance": {
-          "limit": "10000000",
-          "currency": "JPY"
-        },
         "note": "For individuals, terms of 3 years or more can compound every half-year. Tax and early cancellation as for shorter terms (typical schedule)."
       }
     }

@@ -89,6 +89,7 @@ arithmetic (`total` and `plus` in `lib/engine.ts`).
 | `lateAfterDays` | Days before an unmatched payment counts as late. |
 | `recordInterest` | Whether **Record interest** is offered. |
 | `inflation` | Optional: inflation in % a year by currency code. |
+| `insuranceLimits` | Optional: the user's deposit-insurance limits per bank by currency code, over the add-on's defaults (`DEFAULT_INSURANCE` in `insurance.ts`). |
 | `advanced`, `onboarded`, `calendarMonths` | Unused: left from earlier interface options (an advanced switch, a first-visit card, a calendar view). Kept so stored settings read the same. |
 
 ### Posting record
@@ -124,6 +125,7 @@ Every upgrade preserves each term's figures.
 | Add-on 0.1 terms (`bank`, `note`, `rules` on the term) | `bank` and `note` become custom fields; a term with rule overrides becomes `custom` with the old effective rules. |
 | Terms on a built-in template without a snapshot | Receive a snapshot of the template's current rule version. |
 | Terms on an own template without a snapshot (before own-template snapshots existed) | Receive a snapshot of the own template's current rules, version 1. From then on, editing the template no longer changes them. |
+| An own template's `insured` limit (add-on 0.5 and earlier) | Moves to `insuranceLimits` under the template's currency, unless the settings already have a figure for it; two templates in one currency give the smaller. The template keeps no limit. |
 | A `selection` of whole countries (`{ countries, templates }`, written by test builds when templates had a country) | Becomes the list of those countries' template ids, plus the templates already listed. A fixed table in `settings.ts` maps each former country code to its templates; it is used for nothing else. |
 
 ## Dates and time zones

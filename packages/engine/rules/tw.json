@@ -51,10 +51,6 @@
           24,
           36
         ],
-        "depositInsurance": {
-          "limit": "3000000",
-          "currency": "TWD"
-        },
         "note": "Interest compounds monthly and is paid at maturity. Interest counts toward income tax with a savings allowance; it is not withheld here. Ending early usually pays 80% of the rate for the time held."
       }
     },
@@ -108,10 +104,6 @@
           24,
           36
         ],
-        "depositInsurance": {
-          "limit": "3000000",
-          "currency": "TWD"
-        },
         "note": "Interest paid every month; the principal at maturity. Ending early usually pays 80% of the rate for the time held, less the interest already paid."
       }
     }

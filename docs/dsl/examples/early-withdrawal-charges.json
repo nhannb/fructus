@@ -69,10 +69,6 @@
           12,
           36
         ],
-        "depositInsurance": {
-          "limit": "100000",
-          "currency": "EUR"
-        },
         "note": "Illustrative only."
       }
     }

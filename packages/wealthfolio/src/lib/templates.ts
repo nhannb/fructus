@@ -25,7 +25,6 @@ export interface Template {
   /** Term lengths in months the product is usually sold in; the first is the form's default. */
   terms: number[];
   /** Deposit insurance per depositor per bank. */
-  insured?: { limit: number; currency: string };
   /** What varies by bank, and what the rules leave out. */
   note: string;
   /** For a template imported from a rule pack: the rule it came from, its status and sources. */
@@ -38,11 +37,10 @@ export interface Template {
  * before it existed.
  */
 /** A template's product fields from a rule's product block (usual terms default to 12 months). */
-export function fromProduct(p: ProductInfo = {}): Pick<Template, 'localName' | 'keywords' | 'terms' | 'insured' | 'note'> {
+export function fromProduct(p: ProductInfo = {}): Pick<Template, 'localName' | 'keywords' | 'terms' | 'note'> {
   return {
     ...(p.localName ? { localName: p.localName } : {}), ...(p.keywords?.length ? { keywords: [...p.keywords] } : {}),
     terms: [...(p.terms ?? [12])],
-    ...(p.depositInsurance ? { insured: { limit: Number(p.depositInsurance.limit), currency: p.depositInsurance.currency } } : {}),
     note: p.note ?? ''
   };
 }
@@ -52,7 +50,6 @@ export function toProduct(t: Template): ProductInfo {
   return {
     ...(t.localName ? { localName: t.localName } : {}), ...(t.keywords?.length ? { keywords: t.keywords.slice(0, 50) } : {}),
     terms: t.terms.length ? t.terms : [12],
-    ...(t.insured ? { depositInsurance: { limit: String(t.insured.limit), currency: t.insured.currency } } : {}),
     ...(t.note.trim() ? { note: t.note.slice(0, 2000) } : {})
   };
 }

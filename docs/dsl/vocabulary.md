@@ -207,17 +207,20 @@ Keeping them in their own object leaves the rule's top level to the calculation 
 it is clear what can change a figure. Files written by add-on 0.4 and 0.5 had these fields at the top of the rule;
 there they are refused with `moved to …product.<field>` (see [validation](validation.md)).
 
+A rule has no deposit-insurance limit: the limit belongs to a country's scheme, not to a product, and the add-on keeps
+one per currency in its settings. `depositInsurance` in a rule, at the top or in `product`, is refused with
+`removed: deposit-insurance limits are not part of a rule`.
+
 | Field | Type | Default | Allowed values | Constraints | Use in the add-on |
 |---|---|---|---|---|---|
 | `localName` | text | none | — | 1 to 2,000 characters | The product's name in its own language. Shown in a template's details; searched. |
 | `keywords` | list of strings | none | — | At most 50; each 1 to 60 characters, not blank | Other names people search with, so that "FD", "CD" or "tiết kiệm" find the template. |
 | `terms` | list of integers | `[12]` | 1 to 600 each | 1 to 50 items | Usual term lengths in months: one-tap choices in the **Add term** wizard; the first is the default. |
-| `depositInsurance` | object | No limit known | `{ "limit": decimal string, "currency": currency code }` | Both fields required | Deposit insurance per depositor per bank: the limit for the deposit-insurance warning, compared only with terms on accounts in that currency. |
 | `note` | text | none | — | 1 to 2,000 characters | What varies by bank, and what the rule leaves out. Shown in a template's details. |
 
 ```json
 "product": {
   "localName": "スーパー定期", "keywords": ["定期預金", "time deposit"], "terms": [12, 1, 3, 6, 24],
-  "depositInsurance": { "limit": "10000000", "currency": "JPY" }, "note": "Rates vary by bank."
+  "note": "Rates vary by bank."
 }
 ```

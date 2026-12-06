@@ -14,7 +14,7 @@ test('export: your templates as a valid pack, one rule each with its product det
   assert.deepEqual(Object.keys(pack), ['schemaVersion', 'rules']);
   assert.equal(pack.rules[0].tax.withheldPct, 5);
   assert.equal(pack.rules[0].status, 'community');
-  assert.equal(pack.rules[0].product!.depositInsurance!.limit, '125000000');
+  assert.ok(!('depositInsurance' in pack.rules[0].product!), 'no insurance limit in a rule');
   assert.deepEqual(pack.rules[0].product!.terms, mine.terms);
   for (const k of ['terms', 'depositInsurance', 'localName', 'keywords', 'note']) assert.ok(!(k in pack.rules[0]), `${k} sits in product, not on the rule`);
 });

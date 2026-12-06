@@ -155,3 +155,18 @@ test('stored selections of whole countries (test builds) become the countries’
   assert.deepEqual(load(JSON.stringify(s), '[]').settings.selection, { templates: ['jp-super-teiki', 'jp-super-teiki-3y', 'us-cd'] });
   assert.deepEqual(load(JSON.stringify({ ...firstSettings(), selection: { countries: [], templates: [] } }), '[]').settings.selection, { templates: [] });
 });
+
+test('limits an own template carried (0.5 and earlier) move to settings, per currency; the template loses them', () => {
+  const own = (id: string, insured?: object) => ({ ...duplicate(templateOf('vn-maturity'), []), id, ...(insured ? { insured } : {}) });
+  const stored = { ...firstSettings(), ownTemplates: [own('a', { limit: 200_000_000, currency: 'VND' }), own('b', { limit: 150_000_000, currency: 'VND' }),
+    own('c', { limit: 50_000, currency: 'THB' }), own('d', { limit: 'x', currency: 'VND' }), own('e')] };
+  const l = load(JSON.stringify(stored), '[]');
+  assert.deepEqual(l.settings.insuranceLimits, { VND: 150_000_000, THB: 50_000 }, 'the smaller of two in one currency; junk dropped');
+  assert.ok(l.settings.ownTemplates.every((t) => !('insured' in t)));
+  assert.ok(l.upgraded, 'saved back without them');
+  const kept = load(JSON.stringify({ ...stored, insuranceLimits: { VND: 1_000, bad: 5, USD: -1 } }), '[]');
+  assert.deepEqual(kept.settings.insuranceLimits, { VND: 1_000, THB: 50_000 }, 'a stored setting wins over a template');
+  const none = load(JSON.stringify(firstSettings()), '[]');
+  assert.equal(none.settings.insuranceLimits, undefined);
+  assert.equal(none.upgraded, false);
+});

@@ -14,6 +14,11 @@ and were not published; their changes are part of 0.4.0.
   1 changes in place. Packs written by 0.4 and 0.5, including exports of own templates, are refused on import with
   `…terms: moved to …product.terms`; moving the fields into `product` makes them valid again. Stored templates and
   terms are not affected, and no figure changes.
+- **Deposit insurance**: limits are set per currency in Settings → General (**Deposit insurance per bank**), with the
+  add-on's figures for 12 currencies as defaults, instead of on each template. The check now covers every term, Custom
+  ones included, under its account currency's limit. A limit an own template carried moves to the settings on load.
+- **Rule language (breaking)**: `depositInsurance` is removed from rules, built-in and community packs included; a
+  rule that has it is refused with `removed: deposit-insurance limits are not part of a rule`.
 
 ## 0.5.0 (2026-12-06)
 

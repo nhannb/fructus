@@ -13,7 +13,6 @@ import { exportPack, readPack, type ImportItem } from '../lib/packs.ts';
 import { duplicate, saveOwnTemplate, usage, type Settings } from '../lib/settings.ts';
 import { addTemplate, BUILT_IN, isAdded, isGeneric, refOf, removeTemplate, type Template } from '../lib/templates.ts';
 import { RulesFields, Select } from './RulesFields.tsx';
-import { AmountInput } from './AmountInput.tsx';
 
 interface Props {
   settings: Settings;
@@ -37,9 +36,9 @@ export function summaryOf(t: Template): string {
 /** Lowercase, without accents: "Tiết kiệm" matches "tiet kiem". */
 const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
 
-/** Everything a template can be found by: names, the insurance limit's currency, keywords, what it does, the note. */
+/** Everything a template can be found by: names, keywords, what it does, the note. */
 const haystack = (t: Template) => fold([
-  t.name, t.localName, t.insured?.currency, ...(t.keywords ?? []), summaryOf(t), t.note
+  t.name, t.localName, ...(t.keywords ?? []), summaryOf(t), t.note
 ].filter(Boolean).join(' '));
 
 const statusOf = (t: Template) => (t.rule ? findRule(t.rule.id, t.rule.version)?.status : t.origin?.status);
@@ -189,7 +188,6 @@ function Row({ t, s, terms, action, onDuplicate, onDefault }: {
             {t.keywords?.length ? <><dt>Also called</dt><dd className="sm:col-span-3">{t.keywords.join(', ')}</dd></> : null}
             {t.rule && <><dt>Rule</dt><dd className="sm:col-span-3">{t.rule.id} · version {t.rule.version}{status ? ` · ${status}` : ''}</dd></>}
             {t.origin && <><dt>Imported</dt><dd className="sm:col-span-3">{t.origin.ruleId} v{t.origin.ruleVersion} · {t.origin.status}{t.origin.sources.length ? ` · ${t.origin.sources.map((x) => x.title).join('; ')}` : ' · no sources'}</dd></>}
-            {t.insured && <><dt>Insured</dt><dd className="sm:col-span-3">{t.insured.limit.toLocaleString()} {t.insured.currency} per bank</dd></>}
             <dt>Usual terms</dt><dd className="sm:col-span-3">{t.terms.join(', ')} months</dd>
             {older.size > 0 && <><dt>Older versions</dt><dd className="sm:col-span-3">{[...older].map(([v, n]) => `${n} term(s) on v${v}`).join(', ')}: open a term’s menu to update</dd></>}
           </dl>
@@ -230,21 +228,9 @@ function TemplateDialog({ template, onClose, onSave }: { template: Template; onC
             <Input id="tpl-name" value={t.name} onChange={(e) => upd({ name: e.target.value })} />
           </div>
           <RulesFields idPrefix="tpl" value={t.rules} onChange={(rules: Rules) => upd({ rules })} />
-          <div className="grid gap-3 sm:grid-cols-3">
-            <div className="space-y-1">
-              <Label htmlFor="tpl-terms">Usual terms (months)</Label>
-              <Input id="tpl-terms" value={termsText} placeholder="12, 6, 3" onChange={(e) => setTermsText(e.target.value)} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="tpl-ins">Insured per bank</Label>
-              <AmountInput id="tpl-ins" value={t.insured ? String(t.insured.limit) : ''} placeholder="None"
-                onChange={(v) => upd({ insured: v && Number(v) >= 0 ? { limit: Number(v), currency: t.insured?.currency ?? '' } : undefined })} />
-            </div>
-            <div className="space-y-1">
-              <Label htmlFor="tpl-ccy">In currency</Label>
-              <Input id="tpl-ccy" maxLength={3} value={t.insured?.currency ?? ''} placeholder="VND" disabled={!t.insured}
-                onChange={(e) => t.insured && upd({ insured: { ...t.insured, currency: e.target.value.toUpperCase() } })} />
-            </div>
+          <div className="space-y-1">
+            <Label htmlFor="tpl-terms">Usual terms (months)</Label>
+            <Input id="tpl-terms" value={termsText} placeholder="12, 6, 3" onChange={(e) => setTermsText(e.target.value)} />
           </div>
           <div className="space-y-1">
             <Label htmlFor="tpl-note">Note</Label>
