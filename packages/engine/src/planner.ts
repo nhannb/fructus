@@ -90,32 +90,58 @@ const stepOf = (o: Option, sim: WithdrawalSimulation, partial: boolean): PlanSte
   ].join('; ')
 });
 
-/** The smallest allowed partial withdrawal that delivers at least `want` in net proceeds. */
-function partialForProceeds(o: Option, want: Decimal): WithdrawalSimulation | undefined {
-  const pa = accessOf(o.source.rules).partial;
-  const whole = dec(o.source.deposit.principal);
-  if (!pa || !want.isPositive()) return undefined;
-  const step = pa.increment ? dec(pa.increment) : dec(1).div(dec(10).pow(roundingOf(o.source.rules).decimals));
-  const minAmount = pa.minAmount ? dec(pa.minAmount) : step;
+/**
+ * The smallest allowed partial withdrawal of a deposit whose net proceeds reach `want`, or undefined when none does.
+ * Amounts go in steps of the contract's increment, else of the smallest unit the rules round to.
+ *
+ * Net proceeds rise almost linearly with the amount (early interest and percentage charges are proportional, fixed
+ * charges a constant), so interpolating between the closest amounts known to fall short and to suffice lands within a
+ * step or two of the answer: about 3 to 5 simulations, where halving the range would take about 27 for a deposit of
+ * 100,000,000 in whole units. After a few rounds it halves instead, so an odd charge structure is still exact.
+ * `simulate` is replaceable so tests can count the simulations.
+ */
+export function partialForProceeds(deposit: Deposit, rules: Rules, date: string, want: Decimal,
+  simulate: typeof simulateWithdrawal = simulateWithdrawal): WithdrawalSimulation | undefined {
+  const pa = accessOf(rules).partial;
+  if (!pa || !want.isPositive() || want.isZero()) return undefined;
+  const whole = dec(deposit.principal);
+  const step = pa.increment ? dec(pa.increment) : dec(1).div(dec(10).pow(roundingOf(rules).decimals));
   const maxAmount = minDecimal(whole.minus(step), whole.minus(pa.minRemaining ?? 0));
-  const minUnits = minAmount.div(step).ceil();
-  let low = minUnits;
-  let high = maxAmount.div(step).floor();
-  let best: WithdrawalSimulation | undefined;
-  while (low.lte(high)) {
-    const units = low.plus(high).div(2).floor();
-    const sim = simulateWithdrawal(o.source.deposit, o.source.rules, { date: o.full.date, amount: step.times(units) });
-    if (sim.allowed && sim.proceeds.gte(want)) {
-      best = sim;
-      high = units.minus(1);
+  let loU = (pa.minAmount ? dec(pa.minAmount) : step).div(step).ceil().minus(1); // known to fall short (below the minimum)
+  let hiU = maxAmount.div(step).floor();
+  if (hiU.lte(loU)) return undefined;
+  const at = (units: Decimal) => simulate(deposit, rules, { date, amount: step.times(units) });
+  const enough = (sim: WithdrawalSimulation) => sim.allowed && sim.proceeds.gte(want);
+  let hiS = at(hiU);
+  if (!enough(hiS)) return undefined;
+  // The other point to interpolate from: the last amount that fell short, or nothing withdrawn at first.
+  let loX = ZERO;
+  let loY = ZERO;
+  for (let round = 0; hiU.minus(loU).gt(1); round++) {
+    let u: Decimal;
+    if (round < 6 && hiS.proceeds.gt(loY)) {
+      u = loX.plus(want.minus(loY).times(hiU.minus(loX)).div(hiS.proceeds.minus(loY))).ceil();
+      if (u.gte(hiU)) u = hiU.minus(1); // the guess is already known to suffice: check one step below
+      if (u.lte(loU)) u = loU.plus(1);
     } else {
-      low = units.plus(1);
+      u = loU.plus(hiU).div(2).floor();
+    }
+    const sim = at(u);
+    if (enough(sim)) {
+      hiU = u;
+      hiS = sim;
+    } else {
+      loU = u;
+      if (sim.allowed) {
+        loX = u;
+        loY = sim.proceeds;
+      }
     }
   }
-  return best;
+  return hiS;
 }
 
-const minDecimal = (a: Decimal, b: Decimal): Decimal => a.lte(b) ? a : b;
+const minDecimal = (a: Decimal, b: Decimal): Decimal => (a.lte(b) ? a : b);
 
 function finish(steps: PlanStep[], need: Decimal, by: string, title: string): Plan {
   const covered = sum(steps.map((s) => s.proceeds));
@@ -219,7 +245,9 @@ export function planWithdrawal(sources: PlanSource[], cash: PlanCash[], req: Pla
       for (const o of chosen) {
         const others = sum(chosen.filter((x) => x !== o).map((x) => x.full.proceeds));
         const want = rest.minus(others);
-        const sim = partialForProceeds(o, want);
+        // A part can only help when the whole deposit would bring more than is still needed.
+        if (want.gte(o.full.proceeds)) continue;
+        const sim = partialForProceeds(o.source.deposit, o.source.rules, o.full.date, want);
         if (!sim || sim.availableOn > req.by) continue;
         const p = finish([...freePart, ...chosen.filter((y) => y !== o).map((y) => stepOf(y, y.full, false)), stepOf(o, sim, true)], need, req.by, '');
         if (better(p, best) < 0) best = p;

@@ -1,7 +1,7 @@
 // "Need money?": the emergency withdrawal planner. It shows the engine's plan (planner.ts) and changes nothing.
 import { AmountDisplay, Badge, Button, Card, CardContent, CardHeader, CardTitle, Checkbox, Icons, Label } from '@wealthfolio/ui';
 import { addDays, planWithdrawal, type Plan, type PlanCash, type PlanResult, type PlanSource } from '@fructus/engine';
-import { useEffect, useRef, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AmountInput } from './AmountInput.tsx';
 import { DateField } from './DateField.tsx';
 import { plus } from '../lib/engine.ts';
@@ -35,18 +35,19 @@ export function Planner({ sources, cash, reserves, onManageReserves, currency, t
   const [amount, setAmount] = useState('');
   const [by, setBy] = useState(addDays(today, 7));
   const [protectedIds, setProtectedIds] = useState<Set<string>>(() => new Set());
-  const availableSources = sources.filter((s) => !protectedIds.has(s.deposit.id));
-  const protectedCount = sources.length - availableSources.length;
-  const need = amount;
-  let result: PlanResult | undefined;
-  let error = '';
-  if (need && Number(need) > 0) {
+  const protectedCount = sources.filter((s) => protectedIds.has(s.deposit.id)).length;
+  // Planning can take a moment with many terms: typing stays responsive, and the plan is kept until an input changes.
+  const need = useDeferredValue(amount);
+  const day = useDeferredValue(by);
+  const { result, error } = useMemo((): { result?: PlanResult; error: string } => {
+    if (!need || !(Number(need) > 0)) return { error: '' };
     try {
-      result = planWithdrawal(availableSources, cash, { need, currency, today, by: by < today ? today : by });
+      const available = sources.filter((s) => !protectedIds.has(s.deposit.id));
+      return { result: planWithdrawal(available, cash, { need, currency, today, by: day < today ? today : day }), error: '' };
     } catch (e) {
-      error = (e as Error).message;
+      return { error: (e as Error).message };
     }
-  }
+  }, [sources, protectedIds, cash, need, currency, today, day]);
   const quick: [string, number][] = [['Today', 0], ['In 7 days', 7], ['In 30 days', 30]];
   const kept = reserves.filter((r) => r.currency === currency);
   return (

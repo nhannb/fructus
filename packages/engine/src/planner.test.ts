@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { byFor, planWithdrawal, simulateWithdrawal, type Deposit, type PlanSource, type Rules } from './index.ts';
+import { byFor, dec, partialForProceeds, planWithdrawal, simulateWithdrawal, type Deposit, type PlanSource, type Rules } from './index.ts';
 
 const today = '2026-12-05';
 const by = '2026-12-12';
@@ -101,4 +101,29 @@ test('invariant: planning changes nothing', () => {
   const before = JSON.stringify([d, rules]);
   planWithdrawal([{ deposit: d, rules }], [], { need: '1000', currency: 'VND', today, by });
   assert.equal(JSON.stringify([d, rules]), before);
+});
+
+test('a partial withdrawal is the smallest amount whose proceeds cover what is wanted, found in a few simulations', () => {
+  const d = dep('p', 100_000_000, 6, '2026-06-01', 12);
+  const shapes: Rules['penalties'][] = [[], [{ basis: 'fixed', amount: '250000' }], [{ basis: 'withdrawn-pct', pct: 0.7 }],
+    [{ basis: 'fixed', amount: '100000' }, { basis: 'withdrawn-pct', pct: 1 }, { basis: 'annualized-bps', bps: 150 }]];
+  for (const penalties of shapes)
+    for (const partial of [{}, { increment: '1000000' }, { minAmount: '5000000', minRemaining: '10000000' }])
+      for (const want of [1, 3_456_789, 37_123_457, 80_000_000]) {
+        const rules: Rules = { ...simple, taxPct: 5, access: { early: 'allowed', partial }, penalties };
+        let calls = 0;
+        const counted: typeof simulateWithdrawal = (...a) => { calls++; return simulateWithdrawal(...a); };
+        const sim = partialForProceeds(d, rules, today, dec(want), counted);
+        const what = `${JSON.stringify(penalties)} ${JSON.stringify(partial)} ${want}`;
+        assert.ok(calls <= 8, `${calls} simulations: ${what}`);
+        if (!sim) continue;
+        assert.ok(sim.proceeds.gte(want), what);
+        const step = dec(partial.increment ?? '1');
+        const below = simulateWithdrawal(d, rules, { date: today, amount: sim.amount.minus(step) });
+        const minimum = dec((partial as { minAmount?: string }).minAmount ?? '1');
+        assert.ok(sim.amount.minus(step).lt(minimum) || !below.allowed || below.proceeds.lt(want), `one step less would do: ${what}`);
+      }
+  const rules: Rules = { ...simple, access: { early: 'allowed', partial: { minRemaining: '10000000' } } };
+  assert.equal(partialForProceeds(d, rules, today, dec(95_000_000)), undefined, 'more than may be taken: none');
+  assert.equal(partialForProceeds(d, simple, today, dec(1_000)), undefined, 'no partial withdrawals in the contract: none');
 });

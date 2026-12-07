@@ -5,6 +5,25 @@ All notable changes to the Fructus Cash & Deposits add-on are recorded here. The
 as described in the [release process](docs/development/release-process.md). Versions 0.2 and 0.3 were test builds
 and were not published; their changes are part of 0.4.0.
 
+## Unreleased
+
+### Added
+
+- **Need money?**: plans count the net cash each step brings, after interest given up and charges, and show the
+  principal withdrawn, net proceeds, when they arrive, interest forfeited and charges apart. A cash reserve per
+  account (Settings → General) keeps money out of plans without changing any balance.
+
+### Changed
+
+- **Need money?**: a partial withdrawal is found in 3 to 5 simulations instead of about 27, and a plan is kept until
+  its inputs change, so typing an amount stays responsive with many terms.
+
+### Fixed
+
+- **Need money?**: terms on an account whose recorded principal is more than its balance are left out of plans, and
+  the Liquidity view says which accounts to reconcile. An account with no known balance is shown as not checked
+  instead of as a zero balance.
+
 ## 0.6.0-beta.1 (2026-12-06)
 
 ### Changed

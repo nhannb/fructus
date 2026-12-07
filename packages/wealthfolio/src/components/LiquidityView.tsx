@@ -39,7 +39,7 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
   const first = fields.find((f) => f.column);
   const nameOf = (t: Term) => (first && t.fields?.[first.id]) || templateName(t);
 
-  const { items, byId, cash, reserves, summary, received } = useMemo(() => {
+  const { items, byId, cash, reserves, summary, received, accountCoverage, eligible } = useMemo(() => {
     const byId = new Map<string, Term>();
     const items: LiquidityItem[] = [];
     const inTerms = new Map<string, number>();
@@ -72,7 +72,8 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
       const ccy = t && accounts.get(t.accountId)?.currency;
       if (ccy) received.set(ccy, plus(received.get(ccy) ?? 0, p.amount));
     }
-    return { items, byId, cash, reserves, summary: interestSummary(forSummary, today), received };
+    return { items, byId, cash, reserves, summary: interestSummary(forSummary, today), received,
+      accountCoverage: coverage(terms, balances), eligible: plannerEligibleTerms(terms, balances) };
   }, [terms, accounts, balances, today, base, matched, cashReserves]);
 
   const currencies = useMemo(() => {
@@ -82,10 +83,14 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
   const [picked, setCcy] = useState<string>();
   const [span, setSpan] = useState<number>();
   const currency = picked && currencies.includes(picked) ? picked : currencies[0];
+  // Built once per change of terms or currency, so the planner can keep its plan between renders. Labels come from
+  // fields and templates, which change the terms too.
+  const sources = useMemo(() => eligible.filter((t) => accounts.get(t.accountId)?.currency === currency)
+    .map((t) => ({ deposit: toDeposit(t, currency!), rules: rulesOf(t, base), label: nameOf(t) })),
+  [eligible, accounts, currency, base]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!currency) return <p className="text-muted-foreground text-sm">No terms on accounts with a currency yet.</p>;
 
   const mine = items.filter((i) => i.currency === currency);
-  const accountCoverage = coverage(terms, balances);
   const mismatchedAccounts = [...accountCoverage.entries()]
     .filter(([id, c]) => c.over && accounts.get(id)?.currency === currency);
   const o = overview(mine)[0];
@@ -123,8 +128,7 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
       )}
 
       <Planner currency={currency} today={today} cash={cash} reserves={reserves} onManageReserves={onSetInflation} focus={focusPlanner}
-        sources={plannerEligibleTerms(terms, balances).filter((t) => accounts.get(t.accountId)?.currency === currency)
-          .map((t) => ({ deposit: toDeposit(t, currency), rules: rulesOf(t, base), label: nameOf(t) }))} />
+        sources={sources} />
 
       <Card>
         <CardContent className="space-y-4 pt-6">
