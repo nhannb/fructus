@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { Term } from './engine.ts';
-import { coverage, plannerEligibleTerms } from './coverage.ts';
+import { coverage, plannerCashAvailable, plannerEligibleTerms } from './coverage.ts';
 
 const t: Term = { id: 't1', accountId: 'a', fields: { bank: 'Bank A' }, amount: 100_000_000, rate: 5.5, start: '2026-06-01', months: 12 };
 
@@ -20,4 +20,10 @@ test('planner eligibility: exclude every term on an over-covered account, but ke
   const other = { ...t, id: 't3', accountId: 'c', amount: 25 };
   assert.deepEqual(plannerEligibleTerms([t, other], new Map([['a', 50]])), [other]);
   assert.deepEqual(plannerEligibleTerms([t], new Map()), [t]);
+});
+
+test('planner cash: subtract term principal and reserve without going below zero', () => {
+  assert.equal(plannerCashAvailable(100, 60, 25), 15);
+  assert.equal(plannerCashAvailable(100, 60, 50), 0);
+  assert.equal(plannerCashAvailable(0.3, 0.1, 0.1), 0.1, 'decimal subtraction is exact');
 });

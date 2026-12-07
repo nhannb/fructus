@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { byFor, planWithdrawal, type Deposit, type PlanSource, type Rules } from './index.ts';
+import { byFor, planWithdrawal, simulateWithdrawal, type Deposit, type PlanSource, type Rules } from './index.ts';
 
 const today = '2026-12-05';
 const by = '2026-12-12';
@@ -42,7 +42,8 @@ test('partial withdrawal where the contract allows it: only what is needed, the 
     { need: '30000000', currency: 'VND', today, by });
   const brk = r.best.steps.find((s) => s.kind === 'break')!;
   assert.equal(brk.partial, true);
-  assert.equal(n(brk.amount), 25_000_000, '24.5M rounded up to whole millions');
+  assert.ok(brk.proceeds.gte(24_500_000), 'partial withdrawal proceeds cover the remaining need');
+  assert.equal(r.best.covered.gte(30_000_000), true, 'the plan covers the need after interest and fees');
   assert.equal(r.best.feasible, true);
 });
 
@@ -70,8 +71,21 @@ test('not enough: everything that can be raised, the shortfall, and other curren
   const r = planWithdrawal([src(dep('a', 10_000_000, 5, '2026-06-01', 12)), src(dep('usd', 50_000, 5, '2026-06-01', 12, 'USD'))],
     [{ id: 'usd-cash', currency: 'USD', amount: '1000' }], { need: '50000000', currency: 'VND', today, by });
   assert.equal(r.best.feasible, false);
-  assert.equal(n(r.best.shortfall), 40_000_000);
+  const expected = simulateWithdrawal(dep('a', 10_000_000, 5, '2026-06-01', 12), simple, { date: today }).proceeds;
+  assert.equal(n(r.best.covered), n(expected));
+  assert.equal(n(r.best.shortfall), 50_000_000 - n(expected));
   assert.ok(r.notes.some((x) => /2 source\(s\) in other currencies/.test(x)));
+});
+
+test('a break fee that reduces principal counts only its net proceeds toward the need', () => {
+  const charged = src(dep('charged', 100_000_000, 5, '2026-06-01', 12), {
+    ...simple, penalties: [{ basis: 'fixed', amount: '20000000' }]
+  });
+  const r = planWithdrawal([charged], [], { need: '90_000_000', currency: 'VND', today, by });
+  assert.equal(r.best.feasible, false);
+  assert.ok(r.best.covered.lt(90_000_000));
+  assert.ok(r.best.shortfall.gt(0));
+  assert.equal(n(r.best.covered), n(r.best.steps[0].proceeds));
 });
 
 test('timing note: a deposit maturing just after the day; urgency presets', () => {

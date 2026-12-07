@@ -35,6 +35,8 @@ export interface Settings {
   recordInterest: boolean;
   /** Inflation you assume, % a year, by currency: for the yield after inflation. Never looked up. */
   inflation?: Record<string, number>;
+  /** Amount to keep aside from planner use, per Wealthfolio cash account. */
+  cashReserves?: Record<string, number>;
   /** Your deposit-insurance limits per bank, by currency, over the defaults (insurance.ts). Never looked up. */
   insuranceLimits?: Record<string, number>;
   /** Settings shows its deeper sections. */
@@ -181,6 +183,14 @@ function cleanLimits(x: unknown): Record<string, number> | undefined {
   return Object.keys(out).length ? (out as Record<string, number>) : undefined;
 }
 
+/** Account IDs to non-negative cash reserves; zeroes and invalid values are omitted. */
+function cleanCashReserves(x: unknown): Record<string, number> | undefined {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return;
+  const out = Object.fromEntries(Object.entries(x as Record<string, unknown>)
+    .filter(([id, v]) => id.length > 0 && typeof v === 'number' && Number.isFinite(v) && v > 0));
+  return Object.keys(out).length ? (out as Record<string, number>) : undefined;
+}
+
 /**
  * Limits an own template carried before they moved to settings (add-on 0.5 and earlier: `insured` on the template),
  * as settings overrides: a template's figure wins over the default; two templates in one currency, the smaller.
@@ -220,6 +230,7 @@ function clean(x: Record<string, unknown>): Settings {
     lateAfterDays: Number.isInteger(x.lateAfterDays) && (x.lateAfterDays as number) >= 0 ? (x.lateAfterDays as number) : d.lateAfterDays,
     recordInterest: x.recordInterest === true,
     ...(cleanInflation(x.inflation) ? { inflation: cleanInflation(x.inflation) } : {}),
+    ...(cleanCashReserves(x.cashReserves) ? { cashReserves: cleanCashReserves(x.cashReserves) } : {}),
     ...(limitsOf(x) ? { insuranceLimits: limitsOf(x) } : {}),
     advanced: x.advanced === true,
     onboarded: x.onboarded === true

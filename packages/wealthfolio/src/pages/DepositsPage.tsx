@@ -103,7 +103,7 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
             )}
             <Deposits ctx={ctx} data={d} view={view} isMobile={isMobile} onEdit={(term) => setEditing({ open: true, term })}
               onSettings={() => openSettings('general')} plannerTick={plannerTick} />
-            <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms} tab={settingsTab}
+            <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms} accounts={d.accounts} tab={settingsTab}
               currencies={[...new Set(d.terms.map((t) => d.accounts.find((a) => a.id === t.accountId)?.currency).filter((c): c is string => Boolean(c)))]}
               onSave={(s) => saveSettings.mutate(s)} onExport={(content, name) => saveFile.mutate({ content, name })} />
             <TermEditor ctx={ctx} data={d} open={editing.open} term={editing.term} onOpenChange={(open) => setEditing({ open })} />
@@ -229,7 +229,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, plannerTick }
       )}
 
       {view === 'liquidity' ? (
-        <LiquidityView terms={terms} accounts={byId} balances={balances} today={today} base={BASE} matched={matched} inflation={settings.inflation} onSetInflation={onSettings} focusPlanner={plannerTick}
+        <LiquidityView terms={terms} accounts={byId} balances={balances} today={today} base={BASE} matched={matched} inflation={settings.inflation} cashReserves={settings.cashReserves} onSetInflation={onSettings} focusPlanner={plannerTick}
           fields={settings.fields} templateName={templateName} />
       ) : (
         [...new Set(terms.map((t) => t.accountId))].map((accountId) => {

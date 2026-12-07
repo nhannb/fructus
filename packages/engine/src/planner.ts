@@ -9,7 +9,7 @@
 import { addDays, daysBetween } from './dates.ts';
 import { amountText, dec, sum, ZERO, type Decimal, type DecimalLike } from './decimal.ts';
 import { maturityOf, type Deposit } from './interest.ts';
-import { accessOf, type Rules } from './rules.ts';
+import { accessOf, roundingOf, type Rules } from './rules.ts';
 import { simulateWithdrawal, type WithdrawalSimulation } from './withdrawal.ts';
 
 export interface PlanSource {
@@ -38,7 +38,10 @@ export interface PlanStep {
   kind: 'cash' | 'matured' | 'maturing' | 'break';
   id: string;
   label: string;
+  /** Principal withdrawn (or cash source amount). */
   amount: Decimal;
+  /** Net cash available from this step after interest paid and charges. */
+  proceeds: Decimal;
   /** Interest given up of what was earned, plus charges. 0 for money that costs nothing. */
   cost: Decimal;
   /** Against holding to maturity: interest reduction plus charges. */
@@ -78,7 +81,7 @@ const MAX_CANDIDATES = 14;
 
 const stepOf = (o: Option, sim: WithdrawalSimulation, partial: boolean): PlanStep => ({
   kind: 'break', id: o.source.deposit.id, label: o.source.label ?? o.source.deposit.id, amount: sim.amount, cost: sim.costNow,
-  impact: sim.financialImpact, availableOn: sim.availableOn, partial, simulation: sim,
+  proceeds: sim.proceeds, impact: sim.financialImpact, availableOn: sim.availableOn, partial, simulation: sim,
   reason: [
     `break ${partial ? `${amountText(sim.amount)} of it` : 'it'} early`,
     sim.interestForfeited.gt(0) ? `gives up ${amountText(sim.interestForfeited)} of interest earned` : 'keeps the interest earned',
@@ -87,23 +90,35 @@ const stepOf = (o: Option, sim: WithdrawalSimulation, partial: boolean): PlanSte
   ].join('; ')
 });
 
-/** The smallest amount ≥ `want` a partial withdrawal may take, or undefined when it can't be partial. */
-function partialAmount(o: Option, want: Decimal): Decimal | undefined {
+/** The smallest allowed partial withdrawal that delivers at least `want` in net proceeds. */
+function partialForProceeds(o: Option, want: Decimal): WithdrawalSimulation | undefined {
   const pa = accessOf(o.source.rules).partial;
   const whole = dec(o.source.deposit.principal);
-  if (!pa || !want.isPositive() || want.gte(whole)) return undefined;
-  let x = want;
-  if (pa.increment) {
-    const step = dec(pa.increment);
-    x = x.div(step).ceil().times(step);
+  if (!pa || !want.isPositive()) return undefined;
+  const step = pa.increment ? dec(pa.increment) : dec(1).div(dec(10).pow(roundingOf(o.source.rules).decimals));
+  const minAmount = pa.minAmount ? dec(pa.minAmount) : step;
+  const maxAmount = minDecimal(whole.minus(step), whole.minus(pa.minRemaining ?? 0));
+  const minUnits = minAmount.div(step).ceil();
+  let low = minUnits;
+  let high = maxAmount.div(step).floor();
+  let best: WithdrawalSimulation | undefined;
+  while (low.lte(high)) {
+    const units = low.plus(high).div(2).floor();
+    const sim = simulateWithdrawal(o.source.deposit, o.source.rules, { date: o.full.date, amount: step.times(units) });
+    if (sim.allowed && sim.proceeds.gte(want)) {
+      best = sim;
+      high = units.minus(1);
+    } else {
+      low = units.plus(1);
+    }
   }
-  if (pa.minAmount && x.lt(dec(pa.minAmount))) x = dec(pa.minAmount);
-  if (pa.minRemaining && whole.minus(x).lt(dec(pa.minRemaining))) return undefined;
-  return x.lt(whole) ? x : undefined;
+  return best;
 }
 
+const minDecimal = (a: Decimal, b: Decimal): Decimal => a.lte(b) ? a : b;
+
 function finish(steps: PlanStep[], need: Decimal, by: string, title: string): Plan {
-  const covered = sum(steps.map((s) => s.amount));
+  const covered = sum(steps.map((s) => s.proceeds));
   const shortfall = covered.gte(need) ? ZERO : need.minus(covered);
   return {
     steps, covered, shortfall, title,
@@ -128,17 +143,17 @@ export function planWithdrawal(sources: PlanSource[], cash: PlanCash[], req: Pla
   // 1. Money that costs nothing, soonest first.
   const free: PlanStep[] = [];
   for (const c of cash.filter((x) => x.currency === req.currency && dec(x.amount).gt(0)))
-    free.push({ kind: 'cash', id: c.id, label: c.label ?? 'Cash', amount: dec(c.amount), cost: ZERO, impact: ZERO, availableOn: req.today, partial: false, reason: 'cash outside deposits' });
+    free.push({ kind: 'cash', id: c.id, label: c.label ?? 'Cash', amount: dec(c.amount), proceeds: dec(c.amount), cost: ZERO, impact: ZERO, availableOn: req.today, partial: false, reason: 'cash outside deposits' });
   const options: Option[] = [];
   for (const s of mine) {
     const due = maturityOf(s.deposit);
     const label = s.label ?? s.deposit.id;
     if (due <= req.today) {
-      free.push({ kind: 'matured', id: s.deposit.id, label, amount: dec(s.deposit.principal), cost: ZERO, impact: ZERO, availableOn: req.today, partial: false, reason: `matured on ${due}` });
+      free.push({ kind: 'matured', id: s.deposit.id, label, amount: dec(s.deposit.principal), proceeds: dec(s.deposit.principal), cost: ZERO, impact: ZERO, availableOn: req.today, partial: false, reason: `matured on ${due}` });
       continue;
     }
     if (due <= req.by) {
-      free.push({ kind: 'maturing', id: s.deposit.id, label, amount: dec(s.deposit.principal), cost: ZERO, impact: ZERO, availableOn: due, partial: false, reason: `matures on ${due}, in time` });
+      free.push({ kind: 'maturing', id: s.deposit.id, label, amount: dec(s.deposit.principal), proceeds: dec(s.deposit.principal), cost: ZERO, impact: ZERO, availableOn: due, partial: false, reason: `matures on ${due}, in time` });
       continue;
     }
     if (s.deposit.start > req.today) continue;
@@ -163,12 +178,12 @@ export function planWithdrawal(sources: PlanSource[], cash: PlanCash[], req: Pla
     for (const s of steps) {
       if (!left.isPositive() || left.isZero()) break;
       const amount = s.amount.gt(left) ? left : s.amount;
-      out.push({ ...s, amount, partial: amount.lt(s.amount) });
+      out.push({ ...s, amount, proceeds: amount, partial: amount.lt(s.amount) });
       left = left.minus(amount);
     }
     return out;
   };
-  const freeTotal = sum(free.map((s) => s.amount));
+  const freeTotal = sum(free.map((s) => s.proceeds));
   const freePart = takeFree(free, need);
   if (freeTotal.gte(need)) {
     return { best: finish(freePart, need, req.by, 'Without breaking anything'), alternatives: [], notes };
@@ -176,9 +191,12 @@ export function planWithdrawal(sources: PlanSource[], cash: PlanCash[], req: Pla
 
   // 2. Break deposits: the cheapest combination that covers the rest.
   const rest = need.minus(freeTotal);
-  const candidates = options
+  const withProceeds = options.filter((o) => o.full.proceeds.isPositive());
+  for (const o of options.filter((x) => !x.full.proceeds.isPositive()))
+    notes.push(`${o.source.label ?? o.source.deposit.id} would not return money after charges.`);
+  const candidates = withProceeds
     .slice()
-    .sort((a, b) => a.full.costNow.div(a.full.amount).cmp(b.full.costNow.div(b.full.amount)))
+    .sort((a, b) => a.full.costNow.div(a.full.proceeds).cmp(b.full.costNow.div(b.full.proceeds)))
     .slice(0, MAX_CANDIDATES);
   if (options.length > MAX_CANDIDATES) notes.push(`Only the ${MAX_CANDIDATES} cheapest deposits to break were compared.`);
   const plans: Plan[] = [];
@@ -194,17 +212,15 @@ export function planWithdrawal(sources: PlanSource[], cash: PlanCash[], req: Pla
   for (let k = 1; k <= Math.min(MAX_BREAKS, candidates.length); k++) {
     for (const idx of subsets(candidates.length, k)) {
       const chosen = idx.map((i) => candidates[i]);
-      const fullTotal = sum(chosen.map((o) => o.full.amount));
+      const fullTotal = sum(chosen.map((o) => o.full.proceeds));
       if (fullTotal.lt(rest)) continue;
       // Break all fully, or all but one fully and the one partly (just what is still needed).
       let best = finish([...freePart, ...chosen.map((o) => stepOf(o, o.full, false))], need, req.by, '');
       for (const o of chosen) {
-        const others = sum(chosen.filter((x) => x !== o).map((x) => x.full.amount));
+        const others = sum(chosen.filter((x) => x !== o).map((x) => x.full.proceeds));
         const want = rest.minus(others);
-        const x = partialAmount(o, want);
-        if (!x) continue;
-        const sim = simulateWithdrawal(o.source.deposit, o.source.rules, { date: req.today, amount: x });
-        if (!sim.allowed || sim.availableOn > req.by) continue;
+        const sim = partialForProceeds(o, want);
+        if (!sim || sim.availableOn > req.by) continue;
         const p = finish([...freePart, ...chosen.filter((y) => y !== o).map((y) => stepOf(y, y.full, false)), stepOf(o, sim, true)], need, req.by, '');
         if (better(p, best) < 0) best = p;
       }

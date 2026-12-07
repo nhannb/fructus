@@ -22,3 +22,8 @@ export function plannerEligibleTerms(terms: Term[], balances: Map<string, number
   const accounts = coverage(terms, balances);
   return terms.filter((t) => !accounts.get(t.accountId)?.over);
 }
+
+/** Cash the planner may use after subtracting recorded term principal and the user's reserve. */
+export function plannerCashAvailable(balance: number, inTerms: number, reserve: number): number {
+  return Math.max(0, plus(plus(balance, -inTerms), -reserve));
+}

@@ -62,10 +62,15 @@ an inflation rate; the user's figure is stored in the add-on's settings.
 The planner answers "I need amount *X* in currency *C* by date *D*: where should it come from?" It records and moves
 nothing. Its order of preference is:
 
-1. money that costs nothing, soonest first: cash outside terms, matured terms, and terms that mature by *D*;
+1. money that costs nothing, soonest first: cash outside terms after per-account reserves, matured terms, and terms that mature by *D*;
 2. if that is not enough, early withdrawals from running terms, choosing the combination (of up to 4 terms among the
    14 cheapest) that loses the least: interest forfeited plus charges, then the loss against holding to maturity. One
    term in the combination MAY be withdrawn partly, when its contract allows partial withdrawals.
+
+The amount covered by a plan is the net cash available from its steps, not the principal withdrawn. Early-withdrawal
+steps account for interest paid and charges that reduce proceeds. The plan shows principal withdrawn, net proceeds,
+when proceeds are available, interest forfeited and charges separately. Users can also protect individual terms from
+one scenario; that choice is not saved.
 
 The planner leaves out terms in other currencies, terms on accounts where recorded principal exceeds the latest known
 balance, locked terms, terms whose notice period ends after *D*, and terms that have not started. It reports the

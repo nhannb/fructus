@@ -7,6 +7,8 @@ import { describe } from '../lib/describe.ts';
 import type { Term } from '../lib/engine.ts';
 import { templateList, type Settings } from '../lib/settings.ts';
 import { BUILT_IN, type Template } from '../lib/templates.ts';
+import type { Account } from '../hooks/useDeposits.ts';
+import { AmountInput } from './AmountInput.tsx';
 import { FieldsEditor } from './FieldsEditor.tsx';
 import { InflationSettings } from './InflationSettings.tsx';
 import { InsuranceSettings } from './InsuranceSettings.tsx';
@@ -18,6 +20,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   settings: Settings;
   terms: Term[];
+  accounts: Account[];
   onSave: (s: Settings) => void;
   /** Saves a file (your templates exported as a rule pack). */
   onExport: (content: string, name: string) => void;
@@ -29,7 +32,7 @@ interface Props {
 
 export type SettingsTab = 'general' | 'templates' | 'fields';
 
-export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, onExport, tab: initialTab = 'general', currencies }: Props) {
+export function SettingsDialog({ open, onOpenChange, settings, terms, accounts, onSave, onExport, tab: initialTab = 'general', currencies }: Props) {
   const [s, setS] = useState(settings);
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   useEffect(() => {
@@ -88,6 +91,30 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, onSave, on
                 </span>
               </span>
             </label>
+            <section className="space-y-2">
+              <div>
+                <h3 className="text-sm font-semibold">Cash reserve for Need money?</h3>
+                <p className="text-muted-foreground text-xs">These amounts stay out of the planner’s available cash. They do not change Wealthfolio balances or the Liquidity totals.</p>
+              </div>
+              {accounts.map((a) => (
+                <div key={a.id} className="flex items-center gap-3">
+                  <Label htmlFor={`st-reserve-${a.id}`} className="min-w-0 flex-1 truncate">{a.name} ({a.currency})</Label>
+                  <AmountInput id={`st-reserve-${a.id}`} aria-label={`Cash reserve for ${a.name}`} className="w-36"
+                    value={s.cashReserves?.[a.id] === undefined ? '' : String(s.cashReserves[a.id])}
+                    onChange={(v) => {
+                      const next = { ...(s.cashReserves ?? {}) };
+                      if (v.trim() === '') delete next[a.id];
+                      else {
+                        const amount = Number(v);
+                        if (!Number.isFinite(amount) || amount < 0) return;
+                        if (amount === 0) delete next[a.id];
+                        else next[a.id] = amount;
+                      }
+                      set({ cashReserves: Object.keys(next).length ? next : undefined });
+                    }} />
+                </div>
+              ))}
+            </section>
             <InsuranceSettings currencies={currencies} value={s.insuranceLimits} disabled={!s.insuranceField}
               onChange={(insuranceLimits) => set({ insuranceLimits })} />
             <InflationSettings currencies={currencies} value={s.inflation} onChange={(inflation) => set({ inflation })} />

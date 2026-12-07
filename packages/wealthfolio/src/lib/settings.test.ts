@@ -122,6 +122,12 @@ test('inflation: kept per currency when sane, dropped otherwise', () => {
   assert.equal(load(JSON.stringify(firstSettings()), '[]').settings.inflation, undefined);
 });
 
+test('cash reserves: keep valid per-account amounts and drop invalid values', () => {
+  const s = { ...firstSettings(), cashReserves: { cashA: 100, cashB: 0, cashC: -1, cashD: '5', '': 10 } };
+  assert.deepEqual(load(JSON.stringify(s), '[]').settings.cashReserves, { cashA: 100 });
+  assert.equal(load(JSON.stringify(firstSettings()), '[]').settings.cashReserves, undefined);
+});
+
 test('invariant: editing your own (or an imported) template never changes the terms already made with it', () => {
   const mine = { ...duplicate(templateOf('vn-maturity'), []), rules: { ...templateOf('vn-maturity').rules, taxPct: 5 } };
   let own = saveOwnTemplate([], mine);

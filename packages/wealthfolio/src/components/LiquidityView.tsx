@@ -6,7 +6,7 @@ import { AmountDisplay, AnimatedToggleGroup, Card, CardContent, CardHeader, Card
 import { cashItem, classify, interestSummary, ladder, notes, overview, type LiquidityItem, type PlanCash } from '@fructus/engine';
 import { useMemo, useState } from 'react';
 import { plus, rulesOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
-import { coverage, plannerEligibleTerms } from '../lib/coverage.ts';
+import { coverage, plannerCashAvailable, plannerEligibleTerms } from '../lib/coverage.ts';
 import type { Paid } from '../lib/matching.ts';
 import type { FieldDef } from '../lib/settings.ts';
 import type { Account } from '../hooks/useDeposits.ts';
@@ -14,7 +14,7 @@ import { ComingIn, fitSpan } from './ComingIn.tsx';
 import { InflationCard } from './InflationCard.tsx';
 import { CLASS, pct } from './liquidity-format.ts';
 import { MaturityTimeline } from './MaturityTimeline.tsx';
-import { Planner } from './Planner.tsx';
+import { Planner, type CashReserveInfo } from './Planner.tsx';
 
 interface Props {
   terms: Term[];
@@ -27,17 +27,19 @@ interface Props {
   templateName: (t: Term) => string;
   /** Inflation you assume, % a year, by currency (settings). */
   inflation?: Record<string, number>;
+  /** Cash held aside from planner use, by Wealthfolio account. */
+  cashReserves?: Record<string, number>;
   /** Opens Settings where the inflation is set. */
   onSetInflation: () => void;
   /** Changes when the header's Need money? is pressed: scroll to the planner and focus its amount. */
   focusPlanner?: number;
 }
 
-export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, inflation, onSetInflation, focusPlanner }: Props) {
+export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, inflation, cashReserves, onSetInflation, focusPlanner }: Props) {
   const first = fields.find((f) => f.column);
   const nameOf = (t: Term) => (first && t.fields?.[first.id]) || templateName(t);
 
-  const { items, byId, cash, summary, received } = useMemo(() => {
+  const { items, byId, cash, reserves, summary, received } = useMemo(() => {
     const byId = new Map<string, Term>();
     const items: LiquidityItem[] = [];
     const inTerms = new Map<string, number>();
@@ -52,12 +54,17 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
     }
     // The account balance includes the terms on it; what is left over is cash, available now.
     const cash: PlanCash[] = [];
+    const reserves: CashReserveInfo[] = [];
     for (const [id, a] of accounts) {
       const left = plus(balances.get(id) ?? 0, -(inTerms.get(id) ?? 0));
       if (left > 0) {
         items.push(cashItem({ id: `cash:${id}`, currency: a.currency, amount: String(left), reason: `Cash on ${a.name}, outside terms` }, today));
-        cash.push({ id: `cash:${id}`, currency: a.currency, amount: String(left), label: `Cash on ${a.name}` });
       }
+      const reserved = cashReserves?.[id] ?? 0;
+      const held = Math.min(Math.max(left, 0), reserved);
+      if (reserved > 0) reserves.push({ id, label: a.name, currency: a.currency, amount: reserved, held, shortfall: plus(reserved, -held) });
+      const available = plannerCashAvailable(balances.get(id) ?? 0, inTerms.get(id) ?? 0, reserved);
+      if (available > 0) cash.push({ id: `cash:${id}`, currency: a.currency, amount: String(available), label: `Cash on ${a.name}` });
     }
     const received = new Map<string, number>();
     for (const [key, p] of matched) {
@@ -65,8 +72,8 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
       const ccy = t && accounts.get(t.accountId)?.currency;
       if (ccy) received.set(ccy, plus(received.get(ccy) ?? 0, p.amount));
     }
-    return { items, byId, cash, summary: interestSummary(forSummary, today), received };
-  }, [terms, accounts, balances, today, base, matched]);
+    return { items, byId, cash, reserves, summary: interestSummary(forSummary, today), received };
+  }, [terms, accounts, balances, today, base, matched, cashReserves]);
 
   const currencies = useMemo(() => {
     // The currency with the most money first.
@@ -115,7 +122,7 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
         </Card>
       )}
 
-      <Planner currency={currency} today={today} cash={cash} focus={focusPlanner}
+      <Planner currency={currency} today={today} cash={cash} reserves={reserves} onManageReserves={onSetInflation} focus={focusPlanner}
         sources={plannerEligibleTerms(terms, balances).filter((t) => accounts.get(t.accountId)?.currency === currency)
           .map((t) => ({ deposit: toDeposit(t, currency), rules: rulesOf(t, base), label: nameOf(t) }))} />
 
