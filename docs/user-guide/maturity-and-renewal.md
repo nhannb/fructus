@@ -16,22 +16,26 @@ bank does.
    bank paid, or, when none is recorded, the expected interest.
 2. Enter the **New rate %** and **Months** of the new period. Both default to the current values.
 3. Choose one action:
-   - **Renew with interest**: the new principal is the old principal plus the final payment's interest;
+   - **Renew with paid interest** (or **Renew with expected interest**, when no payment is matched): the new
+     principal is the old principal plus the final payment's interest;
    - **Renew principal**: the new principal is the old principal.
 
 Expected result: the term starts its new period on the old maturity date, with status `running` (or due again, if the
 new period has already ended). The Amount column shows "renewed N×". The ended period is kept in the term's history.
 The term keeps its rule snapshot.
 
-## Close the term
+## Close and archive the term
 
 1. Choose **Renew or close…** in the term's menu (⋮).
 2. Choose **Close the term**.
 
-Expected result: the term's record is removed from the add-on. Wealthfolio's activities and balances are unchanged.
-Closing cannot be undone; export the terms to CSV first to keep a copy.
+Expected result: the term leaves active calculations and is kept in **Archive**, with its close date, final actual or
+estimated interest, renewal-period details and rule snapshots. Wealthfolio's activities and balances are unchanged.
+Use **Reopen** in Archive to restore it to the active list, or **Delete permanently** to remove the add-on record and
+its history.
 
 ## Open a new deposit after maturity
 
 When the bank pays out and the money goes into a different product, close the term and use **Add term** for the new
-deposit. The new term is independent of the old one and takes the current version of its template's rules.
+deposit. The new term is independent of the old one and takes the current version of its template's rules; the closed
+term remains in Archive.

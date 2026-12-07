@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { schedule, type Term } from './engine.ts';
-import { matchPayments, missedPayouts, status } from './matching.ts';
+import { matchPayments, matchTerms, missedPayouts, status } from './matching.ts';
 import { templateOf } from './templates.ts';
 
 const VN = templateOf('vn-maturity').rules;
@@ -36,4 +36,16 @@ test('status: upcoming, running, paid, waiting, late; missed periodic payouts ar
   assert.equal(status(t, '2027-06-09', VN, none), 'late');
   const q = { ...VN, payout: 'quarterly' as const };
   assert.deepEqual(missedPayouts(t, '2026-12-20', q, none).map((p) => p.date), ['2026-09-01', '2026-12-01']);
+});
+
+test("a closed term keeps its interest: another term on the account never takes the bank's payment for it", () => {
+  const closed: Term = { ...t, id: 'old', closedAt: '2027-06-05' };
+  const next: Term = { ...t, id: 'new', start: '2026-06-08', amount: 99_000_000 };
+  const bank = [{ id: 'i1', accountId: 'a', date: '2027-06-02', amount: 5_500_000 }];
+  const today = '2027-06-10';
+  const withoutClosed = matchTerms([next], VN, bank, [], today);
+  assert.equal(withoutClosed.get('new|2027-06-08')?.id, 'i1', 'on its own, the next term would take it');
+  const all = matchTerms([closed, next], VN, bank, [], today);
+  assert.equal(all.get('old|2027-06-01')?.id, 'i1');
+  assert.equal(all.get('new|2027-06-08'), undefined);
 });

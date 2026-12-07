@@ -18,6 +18,13 @@ export interface HistoryEntry {
   amount: number;
   rate: number;
   paid: number | null;
+  /** What went into the next period: the interest paid ('actual'), the interest expected ('estimated'), or none. */
+  rolloverBasis?: 'actual' | 'estimated' | 'none';
+  /** The interest added to the next period's principal (0 when only the principal was renewed). */
+  rolledOverInterest?: number;
+  /** The rules this period was calculated with, and the template rule they came from, if any. */
+  rules?: Rules;
+  rule?: { id: string; version: number };
 }
 
 /** A term as the add-on stores it (add-on storage, key `terms`). */
@@ -36,6 +43,11 @@ export interface Term {
   /** Your fields (Bank, Note, …) by field id. */
   fields?: Record<string, string>;
   history?: HistoryEntry[];
+  /** Closed terms are archived and excluded from active calculations. */
+  closedAt?: string;
+  /** Final interest shown when the term was closed; actual if matched, otherwise estimated. */
+  closedInterest?: number;
+  closedInterestBasis?: 'actual' | 'estimated';
   /**
    * For a built-in template: the engine rule version and rules the term was made with. A later version of the rule
    * doesn't change the term's figures; moving to it is a choice (settings.ts).

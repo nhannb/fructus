@@ -68,7 +68,8 @@ and `FieldDef` in `src/lib/settings.ts`, `Template` in `src/lib/templates.ts`, `
 | `templateId` | A template identifier, or `custom`. |
 | `rules` | Present only for `custom`: the term's own complete rules. |
 | `fields` | Custom field values by field identifier, as strings. |
-| `history` | Ended periods, one per renewal: start, months, amount, rate, and the interest paid when one was matched (`null` otherwise). |
+| `history` | Ended periods, one per renewal: start, months, amount, rate, and the interest paid when one was matched (`null` otherwise). Periods renewed from 0.6 on also keep `rolloverBasis` (`actual`, `estimated` or `none`: what was added to the next principal), `rolledOverInterest`, the `rules` the period used and, for a template, its `rule` (`id`, `version`). |
+| `closedAt`, `closedInterest`, `closedInterestBasis` | Present when the term was closed: the day, the final interest and whether it was the matched payment (`actual`) or the projection (`estimated`). A closed term is shown in **Archive** and left out of every active figure, but its payments are still matched, so the bank's INTEREST for it is never taken for another term. |
 | `snapshot` | The rules the term follows (see [compatibility](../dsl/compatibility.md#how-existing-deposits-keep-their-rules)). Absent for `custom`. |
 
 **Precision of stored amounts.** `amount` and `rate` are stored as JSON numbers. A JSON number holds any decimal with
@@ -89,6 +90,7 @@ arithmetic (`total` and `plus` in `lib/engine.ts`).
 | `lateAfterDays` | Days before an unmatched payment counts as late. |
 | `recordInterest` | Whether **Record interest** is offered. |
 | `inflation` | Optional: inflation in % a year by currency code. |
+| `cashReserves` | Optional: an amount per Wealthfolio cash account that the planner leaves untouched. |
 | `insuranceLimits` | Optional: the user's deposit-insurance limits per bank by currency code, over the add-on's defaults (`DEFAULT_INSURANCE` in `insurance.ts`). |
 | `advanced`, `onboarded`, `calendarMonths` | Unused: left from earlier interface options (an advanced switch, a first-visit card, a calendar view). Kept so stored settings read the same. |
 

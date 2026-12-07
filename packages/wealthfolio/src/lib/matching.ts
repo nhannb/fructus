@@ -49,6 +49,14 @@ export function withPostings(matched: Map<string, Paid>, postings: { depositId: 
   return out;
 }
 
+/**
+ * Every term's payments matched at once: pass closed terms too, so the interest the bank paid a closed term stays its
+ * own and is never taken for another term on the same account. Recorded postings fill in what matching missed.
+ */
+export function matchTerms(terms: Term[], base: Rules, paid: Paid[], postings: Parameters<typeof withPostings>[1], today: string) {
+  return withPostings(matchPayments(terms.flatMap((t) => schedule(t, base)), paid, today), postings, terms);
+}
+
 export type Status = 'upcoming' | 'running' | 'paid' | 'waiting' | 'late';
 
 /** A term's state: not started, running, due and paid, due and waiting for the bank, or late (`lateAfter` days on). */

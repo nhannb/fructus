@@ -23,8 +23,8 @@ options. Deleting a field hides it; values that terms already have are kept in s
 
 Settings → General → **Deposit insurance check groups terms by** names the field (Bank, by default) whose value
 identifies the bank. For each bank and currency, the add-on adds the principal and the interest earned so far of the
-terms on that bank, and compares the total with the deposit-insurance limit for the currency of the terms' account. A
-warning above the list names each bank above its limit.
+active terms on that bank, and compares the total with the deposit-insurance limit for the currency of the terms'
+account. Archived terms are not included. A warning above the list names each bank above its limit.
 
 **Deposit insurance per bank**, below it, shows one box per currency your terms are in. Each box shows the add-on's
 figure for that currency as a placeholder: AUD 250,000; CNY 500,000; EUR 100,000; GBP 120,000; HKD 800,000;
@@ -33,7 +33,7 @@ to replace one, for example when your country's scheme changes or your bank is c
 empty to use the add-on's figure. A currency with no figure is not checked.
 
 Values are compared ignoring letter case and surrounding spaces, so "Bank A" and "bank a " are the same bank. Every
-term counts, whatever its template. The add-on's figures are not looked up from any deposit-insurance scheme and can be
+active term counts, whatever its template. The add-on's figures are not looked up from any deposit-insurance scheme and can be
 out of date.
 
 ## CSV export
@@ -42,8 +42,11 @@ out of date.
 
 | File | Rows | Columns |
 |---|---|---|
-| Terms (`term-deposits-<date>.csv`) | One per term | Account, currency, every custom field, amount, rate, APY, template, compounding, day count, interest paid, tax, start, months, due, days left, earned so far (gross and net), at maturity (gross and net), if broken today (net), status, number of renewals |
-| Payments (`term-deposits-payments-<date>.csv`) | One per payment of every term | Date, account, currency, every custom field, kind (payout or maturity), principal returned, interest gross, tax and net, and whether and how it was matched |
+| Terms (`term-deposits-<date>.csv`) | One per active term | Account, currency, every custom field, amount, rate, APY, template, compounding, day count, interest paid, tax, start, months, due, days left, earned so far (gross and net), at maturity (gross and net), if broken today (net), status, number of renewals |
+| Payments (`term-deposits-payments-<date>.csv`) | One per payment of every active term | Date, account, currency, every custom field, kind (payout or maturity), principal returned, interest gross, tax and net, and whether and how it was matched |
+
+Archived terms and their renewal histories are available in the add-on's **Archive** view; they are not included in
+these active-term exports.
 
 The files are UTF-8 with a byte-order mark, so spreadsheet programs read accents and CJK text correctly. Dates are
 `YYYY-MM-DD`; numbers have no thousands separators or currency signs. A text value that a spreadsheet would treat as a

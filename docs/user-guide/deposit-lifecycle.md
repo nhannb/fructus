@@ -21,9 +21,9 @@ names (`Status` in `packages/wealthfolio/src/lib/matching.ts`), followed by the 
 The engine's calculation result uses three coarser states: `upcoming`, `running` and `matured`. The add-on's
 `waiting`, `late` and `paid` are the three cases of `matured`.
 
-A term leaves the list only when the user **closes** or **deletes** it. Fructus has no stored "closed" or "matured"
-state: a matured term stays in the list, with status `waiting`, `late` or `paid`, until the user renews, closes or
-deletes it.
+A term leaves the active list when the user **closes** or **deletes** it. Closing archives the term and its renewal
+history; it remains available in **Archive**, outside active calculations. Fructus has no stored "matured" state: a
+matured term stays active, with status `waiting`, `late` or `paid`, until the user renews, closes or deletes it.
 
 ## State-transition diagram
 
@@ -40,19 +40,25 @@ stateDiagram-v2
   waiting --> running : Renew
   late --> running : Renew
   paid --> running : Renew
-  waiting --> [*] : Close the term
-  late --> [*] : Close the term
-  paid --> [*] : Close the term
+  waiting --> archived : Close the term
+  late --> archived : Close the term
+  paid --> archived : Close the term
   upcoming --> [*] : Delete
   running --> [*] : Delete
+  state archived {
+    [*] --> closed
+    closed --> running : Reopen
+    closed --> [*] : Delete permanently
+  }
 ```
 
 Reading the diagram: a term starts as `upcoming` or `running`, depending on its start date. At the maturity date it
 becomes `paid` if the bank's interest is already in Wealthfolio, and `waiting` otherwise; after the late-after period
 without interest it becomes `late`. A matched or recorded INTEREST activity moves it to `paid`. From any of the three
 due statuses, **Renew** starts a new period on the same record (the term becomes `running` again; it can become due
-again at once if the new period has also ended), and **Close the term** removes the record. **Delete** removes the
-record in any status; the diagram shows it only for the statuses in which Close is not offered.
+again at once if the new period has also ended), and **Close the term** moves the record and renewal history to
+**Archive**. **Reopen** restores an archived term to the active list; **Delete permanently** removes its add-on record.
+**Delete** removes an active record in any status; the diagram shows it only for statuses in which Close is not offered.
 
 ## 1. Normal lifecycle
 
@@ -114,9 +120,11 @@ amount that differs from the projection; Fructus accepts an activity from 7 days
 date and picks the one closest in amount. A payment that has not arrived after the late-after period is flagged above
 the term list ("A payment is past due with no interest recorded").
 
-**Closing** a term (**Renew or close…** → **Close the term**) deletes its record from the add-on. The INTEREST
-activities in Wealthfolio remain, so received interest and the account balance are unaffected. The term's own history
-(its figures and earlier renewals) is not kept after closing. Export the term to CSV first to keep a copy.
+**Closing** a term (**Renew or close…** → **Close the term**) archives its record with the closing date and final
+interest (actual when matched to Wealthfolio, otherwise estimated). The term leaves active calculations and exports,
+but its renewal periods, and the rules each one used, remain available in **Archive**. Its interest stays matched to
+it, so it is never counted for another term on the account. Reopen it to return it to the active list,
+or permanently delete it from Archive. Wealthfolio activities and balances are unchanged.
 
 ## 2. Renewal scenarios
 
@@ -133,7 +141,7 @@ flowchart TD
   B -->|Pays out, and a new deposit is opened| F[Close the term, then Add term]
   C --> G[New period: principal + net interest, from the old maturity date]
   D --> H[New period: same principal, from the old maturity date]
-  E --> I[Record deleted, Wealthfolio records unchanged]
+  E --> I[Archived with closing date and interest]
   F --> J[New term with its own snapshot of the current template version]
 ```
 
@@ -141,8 +149,8 @@ flowchart TD
 |---|---|---|---|
 | Principal and interest both renewed | Direct | **Renew with interest** | New principal = old principal + the final payment's interest: the amount of the matched INTEREST activity when one matched (so record it net of tax if the bank added the net amount), otherwise the projected net interest. |
 | Principal renewed, interest paid out | Direct | **Renew principal** | New principal = old principal. |
-| Principal and interest paid out, no renewal | Direct | **Close the term** | The record is deleted. |
-| A new deposit after maturity | Manual | **Close the term**, then **Add term** | The new term is independent and takes the current version of its template's rules. |
+| Principal and interest paid out, no renewal | Direct | **Close the term** | The record and renewal history are archived, outside active calculations. |
+| A new deposit after maturity | Manual | **Close the term**, then **Add term** | The new term is independent and takes the current version of its template's rules. The old term remains in Archive. |
 | Automatic renewal by the bank | Manual | The user chooses **Renew with interest** or **Renew principal** when the term is due | Fructus does not renew anything by itself. Until the user acts, the term stays `waiting`, `late` or `paid` and accrues no further interest. |
 
 **No double counting.** A renewal creates no Wealthfolio activity. The interest of the ended period is counted once,

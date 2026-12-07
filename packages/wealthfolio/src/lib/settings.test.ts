@@ -63,6 +63,21 @@ test('stored v2 is read as it is; junk terms and fields are dropped; unknown mon
   assert.deepEqual(load('nope', 'nope').terms, []);
 });
 
+test('closed terms and renewal-period snapshots survive storage loading', () => {
+  const stored = old({
+    templateId: 'generic',
+    closedAt: '2026-12-01',
+    closedInterest: 100,
+    closedInterestBasis: 'actual',
+    history: [{ start: '2025-01-01', months: 12, amount: 1_000_000, rate: 5, paid: 50_000, rolloverBasis: 'actual', rolledOverInterest: 50_000 }]
+  });
+  const [term] = load(JSON.stringify(firstSettings()), JSON.stringify([stored])).terms;
+  assert.equal(term.closedAt, '2026-12-01');
+  assert.equal(term.closedInterest, 100);
+  assert.equal(term.closedInterestBasis, 'actual');
+  assert.equal(term.history?.[0].rolloverBasis, 'actual');
+});
+
 test('rules: from the template, or Custom; a deleted own template falls back to Generic; resolved for the engine', () => {
   const s = { ...firstSettings(), ownTemplates: [{ ...BUILT_IN[0], id: 'mine', builtIn: false, rules: { ...BUILT_IN[0].rules, taxPct: 10 } }] };
   const t = { id: 'a', accountId: 'a', amount: 1_000_000, rate: 10, start: '2026-01-01', months: 12, templateId: 'mine' };

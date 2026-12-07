@@ -1,11 +1,11 @@
-// "Renew or close" for a due term: renew principal and interest, renew the principal only, or close the term.
+// "Renew or close" for a due term: renew principal and interest, renew the principal only, or archive it as closed.
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label } from '@wealthfolio/ui';
 import { useState } from 'react';
 import type { Term } from '../lib/engine.ts';
 
-export function RenewDialog({ term, paid, expected, currency, onClose, onDone, renewWith }: {
-  term?: Term; paid?: number; expected: number; currency: string; onClose: () => void;
-  onDone: (next: Term | undefined) => void; renewWith: (mode: 'all' | 'principal', rate: string, months: string, paid?: number) => Term;
+export function RenewDialog({ term, paid, expected, currency, today, onClose, onDone, renewWith }: {
+  term?: Term; paid?: number; expected: number; currency: string; today: string; onClose: () => void;
+  onDone: (next: Term) => void; renewWith: (mode: 'all' | 'principal', rate: string, months: string, paid?: number) => Term;
 }) {
   const [rate, setRate] = useState('');
   const [months, setMonths] = useState('');
@@ -13,7 +13,16 @@ export function RenewDialog({ term, paid, expected, currency, onClose, onDone, r
   const r = rate === '' ? String(term?.rate ?? '') : rate;
   const m = months === '' ? String(term?.months ?? '') : months;
   const close = () => { setRate(''); setMonths(''); onClose(); };
-  const finish = (next: Term | undefined) => { onDone(next); close(); };
+  const finish = (next: Term) => { onDone(next); close(); };
+  const closeTerm = () => {
+    if (!term) return;
+    finish({
+      ...term,
+      closedAt: today,
+      closedInterest: paid ?? expected,
+      closedInterestBasis: paid === undefined ? 'estimated' : 'actual'
+    });
+  };
   return (
     <Dialog open={open} onOpenChange={(o) => !o && close()}>
       <DialogContent className="sm:max-w-md">
@@ -37,9 +46,11 @@ export function RenewDialog({ term, paid, expected, currency, onClose, onDone, r
           </div>
         </div>
         <DialogFooter className="gap-2">
-          <Button variant="ghost" onClick={() => finish(undefined)}>Close the term</Button>
+          <Button variant="ghost" onClick={closeTerm}>Close the term</Button>
           <Button variant="outline" onClick={() => finish(renewWith('principal', r, m, paid))}>Renew principal</Button>
-          <Button onClick={() => finish(renewWith('all', r, m, paid))}>Renew with interest</Button>
+          <Button onClick={() => finish(renewWith('all', r, m, paid))}>
+            {paid === undefined ? 'Renew with expected interest' : 'Renew with paid interest'}
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

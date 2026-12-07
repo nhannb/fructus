@@ -263,6 +263,9 @@ function cleanTerm(t: Record<string, unknown> | null, s: Settings, oldRules?: Ru
   }
   const term: Term = { id: t.id, accountId: t.accountId, amount, rate, start: t.start as string, months, templateId, fields,
     history: Array.isArray(t.history) ? (t.history as HistoryEntry[]) : [] };
+  if (isDate(t.closedAt)) term.closedAt = t.closedAt;
+  if (typeof t.closedInterest === 'number' && Number.isFinite(t.closedInterest) && t.closedInterest >= 0) term.closedInterest = t.closedInterest;
+  if (t.closedInterestBasis === 'actual' || t.closedInterestBasis === 'estimated') term.closedInterestBasis = t.closedInterestBasis;
   if (templateId === CUSTOM && rules) term.rules = rules as Rules;
   const snap = t.snapshot as RuleSnapshot | undefined;
   if (snap && typeof snap === 'object' && typeof snap.ruleId === 'string' && Number.isInteger(snap.ruleVersion) && snap.rules && typeof snap.rules === 'object')
