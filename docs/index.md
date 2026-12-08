@@ -55,3 +55,4 @@ interest. This index lists every documentation page. The [project README](../REA
 - [Release process](development/release-process.md): versions and release steps.
 - [Contributing guide](../CONTRIBUTING.md).
 - [Changelog](../CHANGELOG.md).
+- [Roadmap](../ROADMAP.md): planned work, and what 1.0.0 needs.

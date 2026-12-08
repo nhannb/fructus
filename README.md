@@ -34,7 +34,8 @@ Result: **Deposits** appears in the sidebar. To record a deposit, follow
 
 ## Documentation
 
-The [documentation index](docs/index.md) lists the user guide, concepts, architecture, and rule language.
+The [documentation index](docs/index.md) lists the user guide, concepts, architecture, and rule language. The
+[roadmap](ROADMAP.md) lists planned work.
 
 ## Report a problem
 
