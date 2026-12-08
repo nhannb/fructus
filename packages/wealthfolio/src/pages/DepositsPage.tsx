@@ -113,8 +113,7 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
               onSettings={() => openSettings('general')} onArchive={() => setView('archive')} plannerTick={plannerTick} />
             <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms} accounts={d.accounts} tab={settingsTab}
               currencies={[...new Set(d.terms.filter((t) => !t.closedAt).map((t) => d.accounts.find((a) => a.id === t.accountId)?.currency).filter((c): c is string => Boolean(c)))]}
-              onSave={(s) => saveSettings.mutate(s)} onExport={(content, name) => saveFile.mutate({ content, name })}
-              onReport={() => { setSettingsOpen(false); setReportOpen(true); }} />
+              onSave={(s) => saveSettings.mutate(s)} onExport={(content, name) => saveFile.mutate({ content, name })} />
             <TermEditor ctx={ctx} data={d} open={editing.open} term={editing.term} onOpenChange={(open) => setEditing({ open })} />
           </>
         )}

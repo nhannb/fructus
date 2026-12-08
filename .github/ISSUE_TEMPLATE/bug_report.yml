@@ -36,5 +36,5 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: Filled in when you use Report on GitHub in the add-on. Otherwise, give your Wealthfolio version and whether you use the desktop app or self-hosted.
+      description: Filled in when you open the link from Report a problem in the add-on. Otherwise, give your Wealthfolio version and whether you use the desktop app or self-hosted.
       render: text

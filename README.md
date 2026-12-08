@@ -38,9 +38,9 @@ The [documentation index](docs/index.md) lists the user guide, concepts, archite
 
 ## Report a problem
 
-In the add-on, select **Report a problem** at the bottom of the page, then **Report on GitHub**. It opens a
-[bug report](https://github.com/nhannb/fructus/issues/new?template=bug_report.yml) with the add-on version and
-environment filled in. Do not include account names, balances, or bank names.
+In the add-on, select **Report a problem** at the bottom of the page, then **Copy link**, and open the link in your
+browser. It starts a [bug report](https://github.com/nhannb/fructus/issues/new?template=bug_report.yml) with the
+add-on version and environment filled in. Do not include account names, balances, or bank names.
 
 ## Development
 

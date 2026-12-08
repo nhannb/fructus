@@ -5,6 +5,18 @@ All notable changes to the Fructus Cash & Deposits add-on are recorded here. The
 as described in the [release process](docs/development/release-process.md). Versions 0.2 and 0.3 were test builds
 and were not published; their changes are part of 0.4.0.
 
+## Unreleased
+
+### Changed
+
+- **Report a problem** is no longer in Settings → General; it stays at the bottom of the page and next to a load
+  error.
+
+### Fixed
+
+- **Report a problem**: **Report on GitHub** did nothing in Wealthfolio, which does not let add-ons open links. The
+  dialog now shows the bug report link with **Copy link**, to paste into a browser.
+
 ## 0.6.0 (2026-12-08)
 
 The first stable 0.6 release. It also includes every change of 0.6.0-beta.1, listed below it.

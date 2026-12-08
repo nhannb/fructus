@@ -31,17 +31,17 @@ the deposit-insurance limit for their currency, and payments past due with no in
 
 ## Report a problem
 
-Select **Report a problem** at the bottom of the page. It is also shown next to a load error, and in Settings →
-General. The dialog shows the details that go with a report: the add-on version, the environment, the number of
-terms, the built-in templates in use, and the error message if there is one. The details hold no amounts, accounts or
-bank names.
+Select **Report a problem** at the bottom of the page. It is also shown next to a load error. The dialog shows the
+details that go with a report: the add-on version, the environment, the number of terms, the built-in templates in
+use, and the error message if there is one. The details hold no amounts, accounts or bank names.
 
 1. Read the details.
-2. Select **Report on GitHub**. A new bug report opens on GitHub with the details filled in.
-3. Describe the problem with made-up figures, and submit it.
+2. Select **Copy link**. If the text is only selected, press ⌘C or Ctrl+C.
+3. Paste the link into your browser. A new bug report opens on GitHub with the details filled in.
+4. Describe the problem with made-up figures, and submit it.
 
-Result: the report is public on GitHub. If the link does not open, select **Copy details** and paste them into a new
-[bug report](https://github.com/nhannb/fructus/issues/new?template=bug_report.yml).
+Result: the report is public on GitHub. Wealthfolio does not let add-ons open links, so the add-on cannot open the
+report for you. **Copy details** copies the details alone, for a report you start another way.
 
 ## Principles
 
