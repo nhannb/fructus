@@ -80,15 +80,3 @@ test("child term: stored with what makes it a child; everything else is its pare
   assert.equal(childTerm({ ...parent, rate: 6 }, { id: 'u2', amount: 1, start: '2026-12-01' }).rate, 6, 'a change to the parent shows at once');
   assert.equal(childTerm(parent, { id: 'u3', amount: 1, start: '2026-12-01', rate: 7 }).rate, 7, 'its own rate over the parent\'s');
 });
-
-test('child terms that 0.7 test builds stored as topUps are read as children, on the term and its periods', () => {
-  const old = { ...t, templateId: 'vn-maturity', topUps: [{ id: 'u1', amount: 20_000_000, start: '2026-12-01' }],
-    history: [{ start: '2025-06-01', months: 12, amount: 90_000_000, rate: 5, paid: null, topUps: [{ id: 'h1', amount: 10_000_000, start: '2025-09-01' }] }] };
-  const l = load(null, JSON.stringify([old]));
-  const [term] = l.terms;
-  assert.deepEqual(term.children, [{ id: 'u1', amount: 20_000_000, start: '2026-12-01' }]);
-  assert.deepEqual(term.history?.[0].children, [{ id: 'h1', amount: 10_000_000, start: '2025-09-01' }]);
-  assert.ok(!('topUps' in term) && !('topUps' in term.history![0]), 'the old name is gone');
-  assert.equal(l.upgraded, true, 'saved back under the new name');
-  assert.equal(figures(term, '2027-06-01', VN).atMaturity, 6_048_493, 'figures unchanged');
-});

@@ -261,16 +261,9 @@ function cleanTerm(t: Record<string, unknown> | null, s: Settings, oldRules?: Ru
       rules = undefined;
     }
   }
-  // Test builds of 0.7 stored child terms as `topUps`, on the term and on each renewed period: read them as children.
-  const history = (Array.isArray(t.history) ? (t.history as (HistoryEntry & { topUps?: unknown })[]) : []).map(({ topUps, ...h }) => {
-    if (topUps === undefined) return h;
-    upgraded = true;
-    const kids = cleanChildren(h.children ?? topUps);
-    return kids.length ? { ...h, children: kids } : h;
-  });
-  const term: Term = { id: t.id, accountId: t.accountId, amount, rate, start: t.start as string, months, templateId, fields, history };
-  if (t.topUps !== undefined) upgraded = true;
-  const children = cleanChildren(t.children ?? t.topUps);
+  const term: Term = { id: t.id, accountId: t.accountId, amount, rate, start: t.start as string, months, templateId, fields,
+    history: Array.isArray(t.history) ? (t.history as HistoryEntry[]) : [] };
+  const children = cleanChildren(t.children);
   if (children.length) term.children = children;
   if (isDate(t.closedAt)) term.closedAt = t.closedAt;
   if (typeof t.closedInterest === 'number' && Number.isFinite(t.closedInterest) && t.closedInterest >= 0) term.closedInterest = t.closedInterest;
