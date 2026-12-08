@@ -216,7 +216,7 @@ term, which may differ from the bank's actual terms.
 
 | Scenario | Support | How to represent it |
 |---|---|---|
-| Additional contribution to a running deposit | Direct | **Add money…** in the term's menu records a [top-up](term-deposits.md#add-money-to-a-term-top-ups): it earns from its own day and matures with the term. |
+| Additional contribution to a running deposit | Not supported | Add the contribution as a separate term from its own start date. |
 | Interest paid periodically | Direct | A rule with `payout` monthly, quarterly, semiannual or annual. Each payment is matched to INTEREST activities separately; a periodic payment that is more than late-after days overdue without a match is listed as missed, and can be recorded with **Record interest**. |
 | Variable interest rate | Not supported | A rate change during the term cannot be represented. **Edit** changes the rate for the whole term. |
 | Missed or delayed maturity payment | Direct | The term stays `waiting`, then becomes `late` after the late-after period, and is flagged above the list. It becomes `paid` when a matching activity appears. |

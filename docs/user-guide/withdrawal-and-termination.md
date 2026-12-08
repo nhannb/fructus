@@ -12,21 +12,9 @@ Prerequisite: the term's status is `running`.
 
 1. Open the term's menu (⋮) and choose **What if I withdraw early…**.
 2. Set **On** to the date of the withdrawal. It defaults to today.
-3. Set **Amount**. It defaults to the whole principal, top-ups included. A smaller amount simulates a partial
-   withdrawal, taken from the original amount and each top-up in proportion.
+3. Set **Amount**. It defaults to the whole principal. A smaller amount simulates a partial withdrawal.
 
-Expected result: the dialog shows, for that date and amount, an impact preview and the detailed figures.
-
-The impact preview shows:
-
-- **You get**: the cash the withdrawal brings, after charges, and when it arrives;
-- **Interest in total, after**: the term's interest at maturity after the withdrawal, less the charges;
-- **Given up, with charges**: the difference from holding to maturity;
-- a chart of the interest earned over the term as it is (dashed) and with the withdrawal (solid). On the withdrawal
-  day, the solid line drops: the part taken out gets only what the early-withdrawal rule pays, less the charges. The
-  rest keeps its rate to maturity.
-
-The detailed figures are:
+Expected result: the dialog shows, for that date and amount:
 
 | Line | Meaning |
 |---|---|

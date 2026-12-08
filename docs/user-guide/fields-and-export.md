@@ -42,7 +42,7 @@ out of date.
 
 | File | Rows | Columns |
 |---|---|---|
-| Terms (`term-deposits-<date>.csv`) | One per active term | Account, currency, every custom field, amount (with top-ups), of which top-ups, rate, APY, template, compounding, day count, interest paid, tax, start, months, due, days left, earned so far (gross and net), at maturity (gross and net), if broken today (net), status, number of renewals |
+| Terms (`term-deposits-<date>.csv`) | One per active term | Account, currency, every custom field, amount, rate, APY, template, compounding, day count, interest paid, tax, start, months, due, days left, earned so far (gross and net), at maturity (gross and net), if broken today (net), status, number of renewals |
 | Payments (`term-deposits-payments-<date>.csv`) | One per payment of every active term | Date, account, currency, every custom field, kind (payout or maturity), principal returned, interest gross, tax and net, and whether and how it was matched |
 
 Archived terms and their renewal histories are available in the add-on's **Archive** view; they are not included in
@@ -70,8 +70,8 @@ Expected result: one all-day event per payment from today on, of the active term
 | Interest payment (periodic payout) | *Bank* deposit pays interest: amount | 1 day before |
 
 The title names the term by the field that names the bank (Settings → General → *Deposit insurance*), else by the
-first custom field with a value, else by its template. The amounts are the principal with its top-ups and the expected
-interest after tax: projections, not money received. Each event's description gives the account, the rate and the
+first custom field with a value, else by its template. The amounts are the principal and the expected interest
+after tax: projections, not money received. Each event's description gives the account, the rate and the
 term.
 
 To update the calendar after you add, renew or close terms, export and import the file again. Each event keeps the
