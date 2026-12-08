@@ -9,7 +9,7 @@ This page describes the automated checks, what each covers, and how to add tests
 |---|---|---|
 | Type-check | `npm run type-check` | Strict TypeScript in every package, with unused locals reported. |
 | Engine tests | `npm test -w @fructus/engine` | Every calculation, the rule language, the built-in packs and their examples, the documentation's rule examples, posting and the host contract. |
-| Add-on tests | `npm test -w fructus-wealthfolio` | Mapping terms to the engine, matching, renewal, coverage, insurance, stored data and upgrades, rule snapshots, templates, packs, CSV, the host adapter and its permissions; then the host-stylesheet check. |
+| Add-on tests | `npm test -w fructus-wealthfolio` | Mapping terms to the engine, matching, renewal, coverage, insurance, stored data and upgrades (including data each released version wrote, in `src/lib/fixtures/`), rule snapshots, templates, packs, CSV, the host adapter and its permissions; then the host-stylesheet check. |
 | Playground build | `npm run build -w @fructus/playground` | The playground compiles against the engine. |
 | Documentation links | `npm run check:docs` | Every relative link and anchor in every Markdown file. |
 

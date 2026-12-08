@@ -28,6 +28,17 @@ The rule language's `schemaVersion` and each rule's `version` are independent of
    data loads with unchanged figures.
 6. Tag the commit `v<version>` and push the tag.
 7. Create a GitHub release for the tag and attach `packages/wealthfolio/dist/fructus-wealthfolio-<version>.zip`.
+8. Capture what the release stores, for the upgrade tests: check the tag out in a separate worktree, link its
+   engine, run the capture script against it, and commit the fixture. Then add the version to the list in
+   `stored-fixtures.test.ts`.
+
+   ```bash
+   git worktree add --detach ../rel v<version>
+   mkdir -p ../rel/node_modules/@fructus && ln -s "$PWD/../rel/packages/engine" ../rel/node_modules/@fructus/engine
+   ln -s "$PWD/node_modules/decimal.js" ../rel/node_modules/decimal.js
+   node packages/wealthfolio/scripts/capture-stored.ts ../rel packages/wealthfolio/src/lib/fixtures/stored-<version>.json
+   git worktree remove ../rel
+   ```
 
 ## Compatibility checklist
 
