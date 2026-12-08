@@ -3,14 +3,6 @@
 **Fructus Cash & Deposits** is an add-on for [Wealthfolio](https://wealthfolio.app). It records fixed-term deposits
 on cash accounts and calculates their interest exactly. It does not connect to any bank.
 
-Wealthfolio tracks the balance of a cash account but not the deposits in it. For each deposit, Fructus shows:
-
-- the maturity date;
-- the interest due after tax;
-- whether the bank has paid that interest;
-- the money available today; and
-- the cost of an early withdrawal.
-
 ![Fructus term deposits page with summary cards and a table of certificates of deposit](docs/images/terms.png)
 
 ## Features
