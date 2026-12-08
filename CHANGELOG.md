@@ -5,7 +5,9 @@ All notable changes to the Fructus Cash & Deposits add-on are recorded here. The
 as described in the [release process](docs/development/release-process.md). Versions 0.2 and 0.3 were test builds
 and were not published; their changes are part of 0.4.0.
 
-## Unreleased
+## 0.6.0 (2026-12-08)
+
+The first stable 0.6 release. It also includes every change of 0.6.0-beta.1, listed below it.
 
 ### Added
 
