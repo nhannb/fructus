@@ -19,9 +19,14 @@ and were not published; their changes are part of 0.4.0.
 - **How do I…?**: a page of common tasks, each linked to its steps. The Liquidity and planning guide is organised by
   question, and the guides show screenshots of the planner, the charts, the Archive and the dialogs.
 - **Screenshots**: `npm run screenshots` retakes the documentation images from the preview with headless Chrome.
+- **Impact preview**: before you add or take out money, a chart shows what it does to the term. **Add money…** shows
+  the interest at maturity now and with the top-up, and the extra interest, while you type. **What if I withdraw
+  early…** shows the cash you get, the interest in total after the withdrawal, and what it gives up, with the drop on
+  the withdrawal day. Figures come from each term's rules; nothing is saved by the preview.
 
 ### Changed
 
+- **Top-ups**: the dialog's table of figures before and after is replaced by the impact preview.
 - **CSV export**: the terms file's *Amount* includes top-ups, with a new *Of which top-ups* column after it.
 
 - **Report a problem** is no longer in Settings → General; it stays at the bottom of the page and next to a load

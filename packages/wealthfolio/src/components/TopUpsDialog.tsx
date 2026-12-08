@@ -1,12 +1,15 @@
 // Top-ups: money added to a term during its period (child terms). Each earns interest from its own day, at its own
-// rate or the term's, and matures with the term. Changes are saved together, after the figures before and after.
+// rate or the term's, and matures with the term. Changes are saved together. The impact preview shows what they do to
+// the term's interest, including a top-up still being typed.
 import {
   AmountDisplay, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label
 } from '@wealthfolio/ui';
 import { useState } from 'react';
-import { figures, parseTopUp, principalOf, withoutTopUp, withTopUp, type Rules, type Term } from '../lib/engine.ts';
+import { figures, parseTopUp, withoutTopUp, withTopUp, type Rules, type Term } from '../lib/engine.ts';
+import { impactOfChange } from '../lib/impact.ts';
 import { AmountInput } from './AmountInput.tsx';
 import { DateField } from './DateField.tsx';
+import { ImpactChart, ImpactFigure, ImpactFigures } from './ImpactChart.tsx';
 
 const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
 
@@ -20,8 +23,14 @@ export function TopUpsDialog({ term, rules, today, currency, name, onSave, onClo
   const [rate, setRate] = useState('');
   const [errors, setErrors] = useState<string[]>([]);
   const before = figures(term, today, rules);
-  const after = figures(draft, today, rules);
   const changed = JSON.stringify(draft.topUps ?? []) !== JSON.stringify(term.topUps ?? []);
+  // The top-up being typed, when it is valid: previewed with the others before it is added.
+  const typed = amount ? parseTopUp(draft, { amount, start, rate }, 'typed').topUp : undefined;
+  const preview = typed ? withTopUp(draft, typed) : draft;
+  const saved = new Set((term.topUps ?? []).map((u) => JSON.stringify(u)));
+  const kept = new Set((preview.topUps ?? []).map((u) => JSON.stringify(u)));
+  const touched = [...(preview.topUps ?? []).filter((u) => !saved.has(JSON.stringify(u))), ...(term.topUps ?? []).filter((u) => !kept.has(JSON.stringify(u)))];
+  const impact = touched.length ? impactOfChange(term, preview, rules, touched.map((u) => u.start).sort()[0]) : undefined;
   const money = (x: number) => <AmountDisplay value={x} currency={currency} />;
 
   const add = () => {
@@ -79,20 +88,19 @@ export function TopUpsDialog({ term, rules, today, currency, name, onSave, onClo
         </div>
         {errors.length > 0 && <div className="text-destructive space-y-1 text-sm">{errors.map((e) => <p key={e}>{e}</p>)}</div>}
 
-        <div className="divide-y rounded-md border px-3 text-sm tabular-nums">
-          <div className="text-muted-foreground flex gap-3 py-1.5 text-xs">
-            <span className="flex-1" /><span className="w-28 text-end">Now</span><span className="w-28 text-end">With changes</span>
+        {impact ? (
+          <div className="space-y-3 rounded-md border p-3">
+            <ImpactFigures>
+              <ImpactFigure label="Interest at maturity now" value={impact.before} currency={currency} />
+              <ImpactFigure label={typed ? 'With this top-up' : 'With your changes'} value={impact.after} currency={currency} />
+              <ImpactFigure label={impact.change >= 0 ? 'Extra interest' : 'Interest lost'} value={impact.change} currency={currency} tone={impact.change >= 0 ? 'gain' : 'loss'} />
+            </ImpactFigures>
+            <ImpactChart impact={impact} today={today} tone={impact.change >= 0 ? 'gain' : 'loss'} afterLabel={typed ? 'With this top-up' : 'With your changes'} />
+            <p className="text-muted-foreground text-xs">Interest earned after tax, from the term’s start to its maturity. Nothing is saved until you press Save.</p>
           </div>
-          {([
-            ['Principal', principalOf(term), principalOf(draft)],
-            ['Earned so far', before.earnedNet, after.earnedNet],
-            ['Interest at maturity', before.atMaturityNet, after.atMaturityNet]
-          ] as const).map(([label, a, b]) => (
-            <div key={label} className="flex gap-3 py-1.5">
-              <span className="flex-1">{label}</span><span className="w-28 text-end">{money(a)}</span><span className="w-28 text-end font-medium">{money(b)}</span>
-            </div>
-          ))}
-        </div>
+        ) : (
+          <p className="text-muted-foreground text-sm">Type an amount and a date to see what a top-up adds by maturity.</p>
+        )}
 
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>Cancel</Button>

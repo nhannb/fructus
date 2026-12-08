@@ -56,6 +56,19 @@ export interface WithdrawalRequest {
   amount?: DecimalLike;
 }
 
+/**
+ * The part of a deposit that a withdrawal of `amount` takes: the original amount and each top-up in proportion. The
+ * whole deposit when `amount` is all of it.
+ */
+export function withdrawnPart(d: Deposit, amount: DecimalLike): Deposit {
+  const share = dec(amount).div(principalOf(d));
+  if (share.gte(1)) return d;
+  return {
+    ...d, principal: dec(d.principal).times(share),
+    ...(d.topUps ? { topUps: d.topUps.map((u) => ({ ...u, principal: dec(u.principal).times(share) })) } : {})
+  };
+}
+
 /** The monetary charges a withdrawal of `amount` on `date` carries under `r`, each on its own basis. */
 export function penaltiesFor(d: Deposit, r: Rules, date: string, amount: Decimal): PenaltyCharge[] {
   const held = monthsHeld(d.start, date);
@@ -111,12 +124,7 @@ export function simulateWithdrawal(d: Deposit, r: Rules, req: WithdrawalRequest)
     }
   }
   const valid = amount.isPositive() && !amount.isZero() && !amount.gt(whole) && req.date >= d.start;
-  // A partial withdrawal takes from the original amount and each top-up in proportion.
-  const share = valid ? amount.div(whole) : dec(1);
-  const part: Deposit = share.eq(1) ? d : {
-    ...d, principal: dec(d.principal).times(share),
-    topUps: d.topUps?.map((u) => ({ ...u, principal: dec(u.principal).times(share) }))
-  };
+  const part = valid ? withdrawnPart(d, amount) : d;
   const taken = valid ? amount : whole;
   const c = calculate(part, r, valid ? req.date : d.start);
   const expectedInterest = c.expected.net;

@@ -119,7 +119,7 @@ const shots = [
     capture: 'card:Against inflation' },
   { name: 'planner', steps: [['click', 'Need money?'], ['type', '#plan-amount', '30000'], ['wait', 800]], capture: 'card:Need money?' },
   { name: 'withdraw', steps: [['row', '2027-03-15'], ['click', 'What if I withdraw early…']], capture: '[role=dialog]' },
-  { name: 'top-ups', steps: [['row', 'top-up'], ['click', 'Top-ups (1)…']], capture: '[role=dialog]' },
+  { name: 'top-ups', steps: [['row', 'top-up'], ['click', 'Top-ups (1)…'], ['type', '#tu-amount', '5000'], ['wait', 500]], capture: '[role=dialog]' },
   { name: 'archive', steps: [['click', 'Archive']], capture: 'card:Bank C' }
 ];
 

@@ -48,9 +48,11 @@ the cash account).
 
 1. Open the term's menu (⋮) and choose **Add money…** (or **Top-ups (N)…** when the term has some).
 2. Enter the **Amount**, the day it was **Added on**, and the **Rate %**. Leave the rate blank to use the term's.
-3. Choose **Add top-up**. Repeat for each amount; **Remove** takes one out again.
-4. Check *Now* against *With changes*: principal, interest earned so far, and interest at maturity.
-5. Choose **Save**.
+   The impact preview shows the effect at once: the interest at maturity now, with this top-up, and the extra
+   interest; and a chart of the interest earned over the term as it is (dashed) and with the top-up (solid).
+3. Choose **Add top-up**. Repeat for each amount; **Remove** takes one out again. The preview then compares the term
+   as saved with all your changes.
+4. Choose **Save**. Nothing is saved before this.
 
 Expected result: the term's Amount includes the top-ups, and every figure, the Liquidity view, the planner and the
 exports count them.
