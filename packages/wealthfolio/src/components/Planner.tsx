@@ -1,6 +1,9 @@
-// "Need money?": the emergency withdrawal planner. It shows the engine's plan (planner.ts) and changes nothing.
-import { AmountDisplay, Badge, Button, Card, CardContent, CardHeader, CardTitle, Checkbox, Icons, Label } from '@wealthfolio/ui';
+// "Need money?": the emergency withdrawal planner, shown in a side panel (LiquidityView). It shows the engine's plan
+// (planner.ts) and changes nothing.
+import { AmountDisplay, Badge, Button, Checkbox, Label } from '@wealthfolio/ui';
 import { addDays, planWithdrawal, type Plan, type PlanCash, type PlanResult, type PlanSource } from '@fructus/engine';
+import { planImpacts } from '../lib/impact.ts';
+import { ImpactBars } from './ImpactChart.tsx';
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { AmountInput } from './AmountInput.tsx';
 import { DateField } from './DateField.tsx';
@@ -25,13 +28,9 @@ export function Planner({ sources, cash, reserves, onManageReserves, currency, t
   sources: PlanSource[]; cash: PlanCash[]; reserves: CashReserveInfo[]; onManageReserves: () => void;
   currency: string; today: string; focus?: number;
 }) {
-  const card = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!focus) return;
-    // The planner is the first card of the view: scroll the page to its top so the sticky header doesn't cover it.
-    (card.current?.ownerDocument.scrollingElement ?? document.documentElement).scrollTo({ top: 0, behavior: 'smooth' });
-    card.current?.querySelector<HTMLInputElement>('#plan-amount')?.focus({ preventScroll: true });
-  }, [focus]);
+  const box = useRef<HTMLDivElement>(null);
+  // Each time the panel opens: the amount is where you start typing.
+  useEffect(() => { box.current?.querySelector<HTMLInputElement>('#plan-amount')?.focus({ preventScroll: true }); }, [focus]);
   const [amount, setAmount] = useState('');
   const [by, setBy] = useState(addDays(today, 7));
   const [protectedIds, setProtectedIds] = useState<Set<string>>(() => new Set());
@@ -51,20 +50,7 @@ export function Planner({ sources, cash, reserves, onManageReserves, currency, t
   const quick: [string, number][] = [['Today', 0], ['In 7 days', 7], ['In 30 days', 30]];
   const kept = reserves.filter((r) => r.currency === currency);
   return (
-    <Card ref={card} className="border-primary bg-primary/5">
-      <CardHeader className="flex flex-row items-start gap-3 pb-2">
-        <div className="bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-xl">
-          <Icons.HandCoins className="size-5" />
-        </div>
-        <div>
-          <CardTitle className="text-lg">Need money?</CardTitle>
-          <p className="text-muted-foreground text-sm">
-            Say how much and by when: the plan that costs you the least, from cash and maturing terms first, then the terms cheapest
-            to break. Nothing is withdrawn or recorded.
-          </p>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <div ref={box} className="space-y-4">
         {kept.length > 0 && (
           <div className="rounded-md border bg-background p-3 text-sm">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -82,11 +68,11 @@ export function Planner({ sources, cash, reserves, onManageReserves, currency, t
           </div>
         )}
         <div className="flex flex-wrap items-end gap-3">
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             <Label htmlFor="plan-amount">Amount ({currency})</Label>
             <AmountInput id="plan-amount" placeholder="50,000,000" value={amount} onChange={setAmount} className="bg-background h-10 w-48 text-base" />
           </div>
-          <div className="space-y-1">
+          <div className="flex flex-col gap-1">
             <Label>Needed by</Label>
             <DateField label="Needed by" value={by} onChange={(d) => d && setBy(d < today ? today : d)} className="bg-background w-48" />
           </div>
@@ -120,11 +106,11 @@ export function Planner({ sources, cash, reserves, onManageReserves, currency, t
         {error && <p className="text-destructive text-sm">{error}</p>}
         {result && (
           <div className="space-y-4">
-            <PlanBlock plan={result.best} currency={currency} need={need} today={today} />
+            <PlanBlock plan={result.best} sources={sources} currency={currency} need={need} today={today} />
             {result.alternatives.length > 0 && (
               <details className="text-sm">
                 <summary className="cursor-pointer">Other ways ({result.alternatives.length})</summary>
-                <div className="mt-3 space-y-4">{result.alternatives.map((p) => <PlanBlock key={p.title} plan={p} currency={currency} need={need} today={today} />)}</div>
+                <div className="mt-3 space-y-4">{result.alternatives.map((p) => <PlanBlock key={p.title} plan={p} sources={sources} currency={currency} need={need} today={today} />)}</div>
               </details>
             )}
             {result.notes.length > 0 && <ul className="text-muted-foreground list-disc space-y-0.5 ps-4 text-xs">{result.notes.map((x) => <li key={x}>{x}</li>)}</ul>}
@@ -134,32 +120,34 @@ export function Planner({ sources, cash, reserves, onManageReserves, currency, t
             </p>
           </div>
         )}
-      </CardContent>
-    </Card>
+    </div>
   );
 }
 
-function PlanBlock({ plan, currency, need, today }: { plan: Plan; currency: string; need: string; today: string }) {
+function PlanBlock({ plan, sources, currency, need, today }: { plan: Plan; sources: PlanSource[]; currency: string; need: string; today: string }) {
+  const impacts = planImpacts(plan.steps, sources);
   const money = (x: { toNumber(): number }) => <AmountDisplay value={x.toNumber()} currency={currency} />;
   const charges = plan.steps.reduce((total, s) => plus(total, s.simulation?.penaltyTotal.toNumber() ?? 0), 0);
-  const interestDifference = plus(plan.cost.toNumber(), -charges);
-  const interestLabel = interestDifference < 0 ? 'Interest gain' : 'Interest forfeited';
-  const hasBreaks = plan.steps.some((s) => s.kind === 'break');
+  const when = (d: string) => (d === today ? '' : `arrives ${d}`);
+  // One short line per step: what it costs (breaks), or where the money comes from, and when it arrives if not today.
+  const detail = (s: Plan['steps'][number]) => {
+    if (s.kind !== 'break' || !s.simulation) return [s.reason, when(s.availableOn)].filter(Boolean).join(' · ');
+    const sim = s.simulation;
+    const lost = sim.interestForfeited;
+    return [
+      lost.gt(0) ? <>gives up {money(lost)} of interest</> : 'keeps the interest earned',
+      sim.penaltyTotal.gt(0) ? <> and {money(sim.penaltyTotal)} in charges</> : null,
+      when(s.availableOn) ? ` · ${when(s.availableOn)}` : null
+    ];
+  };
   return (
     <div className="space-y-2 rounded-md border p-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-medium">{plan.title}</span>
-        <div className="text-end text-sm tabular-nums">
-          <div className="text-muted-foreground">
-            Cost <span className="text-foreground font-medium">{money(plan.cost)}</span>
-            {plan.impact.gt(plan.cost) && <> · vs holding to maturity {money(plan.impact)}</>}
-          </div>
-          {hasBreaks && (
-            <div className="text-muted-foreground text-xs">
-              {interestLabel} <AmountDisplay value={Math.abs(interestDifference)} currency={currency} /> · charges <AmountDisplay value={charges} currency={currency} />
-            </div>
-          )}
-        </div>
+        <span className="text-muted-foreground text-sm tabular-nums">
+          {plan.cost.gt(0) ? <>Costs <span className="text-foreground font-medium">{money(plan.cost)}</span></> : 'Costs nothing'}
+          {charges > 0 && <> · of which charges <AmountDisplay value={charges} currency={currency} /></>}
+        </span>
       </div>
       {!plan.feasible && (
         <p className="text-destructive text-sm">
@@ -168,31 +156,26 @@ function PlanBlock({ plan, currency, need, today }: { plan: Plan; currency: stri
       )}
       <ul className="divide-y">
         {plan.steps.map((s) => (
-          <li key={`${s.kind}:${s.id}`} className="flex flex-wrap items-start gap-x-3 gap-y-1 py-2 text-sm">
+          <li key={`${s.kind}:${s.id}`} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2 text-sm">
             <Badge variant={s.kind === 'break' ? 'warning-subtle' : 'success-subtle'} className="w-32 shrink-0 justify-center font-normal">{KIND[s.kind]}</Badge>
             <div className="min-w-0 basis-40 grow">
               <div className="font-medium">{s.label}</div>
-              <div className="text-muted-foreground text-xs">{s.reason}</div>
+              <div className="text-muted-foreground text-xs">{detail(s)}</div>
             </div>
             <div className="ms-auto flex flex-col items-end tabular-nums">
-              {s.kind === 'break' ? (
-                <>
-                  <span>Withdraw {money(s.amount)}</span>
-                  <span className="text-muted-foreground text-xs">Net proceeds {money(s.proceeds)}</span>
-                  {s.simulation && (
-                    <span className="text-muted-foreground text-xs">
-                      {s.simulation.interestForfeited.isNegative() ? 'Interest gain' : 'Interest forfeited'}{' '}
-                      {money(s.simulation.interestForfeited.abs())} · charges {money(s.simulation.penaltyTotal)}
-                    </span>
-                  )}
-                </>
-              ) : money(s.proceeds)}
-              <span className="text-muted-foreground text-xs">Available {s.availableOn === today ? 'today' : s.availableOn}</span>
-              {s.cost.gt(0) && <span className="text-muted-foreground text-xs">cost {money(s.cost)}</span>}
+              <span className="font-medium">{money(s.proceeds)}</span>
+              {s.kind === 'break' && <span className="text-muted-foreground text-xs">from {money(s.amount)} withdrawn</span>}
             </div>
           </li>
         ))}
       </ul>
+      {impacts.length > 0 && (
+        <div className="space-y-1 border-t pt-3">
+          <p className="text-sm font-medium">What breaking early does to each deposit</p>
+          <p className="text-muted-foreground text-xs">Each deposit’s interest at maturity after tax: what you keep, what you give up, and the charges on top.</p>
+          <ImpactBars rows={impacts} />
+        </div>
+      )}
       {plan.covered.gt(Number(need)) && <p className="text-muted-foreground text-xs">Raises {money(plan.covered)}: a whole deposit gives more than needed.</p>}
     </div>
   );

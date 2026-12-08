@@ -2,7 +2,10 @@
 // withdrawal terms), principal by when it becomes available, a timeline of every running term, and timing notes.
 // Per currency; every figure is also written out, so nothing depends on reading a bar. The figures are
 // @fructus/engine's.
-import { AmountDisplay, AnimatedToggleGroup, Card, CardContent, CardHeader, CardTitle, Progress } from '@wealthfolio/ui';
+import {
+  AmountDisplay, AnimatedToggleGroup, Card, CardContent, CardHeader, CardTitle, Progress, Sheet, SheetContent, SheetDescription, SheetHeader,
+  SheetTitle
+} from '@wealthfolio/ui';
 import { cashItem, classify, interestSummary, ladder, notes, overview, type LiquidityItem, type PlanCash } from '@fructus/engine';
 import { useMemo, useState } from 'react';
 import { plus, principalOf, rulesOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
@@ -11,7 +14,7 @@ import type { Paid } from '../lib/matching.ts';
 import type { FieldDef } from '../lib/settings.ts';
 import type { Account } from '../hooks/useDeposits.ts';
 import { ComingIn, fitSpan } from './ComingIn.tsx';
-import { InflationCard } from './InflationCard.tsx';
+import { InflationNote } from './InflationNote.tsx';
 import { CLASS, pct } from './liquidity-format.ts';
 import { MaturityTimeline } from './MaturityTimeline.tsx';
 import { Planner, type CashReserveInfo } from './Planner.tsx';
@@ -31,11 +34,12 @@ interface Props {
   cashReserves?: Record<string, number>;
   /** Opens Settings where the inflation is set. */
   onSetInflation: () => void;
-  /** Changes when the header's Need money? is pressed: scroll to the planner and focus its amount. */
-  focusPlanner?: number;
+  /** Whether the Need money? panel is open (the header's button opens it too). */
+  planning: boolean;
+  onPlanning: (open: boolean) => void;
 }
 
-export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, inflation, cashReserves, onSetInflation, focusPlanner }: Props) {
+export function LiquidityView({ terms, accounts, balances, today, base, matched, fields, templateName, inflation, cashReserves, onSetInflation, planning, onPlanning }: Props) {
   const first = fields.find((f) => f.column);
   const nameOf = (t: Term) => (first && t.fields?.[first.id]) || templateName(t);
 
@@ -127,8 +131,23 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
         </Card>
       )}
 
-      <Planner currency={currency} today={today} cash={cash} reserves={reserves} onManageReserves={onSetInflation} focus={focusPlanner}
-        sources={sources} />
+      <Sheet open={planning} onOpenChange={onPlanning}>
+        <SheetContent side="right" className="w-full overflow-y-auto sm:max-w-xl">
+          <div id="planner-panel">
+          <SheetHeader>
+            <SheetTitle>Need money?</SheetTitle>
+            <SheetDescription>
+              Say how much and by when: the plan that costs you the least, from cash and maturing terms first, then the terms cheapest to
+              break. Nothing is withdrawn or recorded.
+            </SheetDescription>
+          </SheetHeader>
+          <div className="px-4 pt-2 pb-6">
+            <Planner currency={currency} today={today} cash={cash} reserves={reserves} onManageReserves={onSetInflation} focus={planning ? 1 : 0}
+              sources={sources} />
+          </div>
+          </div>
+        </SheetContent>
+      </Sheet>
 
       <Card>
         <CardContent className="space-y-4 pt-6">
@@ -141,6 +160,11 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
                 </div>
                 <AmountDisplay value={o[k].toNumber()} currency={currency} className="text-xl font-semibold tabular-nums" />
                 <div className="text-muted-foreground text-xs">{CLASS[k].what}</div>
+                {k === 'available' && sources.length > 0 && (
+                  <button type="button" className="text-muted-foreground hover:text-foreground mt-1 text-xs underline" onClick={() => onPlanning(true)}>
+                    Need more? Plan a withdrawal
+                  </button>
+                )}
               </div>
             ))}
           </div>
@@ -156,14 +180,11 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
               <span>Accrued so far <AmountDisplay value={s.accruedNet.toNumber()} currency={currency} className="text-foreground" /></span>
               <span>Received <AmountDisplay value={received.get(currency) ?? 0} currency={currency} className="text-foreground" /></span>
               {s.averageRatePct && <span>Average rate <span className="text-foreground">{s.averageRatePct.toDecimalPlaces(2).toString()}%</span></span>}
+              {s.averageNetYieldPct && <InflationNote yieldPct={s.averageNetYieldPct} inflationPct={inflation?.[currency]} onSet={onSetInflation} />}
             </div>
           )}
         </CardContent>
       </Card>
-
-      {s?.averageNetYieldPct && (
-        <InflationCard currency={currency} yieldPct={s.averageNetYieldPct} inflationPct={inflation?.[currency]} onSet={onSetInflation} />
-      )}
 
       <Card>
         <CardHeader className="pb-2">

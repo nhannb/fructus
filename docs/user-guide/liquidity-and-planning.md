@@ -10,11 +10,13 @@ more than one currency, a currency selector appears; every figure in the view is
 ## I need money before my deposits mature
 
 Use the **Need money?** planner. It finds the plan that costs you the least: cash first, then terms that have matured
-or mature in time, then the terms cheapest to break. It is a simulation: nothing is withdrawn or recorded.
+or mature in time, then the terms cheapest to break. It opens in a panel at the side of the page, and it is a
+simulation: nothing is withdrawn or recorded.
 
 Prerequisite: at least one term in the selected currency.
 
-1. Choose **Need money?** in the page header.
+1. Choose **Need money?** in the page header, or **Need more? Plan a withdrawal** under *Available* in the classes
+   card.
 2. Enter the **Amount** you need, in the selected currency.
 3. Set **Needed by**, or choose **Today**, **In 7 days** or **In 30 days**.
 
@@ -23,11 +25,16 @@ otherwise.
 
 ![The Need money? planner: a plan for 30,000 USD from cash, two matured terms, and one term broken early](../images/planner.png)
 
-Each step of the plan shows:
+The plan's header shows what the plan costs: the interest given up, and the charges when there are any. Each step
+shows:
 
 - its source: cash on an account, a matured term, a term that matures in time, or an early withdrawal;
-- the net proceeds and the day they are available;
-- for an early withdrawal, the principal withdrawn, the interest forfeited, and the charges.
+- what you get from it, after interest given up and charges; for an early withdrawal, the principal withdrawn too;
+- for an early withdrawal, the interest it gives up, and the charges when there are any;
+- the day the money arrives, when that is after today.
+
+When the plan breaks deposits early, **What breaking early does to each deposit** shows one bar per deposit: its
+interest at maturity after tax, split into the interest you keep and the interest you give up, with the charges on top.
 
 **Other ways** shows up to three alternatives. The notes say what was left out and why, for example terms in another
 currency, or a term that matures a few days after you need the money. When every usable source together is not enough,
@@ -55,8 +62,8 @@ The classes card splits your money three ways:
 
 ![The classes card: 22,000 USD available, 95,000 USD restricted, nothing locked](../images/liquidity-classes.png)
 
-Under the bar, the card shows the expected interest, the interest accrued so far, the interest received, and the
-average rate. Cash on an account outside its terms (the account's balance minus its terms' principal) counts as
+Under the bar, the card shows the expected interest, the interest accrued so far, the interest received, the
+average rate, and the yield after tax, compared with inflation when you set a rate (next section). Cash on an account outside its terms (the account's balance minus its terms' principal) counts as
 available.
 
 If the principal of an account's terms is more than its latest Wealthfolio balance, Fructus warns you and leaves that
@@ -89,17 +96,18 @@ To be reminded of each date in your own calendar, export the
 
 ## Do my deposits keep up with inflation?
 
-**Against inflation** compares the average yield after tax with the inflation rate you assume.
+The classes card compares the average yield after tax with the inflation rate you assume. Inflation is a benchmark
+for the yield, not a figure of its own, so it is one item under the bar.
 
-Prerequisite: an inflation rate for the currency.
-
-1. Choose **Set inflation for** *currency* on the card, or open Settings → General → *Inflation*.
+1. Choose **Compare with inflation** on the classes card, or open Settings → General → *Inflation*.
 2. Enter the yearly inflation rate you assume, in %.
 3. Select **Save**.
 
-Expected result: the yield after tax, your inflation rate, and what is left after inflation, with a bar for each.
+Expected result: the card shows *Yield after tax 4.76% · vs your 3% inflation +1.71% a year*. What is left after
+inflation is green when the yield keeps ahead of inflation, and red when it does not. To change the rate, choose
+*vs your 3% inflation*.
 
-![Against inflation: 4.76% yield after tax against 3% inflation leaves 1.71% a year](../images/inflation.png)
+![The classes card with the yield after tax compared with 3% inflation: 1.71% a year left](../images/inflation.png)
 
 The yield is the average over the currency's terms, weighted by principal, with compounding and tax counted. What is
 left is (1 + yield) ÷ (1 + inflation) − 1. Fructus never looks inflation up: the rate is yours.

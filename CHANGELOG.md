@@ -22,11 +22,18 @@ and were not published; their changes are part of 0.4.0.
 - **Impact preview**: before you add or take out money, a chart shows what it does to the term. **Add money…** shows
   the interest at maturity now and with the top-up, and the extra interest, while you type. **What if I withdraw
   early…** shows the cash you get, the interest in total after the withdrawal, and what it gives up, with the drop on
-  the withdrawal day. Figures come from each term's rules; nothing is saved by the preview.
+  the withdrawal day. **Need money?** shows, for each deposit a plan breaks, the interest you keep and give up, and the
+  charges. Figures come from each term's rules; nothing is saved by the preview.
 
 ### Changed
 
 - **Top-ups**: the dialog's table of figures before and after is replaced by the impact preview.
+- **Liquidity**: the *Against inflation* card is now one item of the classes card: the yield after tax, and what is
+  left after the inflation you set (or **Compare with inflation** to set one).
+- **Need money?**: the planner opens in a side panel, from the header or from **Need more? Plan a withdrawal** under
+  *Available*, instead of taking the top of the Liquidity view.
+- **Need money?**: each plan shows one cost, and each step one line of detail and what you get from it, instead of
+  repeating the interest forfeited, charges and cost on several lines.
 - **CSV export**: the terms file's *Amount* includes top-ups, with a new *Of which top-ups* column after it.
 
 - **Report a problem** is no longer in Settings → General; it stays at the bottom of the page and next to a load

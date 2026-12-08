@@ -22,7 +22,7 @@ The add-on adds **Deposits** to Wealthfolio's sidebar. The page, *Term deposits*
 | Summary cards | Principal in terms, interest earned so far and at maturity (net of tax), per currency; the next maturity | [Interest and returns](interest-and-returns.md) |
 | **Terms** view | One table per cash account; on a narrow screen, one card per term | [Term deposits](term-deposits.md) |
 | **Liquidity** view | When money becomes available, the maturity timeline, money coming in by month, yield against inflation, and the **Need money?** planner | [Liquidity and planning](liquidity-and-planning.md) |
-| **Need money?** | Opens the planner in the Liquidity view | [Liquidity and planning](liquidity-and-planning.md#i-need-money-before-my-deposits-mature) |
+| **Need money?** | Opens the planner in a side panel over the Liquidity view | [Liquidity and planning](liquidity-and-planning.md#i-need-money-before-my-deposits-mature) |
 | **Settings** | General options, templates (interest rules), custom fields | [Configuration](../getting-started/configuration.md) |
 | **Export** | Terms or payments as CSV; maturities and payments as a calendar file | [Custom fields and export](fields-and-export.md) |
 | **Add term** | The three-step wizard for a new deposit | [Your first deposit](../getting-started/first-deposit.md) |

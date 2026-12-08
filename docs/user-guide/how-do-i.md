@@ -30,7 +30,7 @@ This page lists common tasks. Find yours, then follow its link to the steps.
 | See how much of my money I can use now | [Liquidity classes](liquidity-and-planning.md#how-much-of-my-money-can-i-use-now) |
 | See when my money becomes available | [Maturity ladder and timeline](liquidity-and-planning.md#when-does-my-money-become-available) |
 | See what comes in each month | [Coming in by month](liquidity-and-planning.md#what-comes-in-each-month) |
-| Check whether my deposits keep up with inflation | [Against inflation](liquidity-and-planning.md#do-my-deposits-keep-up-with-inflation) |
+| Check whether my deposits keep up with inflation | [Compare with inflation](liquidity-and-planning.md#do-my-deposits-keep-up-with-inflation) |
 | Check I am within the deposit-insurance limit at each bank | [Deposit-insurance check](fields-and-export.md#deposit-insurance-check) |
 
 ## When a deposit ends
