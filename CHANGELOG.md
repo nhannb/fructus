@@ -13,6 +13,8 @@ and were not published; their changes are part of 0.4.0.
   (the matched payment, or the projection), instead of deleting it. It can be reopened or deleted permanently, and
   its interest stays matched to it, so it is never counted for another term on the same account. Each renewal now
   records what went into the next period (paid interest, expected interest, or none) and the rules the period used.
+  The Archive groups closed terms by year, newest first, titles each by its bank, and shows every period it ran
+  (the closed one last), the interest over all of them, and the rules wherever they changed.
 - **Need money?**: plans count the net cash each step brings, after interest given up and charges, and show the
   principal withdrawn, net proceeds, when they arrive, interest forfeited and charges apart. A cash reserve per
   account (Settings → General) keeps money out of plans without changing any balance.

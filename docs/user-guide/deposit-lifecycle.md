@@ -122,9 +122,15 @@ the term list ("A payment is past due with no interest recorded").
 
 **Closing** a term (**Renew or close…** → **Close the term**) archives its record with the closing date and final
 interest (actual when matched to Wealthfolio, otherwise estimated). The term leaves active calculations and exports,
-but its renewal periods, and the rules each one used, remain available in **Archive**. Its interest stays matched to
-it, so it is never counted for another term on the account. Reopen it to return it to the active list,
-or permanently delete it from Archive. Wealthfolio activities and balances are unchanged.
+but it remains in **Archive**. Its interest stays matched to it, so it is never counted for another term on the
+account. Wealthfolio activities and balances are unchanged.
+
+**Archive** lists closed terms by the year they were closed, newest first. Each card is titled by the term's bank
+(the first column field) and shows the interest earned over all its periods. Below, every period the term ran, the
+closed one last: its dates, rate and principal, its interest (paid, projected when no payment was matched, or not
+recorded) and whether it went into the next period's principal. The rules are shown for the first period and
+wherever they changed. **Reopen** returns the term to the active list; **Delete permanently…**, in the card's menu,
+removes it from the add-on after a confirmation.
 
 ## 2. Renewal scenarios
 

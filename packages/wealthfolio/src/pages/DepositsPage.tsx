@@ -12,16 +12,16 @@ import { RenewDialog } from '../components/RenewDialog.tsx';
 import { SettingsDialog, type SettingsTab } from '../components/SettingsDialog.tsx';
 import { SummaryCards } from '../components/SummaryCards.tsx';
 import { TermCards } from '../components/TermCards.tsx';
+import { TermArchive } from '../components/TermArchive.tsx';
 import { TermDialog } from '../components/TermDialog.tsx';
 import { TermWizard } from '../components/TermWizard.tsx';
 import { UpgradeDialog } from '../components/UpgradeDialog.tsx';
 import { WithdrawDialog } from '../components/WithdrawDialog.tsx';
 import {
-  useDeposits, useRecordInterest, useSaveFile, useSaveSettings, useSaveTerms, type Account, type DepositsData
+  useDeposits, useRecordInterest, useSaveFile, useSaveSettings, useSaveTerms, type DepositsData
 } from '../hooks/useDeposits.ts';
 import { calendar } from '../lib/calendar.ts';
 import { coverage } from '../lib/coverage.ts';
-import { describe } from '../lib/describe.ts';
 import { paymentsCsv, termsCsv } from '../lib/csv.ts';
 import { figures, plus, schedule, total, type Payment, type Term } from '../lib/engine.ts';
 import { insurance, insuranceLimits } from '../lib/insurance.ts';
@@ -117,86 +117,6 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
 
 const nameOf = (t: Term, s: Settings) => (t.templateId === CUSTOM ? 'Custom rules' : templateOf(t.templateId, s.ownTemplates).name);
 
-function TermArchive({ terms, accounts, settings, onReopen, onDelete }: {
-  terms: Term[]; accounts: Map<string, Account>; settings: Settings;
-  onReopen: (t: Term) => void; onDelete: (t: Term) => void;
-}) {
-  const [deleting, setDeleting] = useState<Term>();
-  if (!terms.length) return <Card><CardContent className="text-muted-foreground p-6 text-sm">No closed terms yet.</CardContent></Card>;
-  return (
-    <div className="space-y-4">
-      <p className="text-muted-foreground text-sm">Closed terms and renewal periods are kept here, outside active calculations.</p>
-      {terms.map((t) => {
-        const currency = accounts.get(t.accountId)?.currency ?? 'XXX';
-        return (
-          <Card key={t.id}>
-            <CardHeader className="flex flex-col gap-2 pb-2 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <CardTitle className="text-base">{nameOf(t, settings)}</CardTitle>
-                <p className="text-muted-foreground text-sm">{accounts.get(t.accountId)?.name ?? 'Account not found'} · closed {t.closedAt}</p>
-              </div>
-              <div className="flex flex-col items-end">
-                <AmountDisplay value={t.amount} currency={currency} />
-                <span className="text-muted-foreground text-xs">final principal</span>
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <div className="text-sm">
-                Started {t.start} · {t.months} months at {t.rate}% a year
-                {t.closedInterest !== undefined && (
-                  <span className="text-muted-foreground"> · Closing interest <AmountDisplay value={t.closedInterest} currency={currency} /> ({t.closedInterestBasis})</span>
-                )}
-              </div>
-              {t.history?.length ? (
-                <details className="text-sm">
-                  <summary className="cursor-pointer">Renewal history ({t.history.length} period{t.history.length === 1 ? '' : 's'})</summary>
-                  <ol className="mt-2 space-y-2 border-s-2 ps-3">
-                    {t.history.map((h, i) => (
-                      <li key={`${h.start}:${i}`}>
-                        <div>Period {i + 1}: {h.start} · {h.months} months · {h.rate}% · principal <AmountDisplay value={h.amount} currency={currency} /></div>
-                        {h.rolloverBasis === 'actual' && <p className="text-muted-foreground text-xs">Actual interest <AmountDisplay value={h.paid ?? h.rolledOverInterest ?? 0} currency={currency} /> was rolled into the next principal.</p>}
-                        {h.rolloverBasis === 'estimated' && <p className="text-muted-foreground text-xs">Estimated interest <AmountDisplay value={h.rolledOverInterest ?? 0} currency={currency} /> was rolled into the next principal; no matching payment was recorded.</p>}
-                        {h.rolloverBasis === 'none' && <p className="text-muted-foreground text-xs">
-                          {h.paid !== null
-                            ? <>Actual interest <AmountDisplay value={h.paid} currency={currency} /> was paid out; principal only was renewed.</>
-                            : 'Principal only was renewed; interest was not rolled over.'}
-                        </p>}
-                        {!h.rolloverBasis && <p className="text-muted-foreground text-xs">{h.paid === null ? 'No actual interest amount was recorded in this legacy history entry.' : <>Recorded interest <AmountDisplay value={h.paid} currency={currency} />.</>}</p>}
-                        {h.rules && (
-                          <details className="text-muted-foreground mt-1 text-xs">
-                            <summary className="cursor-pointer">Rules used{h.rule ? `: ${h.rule.id} v${h.rule.version}` : ''}</summary>
-                            <p className="mt-1">{describe(h.rules)}</p>
-                          </details>
-                        )}
-                      </li>
-                    ))}
-                  </ol>
-                </details>
-              ) : null}
-              <div className="flex justify-end gap-2">
-                <Button variant="outline" onClick={() => onReopen(t)}>Reopen</Button>
-                <Button variant="destructive" onClick={() => setDeleting(t)}>Delete permanently</Button>
-              </div>
-            </CardContent>
-          </Card>
-        );
-      })}
-      <Dialog open={Boolean(deleting)} onOpenChange={(open) => !open && setDeleting(undefined)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>Delete this archived term?</DialogTitle>
-            <DialogDescription>Only the add-on’s archived record and renewal history will be removed. Wealthfolio accounts and activities are not touched.</DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setDeleting(undefined)}>Cancel</Button>
-            <Button variant="destructive" onClick={() => { onDelete(deleting!); setDeleting(undefined); }}>Delete permanently</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
-}
-
 function TermEditor({ ctx, data, open, term, onOpenChange }: { ctx: AddonContext; data: DepositsData; open: boolean; term?: Term; onOpenChange: (o: boolean) => void }) {
   const save = useSaveTerms(ctx);
   // Adding is a three-step wizard; editing an existing term is one form with every field.
@@ -248,7 +168,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
 
   if (view === 'archive') {
     return (
-      <TermArchive terms={archived} accounts={byId} settings={settings}
+      <TermArchive terms={archived} accounts={byId} settings={settings} nameOf={templateName}
         onReopen={(t) => {
           const { closedAt: _, closedInterest: __, closedInterestBasis: ___, ...reopened } = t;
           save.mutate(rawAll.map((x) => (x.id === t.id ? reopened : x)));
