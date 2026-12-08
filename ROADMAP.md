@@ -12,29 +12,31 @@ order is a plan, not a promise. To suggest an item, open an [issue](https://gith
 - **Check recorded interest**: confirm that Wealthfolio keeps the activity id the add-on sends, so that recording the
   same payment twice cannot create two activities.
 
-## 0.7: top-ups, impact previews, reminders, and guides
+## 0.7: reminders, guides, and groundwork for child terms
 
-- **Child terms for top-ups.** Some deposits accept more money during the term. Each top-up becomes a child term
-  under the original term, with its own amount, start date, and rate (the parent's rate unless the bank set another).
-  A child term uses the parent's rules and matures with the parent. The parent shows the total of its children.
-  Interest added to the deposit by compounding is not a child term: the rules already calculate it.
-- **Impact preview.** Before you add or take out money, a chart shows what that action on the chosen date does to
-  the term: the interest over the term as it is and after the action, and the change at maturity. The same preview
-  appears in three places:
-  - **Add money…**: the extra interest the top-up earns until maturity;
-  - the early-withdrawal simulation: the cash you receive and the interest you give up;
-  - **Need money?**: for each deposit in the plan, the interest you keep and the interest you give up.
-
-  The figures come from each term's own rules, charges, and tax. Nothing is saved until you confirm the action.
+- **Child terms (groundwork).** The engine calculates money added during a term, and a term can store it as child
+  terms. A child term keeps only its day, amount, and own rate or fields, and inherits everything else from its
+  parent. Nothing in the add-on adds child terms yet: that comes in 0.8.
+- **Need money? impact.** For each deposit a plan breaks, the interest you keep and the interest you give up.
 - **Calendar export.** Maturity dates and expected interest payments saved as a calendar file (`.ics`), with a
   reminder before each, to import into any calendar application.
 - **Task-first guides.** User documentation organised by what you want to do, with screenshots of the Liquidity
   view, the planner, and the other charts.
 
-## 0.8: money taken out during a term
+## 0.8: money in and out during a term
 
-- **Recorded partial withdrawals.** A withdrawal during the term is recorded on the term with its date and amount,
-  instead of being only simulated. Figures after that date use the remaining principal.
+- **Allowed by the rules.** A new rule field, `access.topUp`, says whether a product accepts money during the term,
+  next to `access.partial` for withdrawals. A term offers only what its rules allow.
+- **Money in / out.** One dialog for adding and taking out money. The **+** or **−** sign at the start of the amount
+  sets the direction and toggles between the two when the rules allow both. Both directions are recorded on the term
+  as child terms: money in as a positive amount, money out as a negative one.
+- **Impact preview.** While you choose the amount and date, a chart shows the term's interest as it is and after the
+  change, and the change at maturity: the extra interest of a top-up, or the cash a withdrawal brings and the interest
+  it gives up.
+- **Child terms under their term.** Each term's top-ups and withdrawals as rows under it, with their own figures; the
+  term shows the totals.
+- **Balance warning.** When an account's terms add up to more than its Wealthfolio balance, the account says by how
+  much and names the most recent change, and the dialog warns before you save.
 - **Recorded early closing.** Closing a term before maturity moves it to the Archive with the interest the rules
   pay on that date.
 
