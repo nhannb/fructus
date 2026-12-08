@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { schedule, type Term } from './engine.ts';
-import { matchPayments, matchTerms, missedPayouts, status } from './matching.ts';
+import { endedPeriods, matchPayments, matchTerms, missedPayouts, status } from './matching.ts';
 import { templateOf } from './templates.ts';
 
 const VN = templateOf('vn-maturity').rules;
@@ -48,4 +48,21 @@ test("a closed term keeps its interest: another term on the account never takes 
   const all = matchTerms([closed, next], VN, bank, [], today);
   assert.equal(all.get('old|2027-06-01')?.id, 'i1');
   assert.equal(all.get('new|2027-06-08'), undefined);
+});
+
+test("a renewed term keeps the interest of its ended period: another term on the account never takes it", () => {
+  // Renewed on 2027-06-01; the bank paid that period's 5,500,000 on 2027-06-02.
+  const renewed: Term = { ...t, id: 'r', start: '2027-06-01', amount: 105_500_000,
+    history: [{ start: '2026-06-01', months: 12, amount: 100_000_000, rate: 5.5, paid: 5_500_000, rolloverBasis: 'actual', rolledOverInterest: 5_500_000, rules: VN }] };
+  const other: Term = { ...t, id: 'o', start: '2026-06-05' };
+  const bank = [{ id: 'i1', accountId: 'a', date: '2027-06-02', amount: 5_500_000 }];
+  const today = '2027-06-10';
+  assert.equal(matchTerms([{ ...renewed, history: [] }, other], VN, bank, [], today).get('o|2027-06-05')?.id, 'i1',
+    'without the ended period, the other term would take it');
+  const m = matchTerms([renewed, other], VN, bank, [], today);
+  assert.equal(m.get('r~0|2027-06-01')?.id, 'i1');
+  assert.equal(m.get('o|2027-06-05'), undefined);
+  assert.ok([...m.keys()].every((k) => !k.startsWith('r|2027-06-01')), 'the current period is not paid by it');
+  // History written before 0.6 has no rules: the term's own are used.
+  assert.deepEqual(endedPeriods({ ...renewed, rules: VN, history: [{ start: '2026-06-01', months: 12, amount: 1, rate: 5, paid: null }] })[0].rules, VN);
 });

@@ -27,6 +27,8 @@ and were not published; their changes are part of 0.4.0.
 - **Need money?**: terms on an account whose recorded principal is more than its balance are left out of plans, and
   the Liquidity view says which accounts to reconcile. An account with no known balance is shown as not checked
   instead of as a zero balance.
+- **Interest matching**: the interest the bank paid for a renewed term's ended period stays matched to that period,
+  so it is never counted for another term due around the same day on the same account.
 
 ## 0.6.0-beta.1 (2026-12-06)
 

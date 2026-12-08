@@ -50,11 +50,25 @@ export function withPostings(matched: Map<string, Paid>, postings: { depositId: 
 }
 
 /**
- * Every term's payments matched at once: pass closed terms too, so the interest the bank paid a closed term stays its
- * own and is never taken for another term on the same account. Recorded postings fill in what matching missed.
+ * A term's ended periods (its renewal history) as terms of their own, so their payments can be matched: id
+ * `<term id>~<n>`, the period's amount, rate, dates and rules (the term's own for history written before 0.6, which
+ * kept none).
+ */
+export function endedPeriods(t: Term): Term[] {
+  return (t.history ?? []).map((h, i) => ({
+    id: `${t.id}~${i}`, accountId: t.accountId, amount: h.amount, rate: h.rate, start: h.start, months: h.months,
+    ...(h.rules ?? t.rules ? { rules: h.rules ?? t.rules } : {})
+  }));
+}
+
+/**
+ * Every payment matched at once, so the bank's interest for one is never taken for another on the same account:
+ * pass closed terms too, and each term's ended periods are included. Matches of ended periods are keyed by
+ * `<term id>~<n>|<date>`, apart from the term's current ones. Recorded postings fill in what matching missed.
  */
 export function matchTerms(terms: Term[], base: Rules, paid: Paid[], postings: Parameters<typeof withPostings>[1], today: string) {
-  return withPostings(matchPayments(terms.flatMap((t) => schedule(t, base)), paid, today), postings, terms);
+  const payments = terms.flatMap((t) => [t, ...endedPeriods(t)]).flatMap((t) => schedule(t, base));
+  return withPostings(matchPayments(payments, paid, today), postings, terms);
 }
 
 export type Status = 'upcoming' | 'running' | 'paid' | 'waiting' | 'late';
