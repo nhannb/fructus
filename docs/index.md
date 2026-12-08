@@ -11,6 +11,7 @@ interest. This index lists every documentation page. The [project README](../REA
 
 ## User guide
 
+- [How do I…?](user-guide/how-do-i.md): common tasks, each linked to its steps. Start here.
 - [Overview](user-guide/overview.md): what the add-on shows, its principles and its known limitations.
 - [Term deposits](user-guide/term-deposits.md): the term list, editing and deleting.
 - [Deposit lifecycle](user-guide/deposit-lifecycle.md): statuses, maturity, renewal, early withdrawal and other

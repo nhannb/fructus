@@ -1,6 +1,8 @@
 # Withdrawal and termination
 
-This page gives the procedure for simulating an early withdrawal, and explains how to record one that has happened.
+This page shows what breaking one term early would cost, and how to record an early withdrawal that has happened. To
+find the cheapest way to raise an amount from all your terms, use the
+[Need money? planner](liquidity-and-planning.md#i-need-money-before-my-deposits-mature) instead.
 The [deposit lifecycle](deposit-lifecycle.md#3-early-withdrawal-and-termination) describes every early-withdrawal
 scenario; the [specification](../dsl/specification.md#510-access-and-early-withdrawal-charges) defines every figure.
 
@@ -10,7 +12,8 @@ Prerequisite: the term's status is `running`.
 
 1. Open the term's menu (⋮) and choose **What if I withdraw early…**.
 2. Set **On** to the date of the withdrawal. It defaults to today.
-3. Set **Amount**. It defaults to the whole principal. A smaller amount simulates a partial withdrawal.
+3. Set **Amount**. It defaults to the whole principal, top-ups included. A smaller amount simulates a partial
+   withdrawal, taken from the original amount and each top-up in proportion.
 
 Expected result: the dialog shows, for that date and amount:
 
@@ -24,6 +27,8 @@ Expected result: the dialog shows, for that date and amount:
 | Cost against holding to maturity | Interest reduction plus charges. |
 | Cost against what was earned | Interest forfeited plus charges. |
 | You would get | The amount plus the interest paid, minus charges; with the arrival date when the contract requires notice. |
+
+![What if I withdraw early: the interest the withdrawal pays, what it gives up, and the cash it brings](../images/withdraw.png)
 
 When the contract does not allow the withdrawal (no early withdrawal, a minimum holding period not yet passed, or a
 partial amount that the contract does not permit), the dialog states why, and its figures show what the rule would

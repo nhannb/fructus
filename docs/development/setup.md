@@ -47,12 +47,26 @@ All commands run from the repository root.
 | `npm run bundle` | Build the add-on and package it as a zip (below). |
 | `npm run preview` | Serve the add-on's page with a simulated Wealthfolio at http://localhost:5174 (or the port in `PORT`). |
 | `npm run playground` | Serve the rule playground at http://localhost:5175. |
+| `npm run screenshots` | Retake the documentation images in `docs/images/` from the running preview, with headless Chrome (below). |
 
 ## Run the add-on without Wealthfolio
 
 `npm run preview` serves `packages/wealthfolio/dev/`: the add-on's real page, with React and the Wealthfolio UI kit
 bundled in, and a simulated Wealthfolio API with sample accounts, terms and activities (`dev/preview.tsx`). Query
-parameters change the sample: `?dark` for the dark theme, `?empty` for no data.
+parameters change the sample: `?dark` for the dark theme, `?empty` for no data, `?fail` for storage that fails to
+load.
+
+## Retake the documentation images
+
+Prerequisites: the preview is running (`npm run preview`), and Google Chrome is installed. Set `CHROME` to the browser's
+executable when it is not at the macOS default.
+
+1. Run `npm run screenshots`, or `npm run screenshots -- planner` for the shots whose name contains *planner*.
+2. Check the images in `docs/images/`.
+
+Expected result: one PNG per shot, at twice the screen's resolution. `scripts/screenshots.mjs` lists the shots: each
+opens a view or dialog by clicking visible text, as a user would, then captures one element. The figures depend on
+today's date, as in the add-on.
 
 The preview needs Wealthfolio's stylesheet to look like Wealthfolio. On its first run, `dev/fetch-styles.sh`
 downloads Wealthfolio's stylesheet source from GitHub (tag `v3.13.1`, or `WEALTHFOLIO_VERSION`) and compiles an

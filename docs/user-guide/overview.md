@@ -11,6 +11,8 @@ fixed-term deposits, the account does not show when each deposit matures, how mu
 bank has paid it, or what breaking a deposit early would cost. Fructus records those contracts ("terms") on the cash
 accounts and calculates their interest from each deposit's rules.
 
+To find the steps for a task, start with [How do I…?](how-do-i.md).
+
 ## Where things are
 
 The add-on adds **Deposits** to Wealthfolio's sidebar. The page, *Term deposits*, has:
@@ -20,11 +22,11 @@ The add-on adds **Deposits** to Wealthfolio's sidebar. The page, *Term deposits*
 | Summary cards | Principal in terms, interest earned so far and at maturity (net of tax), per currency; the next maturity | [Interest and returns](interest-and-returns.md) |
 | **Terms** view | One table per cash account; on a narrow screen, one card per term | [Term deposits](term-deposits.md) |
 | **Liquidity** view | When money becomes available, the maturity timeline, money coming in by month, yield against inflation, and the **Need money?** planner | [Liquidity and planning](liquidity-and-planning.md) |
-| **Need money?** | Opens the planner in the Liquidity view | [Liquidity and planning](liquidity-and-planning.md#need-money) |
+| **Need money?** | Opens the planner in the Liquidity view | [Liquidity and planning](liquidity-and-planning.md#i-need-money-before-my-deposits-mature) |
 | **Settings** | General options, templates (interest rules), custom fields | [Configuration](../getting-started/configuration.md) |
-| **Export** | Terms or payments as CSV | [Custom fields and export](fields-and-export.md) |
+| **Export** | Terms or payments as CSV; maturities and payments as a calendar file | [Custom fields and export](fields-and-export.md) |
 | **Add term** | The three-step wizard for a new deposit | [Your first deposit](../getting-started/first-deposit.md) |
-| A term's menu (⋮) | Renew or close, record interest, simulate early withdrawal, update rules, edit, delete | [Deposit lifecycle](deposit-lifecycle.md) |
+| A term's menu (⋮) | Renew or close, record interest, simulate early withdrawal, add money, update rules, edit, delete | [Deposit lifecycle](deposit-lifecycle.md) |
 
 Warnings appear above the list: an account whose terms add up to more than its balance, deposits at one bank above
 the deposit-insurance limit for their currency, and payments past due with no interest recorded.
@@ -63,7 +65,6 @@ The following are not supported in the current version. Each is described where 
 |---|---|
 | Savings accounts are not modelled. | Interest on a cash account's own balance is not calculated; only fixed-term deposits are. |
 | Rates cannot change during a term. | A variable-rate or stepped-rate product cannot be represented. |
-| No additional contributions. | A top-up must be recorded as a separate term. |
 | Early withdrawal is simulated, not recorded. | Ending a term early or withdrawing part of it is represented by editing or deleting the term ([lifecycle](deposit-lifecycle.md#3-early-withdrawal-and-termination)). |
 | No portfolio growth or performance history. | The add-on shows current and projected figures, not a history of returns over time. |
 | Built-in templates round each payment to whole currency units. | For currencies with cents, a projection can differ from the bank's payment by less than one unit. Set *Each payment rounded to* → *Cents* in your own template ([templates](templates-and-rules.md)). |

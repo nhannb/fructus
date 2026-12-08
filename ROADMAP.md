@@ -12,12 +12,19 @@ order is a plan, not a promise. To suggest an item, open an [issue](https://gith
 - **Check recorded interest**: confirm that Wealthfolio keeps the activity id the add-on sends, so that recording the
   same payment twice cannot create two activities.
 
-## 0.7: money added and taken out during a term
+## 0.7: top-ups, reminders, and guides
 
 - **Child terms for top-ups.** Some deposits accept more money during the term. Each top-up becomes a child term
   under the original term, with its own amount, start date, and rate (the parent's rate unless the bank set another).
   A child term uses the parent's rules and matures with the parent. The parent shows the total of its children.
   Interest added to the deposit by compounding is not a child term: the rules already calculate it.
+- **Calendar export.** Maturity dates and expected interest payments saved as a calendar file (`.ics`), with a
+  reminder before each, to import into any calendar application.
+- **Task-first guides.** User documentation organised by what you want to do, with screenshots of the Liquidity
+  view, the planner, and the other charts.
+
+## 0.8: money taken out during a term
+
 - **Recorded partial withdrawals.** A withdrawal during the term is recorded on the term with its date and amount,
   instead of being only simulated. Figures after that date use the remaining principal.
 - **Recorded early closing.** Closing a term before maturity moves it to the Archive with the interest the rules
@@ -43,7 +50,7 @@ order is a plan, not a promise. To suggest an item, open an [issue](https://gith
 upgrade. It is released when:
 
 - every item under *Next* is done;
-- 0.7's stored data has been through at least one release with no format change;
+- 0.7's and 0.8's stored data have been through at least one release with no format change;
 - the add-on has been used through at least one full cycle of maturity, payment, and renewal in a real Wealthfolio.
 
 ## Not planned

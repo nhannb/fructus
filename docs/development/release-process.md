@@ -22,7 +22,8 @@ The rule language's `schemaVersion` and each rule's `version` are independent of
 1. Make sure the branch is up to date and `npm run check` passes.
 2. Set the new version in `packages/wealthfolio/package.json` and `packages/wealthfolio/manifest.json`, and run
    `npm install` to update `package-lock.json`.
-3. Move the entries under *Unreleased* in `CHANGELOG.md` to a section for the new version and date.
+3. Move the entries under *Unreleased* in `CHANGELOG.md` to a section for the new version and date. With the preview
+   running, run `npm run screenshots` so the documentation images show this version.
 4. Commit: `chore(release): <version>`.
 5. Run `npm run bundle`. Install the zip in a Wealthfolio of the minimum supported version, and check that existing
    data loads with unchanged figures.

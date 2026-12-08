@@ -7,7 +7,22 @@ and were not published; their changes are part of 0.4.0.
 
 ## Unreleased
 
+### Added
+
+- **Top-ups**: **Add money…** in a term's menu records money added during the term. Each top-up earns interest from
+  its own day, at its own rate or the term's, and matures with the term; each payment is one amount, rounded once.
+  Liquidity, the planner, the early-withdrawal simulation (a partial withdrawal takes from each part in proportion),
+  insurance, renewal and the exports all count top-ups. Stored as `topUps` on the term; an add-on before 0.7 drops
+  them when it saves the term.
+- **Calendar export**: **Export → Maturities and payments (calendar)** saves an `.ics` file with every coming maturity
+  (reminder 7 days before) and interest payment (1 day before), to import into any calendar application.
+- **How do I…?**: a page of common tasks, each linked to its steps. The Liquidity and planning guide is organised by
+  question, and the guides show screenshots of the planner, the charts, the Archive and the dialogs.
+- **Screenshots**: `npm run screenshots` retakes the documentation images from the preview with headless Chrome.
+
 ### Changed
+
+- **CSV export**: the terms file's *Amount* includes top-ups, with a new *Of which top-ups* column after it.
 
 - **Report a problem** is no longer in Settings → General; it stays at the bottom of the page and next to a load
   error.

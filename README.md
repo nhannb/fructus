@@ -10,12 +10,20 @@ on cash accounts and calculates their interest exactly. It does not connect to a
 - Calculates simple and compound interest with common day-count conventions, tax, and rounding, in exact decimal
   arithmetic.
 - Shows accrued, expected, and received interest, and matches the bank's INTEREST activities to expected payments.
-- Renews deposits at maturity and simulates early withdrawals.
-- Shows liquidity, a maturity ladder, and a planner for raising money by a date.
+- Records [money added during a term](docs/user-guide/term-deposits.md#add-money-to-a-term-top-ups), renews deposits
+  at maturity, and [simulates early withdrawals](docs/user-guide/withdrawal-and-termination.md).
+- [Plans how to raise money](docs/user-guide/liquidity-and-planning.md#i-need-money-before-my-deposits-mature) by a
+  date at the lowest cost, and shows when your money becomes available.
+- Puts maturities in [your calendar](docs/user-guide/fields-and-export.md#calendar-export), with a reminder before
+  each.
 - Includes templates for 20 products in 12 countries, written in a JavaScript Object Notation (JSON)
   [rule language](docs/dsl/index.md).
 - Warns when deposits at one bank exceed the deposit-insurance limit.
 - Exports terms and payments as comma-separated values (CSV).
+
+![Deposit maturity timeline: each deposit as a bar from start to maturity, with today marked](docs/images/maturity-timeline.png)
+
+![Coming in by month: principal and interest returned per month for the next 12 months](docs/images/coming-in.png)
 
 Fructus does not move money. It stores each deposit as add-on data. Interest counts in net worth only after an
 INTEREST activity records it. Expected and accrued amounts are projections, not guarantees. Read the
@@ -34,8 +42,8 @@ Result: **Deposits** appears in the sidebar. To record a deposit, follow
 
 ## Documentation
 
-The [documentation index](docs/index.md) lists the user guide, concepts, architecture, and rule language. The
-[roadmap](ROADMAP.md) lists planned work.
+Start with [How do I…?](docs/user-guide/how-do-i.md), which links common tasks to their steps. The
+[documentation index](docs/index.md) lists every page. The [roadmap](ROADMAP.md) lists planned work.
 
 ## Report a problem
 
