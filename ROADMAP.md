@@ -12,12 +12,20 @@ order is a plan, not a promise. To suggest an item, open an [issue](https://gith
 - **Check recorded interest**: confirm that Wealthfolio keeps the activity id the add-on sends, so that recording the
   same payment twice cannot create two activities.
 
-## 0.7: top-ups, reminders, and guides
+## 0.7: top-ups, impact previews, reminders, and guides
 
 - **Child terms for top-ups.** Some deposits accept more money during the term. Each top-up becomes a child term
   under the original term, with its own amount, start date, and rate (the parent's rate unless the bank set another).
   A child term uses the parent's rules and matures with the parent. The parent shows the total of its children.
   Interest added to the deposit by compounding is not a child term: the rules already calculate it.
+- **Impact preview.** Before you add or take out money, a chart shows what that action on the chosen date does to
+  the term: the interest over the term as it is and after the action, and the change at maturity. The same preview
+  appears in three places:
+  - **Add money…**: the extra interest the top-up earns until maturity;
+  - the early-withdrawal simulation: the cash you receive and the interest you give up;
+  - **Need money?**: for each deposit in the plan, the interest you keep and the interest you give up.
+
+  The figures come from each term's own rules, charges, and tax. Nothing is saved until you confirm the action.
 - **Calendar export.** Maturity dates and expected interest payments saved as a calendar file (`.ics`), with a
   reminder before each, to import into any calendar application.
 - **Task-first guides.** User documentation organised by what you want to do, with screenshots of the Liquidity
