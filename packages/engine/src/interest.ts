@@ -20,6 +20,28 @@ export interface Deposit {
   months: number;
   /** ISO 4217 code of the principal and all its interest. */
   currency: string;
+  /**
+   * Money added during the term, each from its own day (after `start`, before maturity). A top-up earns interest at its
+   * own rate (the deposit's when absent), matures with the deposit, and is paid on the deposit's payment dates.
+   */
+  topUps?: TopUp[];
+}
+
+export interface TopUp {
+  /** YYYY-MM-DD: the day the money was added. */
+  start: string;
+  principal: DecimalLike;
+  /** Nominal yearly rate, %; the deposit's when absent. */
+  ratePct?: DecimalLike;
+}
+
+/** One part of a deposit, calculated on its own: the original amount, or a top-up. */
+export interface Piece {
+  principal: Decimal;
+  ratePct: Decimal;
+  start: string;
+  /** The deposit's maturity: every piece matures with it. */
+  maturity: string;
 }
 
 /** One interest payment the contract makes, before and after tax, with how it was worked out. */
@@ -49,7 +71,9 @@ export interface Split {
 export interface CalculationResult {
   depositId: string;
   currency: string;
+  /** With every top-up. */
   principal: Decimal;
+  /** The deposit's own rate; a top-up may have another. */
   ratePct: Decimal;
   /** The yearly yield once compounding is counted (APY); the rate itself for simple interest. */
   apyPct: Decimal;
@@ -98,10 +122,50 @@ export function checkDeposit(d: Deposit): void {
   } catch {
     problems.push(`rate: not a number (${String(d.ratePct)})`);
   }
+  if (!problems.length) {
+    const due = maturityOf(d);
+    (d.topUps ?? []).forEach((u, i) => {
+      const at = `topUps[${i}]`;
+      if (!isDate(u.start)) problems.push(`${at}.start: not a date (${u.start})`);
+      else if (!(u.start > d.start && u.start < due)) problems.push(`${at}.start: after the start (${d.start}) and before maturity (${due})`);
+      try {
+        if (!dec(u.principal).isPositive() || dec(u.principal).isZero()) problems.push(`${at}.principal: above 0`);
+      } catch {
+        problems.push(`${at}.principal: not a number (${String(u.principal)})`);
+      }
+      try {
+        if (u.ratePct !== undefined && dec(u.ratePct).isNegative()) problems.push(`${at}.rate: 0 or more`);
+      } catch {
+        problems.push(`${at}.rate: not a number (${String(u.ratePct)})`);
+      }
+    });
+  }
   if (problems.length) throw new DepositError(`Deposit ${d.id}: ${problems.join('; ')}`);
 }
 
 export const maturityOf = (d: Pick<Deposit, 'start' | 'months'>) => addMonths(d.start, d.months);
+
+/** The deposit's parts: the original amount first, then each top-up by date. */
+export function piecesOf(d: Deposit): Piece[] {
+  const maturity = maturityOf(d);
+  const rate = dec(d.ratePct);
+  return [
+    { principal: dec(d.principal), ratePct: rate, start: d.start, maturity },
+    ...[...(d.topUps ?? [])].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0))
+      .map((u) => ({ principal: dec(u.principal), ratePct: u.ratePct === undefined ? rate : dec(u.ratePct), start: u.start, maturity }))
+  ];
+}
+
+/** The principal with every top-up. */
+export const principalOf = (d: Deposit): Decimal => sum(piecesOf(d).map((p) => p.principal));
+
+/** Interest of all the pieces from a to b (each from its own start), before tax and not rounded. */
+function piecesBetween(pieces: Piece[], a: string, b: string, r: Rules): Decimal {
+  return sum(pieces.map((p) => {
+    const from = p.start > a ? p.start : a;
+    return from < b ? interestBetween(p.principal, p.ratePct, from, b, r) : ZERO;
+  }));
+}
 
 /** Interest on `principal` from a to b, before tax and not rounded. */
 export function interestBetween(principal: DecimalLike, ratePct: DecimalLike, a: string, b: string, r: Rules): Decimal {
@@ -142,10 +206,12 @@ export function schedule(d: Deposit, r: Rules): InterestPayment[] {
     }
     dates.push(due);
   }
+  const pieces = piecesOf(d);
   let from = d.start;
   return dates.map((date) => {
     // Interest paid out each period is not compounded on; at maturity a compounding term pays all it has built up.
-    const exact = interestBetween(d.principal, d.ratePct, from, date, r);
+    // A top-up earns from its own day; the payment is one amount, rounded once.
+    const exact = piecesBetween(pieces, from, date, r);
     const gross = roundTo(exact, roundingOf(r));
     const p: InterestPayment = {
       depositId: d.id, from, date, days: daysBetween(from, date), yearFraction: yearFraction(from, date, r.dayCount),
@@ -173,7 +239,7 @@ function accruedGross(d: Deposit, r: Rules, pays: InterestPayment[], until: stri
       from = p.date;
     }
   }
-  if (from < until) earned = earned.plus(roundTo(interestBetween(d.principal, d.ratePct, from, until, r), roundingOf(r)));
+  if (from < until) earned = earned.plus(roundTo(piecesBetween(piecesOf(d), from, until, r), roundingOf(r)));
   return earned;
 }
 
@@ -186,19 +252,22 @@ const max0 = (x: Decimal) => (x.isNegative() ? ZERO : x);
  */
 export function earlyWithdrawalNet(d: Deposit, day: string, r: Rules, accrued: Decimal): Decimal {
   const e = resolveEarly(r.early);
-  const principal = dec(d.principal);
-  const rate = dec(d.ratePct);
-  const simple = (ratePct: Decimal) => principal.times(max0(ratePct).div(100)).times(yearFraction(d.start, day, 'act365'));
+  // Each piece (the original amount, each top-up) is held from its own day; a piece added after `day` gets nothing.
+  const pieces = piecesOf(d).filter((p) => p.start < day);
+  const simple = (p: Piece, ratePct: Decimal) => p.principal.times(max0(ratePct).div(100)).times(yearFraction(p.start, day, 'act365'));
   let gross: Decimal;
   if (e.kind === 'fraction') gross = accrued.times(e.pct).div(100);
-  else if (e.kind === 'ratePenalty') gross = simple(rate.minus(e.points));
+  else if (e.kind === 'ratePenalty') gross = sum(pieces.map((p) => simple(p, p.ratePct.minus(e.points))));
   else if (e.kind === 'tiered') {
-    const held = e.by === 'months' ? monthsHeld(d.start, day) : (100 * daysBetween(d.start, day)) / Math.max(1, daysBetween(d.start, maturityOf(d)));
-    const step = [...e.steps].sort((a, b) => a.from - b.from).filter((x) => held >= x.from).at(-1);
-    gross = step ? simple(rate.times(step.keepPct).div(100)) : simple(dec(e.floorRate));
+    const steps = [...e.steps].sort((a, b) => a.from - b.from);
+    gross = sum(pieces.map((p) => {
+      const held = e.by === 'months' ? monthsHeld(p.start, day) : (100 * daysBetween(p.start, day)) / Math.max(1, daysBetween(p.start, p.maturity));
+      const step = steps.filter((x) => held >= x.from).at(-1);
+      return step ? simple(p, p.ratePct.times(step.keepPct).div(100)) : simple(p, dec(e.floorRate));
+    }));
   } else if (e.kind === 'penaltyMonths') {
     const n = e.byTerm?.slice().sort((a, b) => a.upToMonths - b.upToMonths).find((x) => d.months <= x.upToMonths)?.months ?? e.months;
-    gross = accrued.minus(principal.times(rate.div(100)).times(n).div(12));
+    gross = accrued.minus(sum(pieces.map((p) => p.principal.times(p.ratePct.div(100)).times(n).div(12))));
   } else throw new RangeError(`Early withdrawal rule: ${String((e as { kind: unknown }).kind)}`);
   // Tax is withheld from interest paid, not from a penalty; the net is rounded once.
   const net = gross.isPositive() && !gross.isZero() ? gross.times(dec(100).minus(r.taxPct)).div(100) : gross;
@@ -214,7 +283,7 @@ const EARLY_WORDS: Record<Rules['early']['kind'], string> = {
   tiered: 'pays a share of the contract rate, simple, by how long the deposit was held'
 };
 
-function assumptions(r: Rules): string[] {
+function assumptions(r: Rules, topUps = false): string[] {
   const rd = roundingOf(r);
   return [
     `Day count: ${DAY_COUNTS[r.dayCount]}.`,
@@ -229,6 +298,9 @@ function assumptions(r: Rules): string[] {
     accessOf(r).early === 'not-allowed'
       ? `No withdrawal before maturity; if the bank agreed, it ${EARLY_WORDS[r.early.kind]}.`
       : `Withdrawing early ${EARLY_WORDS[r.early.kind]}${r.early.kind === 'fraction' || r.early.kind === 'penaltyMonths' ? '' : ' (Actual/365)'}${accessOf(r).noticeDays ? `, paid out ${accessOf(r).noticeDays} days after notice` : ''}.`,
+    ...(topUps
+      ? ['Each top-up earns interest from the day it was added, at its own rate, matures with the deposit, and is paid on the deposit\'s payment dates; each payment is one amount, rounded once.']
+      : []),
     'Expected and accrued interest are projections from the contract, not money received.'
   ];
 }
@@ -248,7 +320,7 @@ export function calculate(d: Deposit, r: Rules, asOf: string): CalculationResult
   return {
     depositId: d.id,
     currency: d.currency,
-    principal: dec(d.principal),
+    principal: principalOf(d),
     ratePct: dec(d.ratePct),
     apyPct: apy(d.ratePct, r.compounding),
     start: d.start,
@@ -263,8 +335,8 @@ export function calculate(d: Deposit, r: Rules, asOf: string): CalculationResult
     earlyWithdrawal: {
       through, net: earlyWithdrawalNet(d, through, r, accrued.gross), allowed: accessOf(r).early === 'allowed', noticeDays: accessOf(r).noticeDays ?? 0
     },
-    expectedMaturityAmount: dec(d.principal).plus(expected.net),
+    expectedMaturityAmount: principalOf(d).plus(expected.net),
     payments,
-    assumptions: assumptions(r)
+    assumptions: assumptions(r, Boolean(d.topUps?.length))
   };
 }

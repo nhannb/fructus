@@ -8,7 +8,7 @@
 // currency: only money in the currency needed counts.
 import { addDays, daysBetween } from './dates.ts';
 import { amountText, dec, sum, ZERO, type Decimal, type DecimalLike } from './decimal.ts';
-import { maturityOf, type Deposit } from './interest.ts';
+import { maturityOf, principalOf, type Deposit } from './interest.ts';
 import { accessOf, roundingOf, type Rules } from './rules.ts';
 import { simulateWithdrawal, type WithdrawalSimulation } from './withdrawal.ts';
 
@@ -104,7 +104,7 @@ export function partialForProceeds(deposit: Deposit, rules: Rules, date: string,
   simulate: typeof simulateWithdrawal = simulateWithdrawal): WithdrawalSimulation | undefined {
   const pa = accessOf(rules).partial;
   if (!pa || !want.isPositive() || want.isZero()) return undefined;
-  const whole = dec(deposit.principal);
+  const whole = principalOf(deposit);
   const step = pa.increment ? dec(pa.increment) : dec(1).div(dec(10).pow(roundingOf(rules).decimals));
   const maxAmount = minDecimal(whole.minus(step), whole.minus(pa.minRemaining ?? 0));
   let loU = (pa.minAmount ? dec(pa.minAmount) : step).div(step).ceil().minus(1); // known to fall short (below the minimum)
@@ -175,11 +175,11 @@ export function planWithdrawal(sources: PlanSource[], cash: PlanCash[], req: Pla
     const due = maturityOf(s.deposit);
     const label = s.label ?? s.deposit.id;
     if (due <= req.today) {
-      free.push({ kind: 'matured', id: s.deposit.id, label, amount: dec(s.deposit.principal), proceeds: dec(s.deposit.principal), cost: ZERO, impact: ZERO, availableOn: req.today, partial: false, reason: `matured on ${due}` });
+      free.push({ kind: 'matured', id: s.deposit.id, label, amount: principalOf(s.deposit), proceeds: principalOf(s.deposit), cost: ZERO, impact: ZERO, availableOn: req.today, partial: false, reason: `matured on ${due}` });
       continue;
     }
     if (due <= req.by) {
-      free.push({ kind: 'maturing', id: s.deposit.id, label, amount: dec(s.deposit.principal), proceeds: dec(s.deposit.principal), cost: ZERO, impact: ZERO, availableOn: due, partial: false, reason: `matures on ${due}, in time` });
+      free.push({ kind: 'maturing', id: s.deposit.id, label, amount: principalOf(s.deposit), proceeds: principalOf(s.deposit), cost: ZERO, impact: ZERO, availableOn: due, partial: false, reason: `matures on ${due}, in time` });
       continue;
     }
     if (s.deposit.start > req.today) continue;

@@ -8,7 +8,7 @@
 // Notes are information about timing, not advice.
 import { addDays, daysBetween } from './dates.ts';
 import { amountText, dec, sum, ZERO, type Decimal, type DecimalLike } from './decimal.ts';
-import { calculate, type Deposit } from './interest.ts';
+import { apy, calculate, piecesOf, type Deposit } from './interest.ts';
 import { simulateWithdrawal } from './withdrawal.ts';
 import type { Rules } from './rules.ts';
 
@@ -181,8 +181,11 @@ export function interestSummary(deposits: { deposit: Deposit; rules: Rules }[], 
     s.principal = s.principal.plus(c.principal);
     s.expectedNet = s.expectedNet.plus(c.expected.net);
     s.accruedNet = s.accruedNet.plus(c.accrued.net);
-    s.weighted = s.weighted.plus(c.principal.times(c.ratePct));
-    s.weightedNet = s.weightedNet.plus(c.principal.times(c.apyPct).times(dec(100).minus(rules.taxPct)).div(100));
+    // Weighted by each piece, as a top-up can have its own rate.
+    for (const p of piecesOf(deposit)) {
+      s.weighted = s.weighted.plus(p.principal.times(p.ratePct));
+      s.weightedNet = s.weightedNet.plus(p.principal.times(apy(p.ratePct, rules.compounding)).times(dec(100).minus(rules.taxPct)).div(100));
+    }
     out.set(c.currency, s);
   }
   return [...out.values()].map(({ weighted, weightedNet, ...s }) => ({

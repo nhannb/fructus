@@ -10,7 +10,7 @@
 import { addDays } from './dates.ts';
 import { yearFraction } from './daycount.ts';
 import { amountText, dec, roundTo, sum, ZERO, type Decimal, type DecimalLike } from './decimal.ts';
-import { calculate, maturityOf, monthsHeld, type Deposit } from './interest.ts';
+import { calculate, maturityOf, monthsHeld, principalOf, type Deposit } from './interest.ts';
 import { accessOf, roundingOf, type Penalty, type Rules } from './rules.ts';
 
 export interface PenaltyCharge {
@@ -84,7 +84,7 @@ export function penaltiesFor(d: Deposit, r: Rules, date: string, amount: Decimal
 
 /** Simulates taking `amount` (default all) out of the deposit on `date`. Changes nothing. */
 export function simulateWithdrawal(d: Deposit, r: Rules, req: WithdrawalRequest): WithdrawalSimulation {
-  const whole = dec(d.principal);
+  const whole = principalOf(d);
   const amount = req.amount === undefined ? whole : dec(req.amount);
   const access = accessOf(r);
   const maturity = maturityOf(d);
@@ -111,13 +111,19 @@ export function simulateWithdrawal(d: Deposit, r: Rules, req: WithdrawalRequest)
     }
   }
   const valid = amount.isPositive() && !amount.isZero() && !amount.gt(whole) && req.date >= d.start;
-  const part: Deposit = { ...d, principal: valid ? amount : whole };
+  // A partial withdrawal takes from the original amount and each top-up in proportion.
+  const share = valid ? amount.div(whole) : dec(1);
+  const part: Deposit = share.eq(1) ? d : {
+    ...d, principal: dec(d.principal).times(share),
+    topUps: d.topUps?.map((u) => ({ ...u, principal: dec(u.principal).times(share) }))
+  };
+  const taken = valid ? amount : whole;
   const c = calculate(part, r, valid ? req.date : d.start);
   const expectedInterest = c.expected.net;
   const interestToDate = c.accrued.net;
   const early = atMaturity ? expectedInterest : c.earlyWithdrawal.net;
   const recalculatedInterest = early.isNegative() ? ZERO : early;
-  const penalties = atMaturity ? [] : penaltiesFor(d, r, req.date, part.principal as Decimal);
+  const penalties = atMaturity ? [] : penaltiesFor(d, r, req.date, taken);
   if (early.isNegative())
     penalties.unshift({
       label: 'Interest penalty beyond the interest earned', basis: 'beyond-interest', amount: early.negated(),
@@ -132,17 +138,18 @@ export function simulateWithdrawal(d: Deposit, r: Rules, req: WithdrawalRequest)
   if (kind === 'partial') warnings.push(`The other ${amountText(whole.minus(amount))} ${d.currency} stays in, on the same terms.`);
   return {
     depositId: d.id, currency: d.currency, date: req.date, kind, allowed: refusals.length === 0, refusals,
-    amount: part.principal as Decimal, remaining: whole.minus(part.principal as Decimal),
+    amount: taken, remaining: whole.minus(taken),
     expectedInterest, interestToDate, recalculatedInterest, interestReduction, interestForfeited,
     penalties, penaltyTotal,
     financialImpact: interestReduction.plus(penaltyTotal),
     costNow: interestForfeited.plus(penaltyTotal),
-    proceeds: (part.principal as Decimal).plus(recalculatedInterest).minus(penaltyTotal),
+    proceeds: taken.plus(recalculatedInterest).minus(penaltyTotal),
     availableOn: addDays(req.date, notice),
     assumptions: [
       ...c.assumptions.filter((a) => !a.startsWith('Expected and accrued')),
       'Interest amounts are after tax; charges are not taxed and are not interest.',
       ...(kind === 'partial' ? ['The early-withdrawal rule applies to the part withdrawn only.'] : []),
+      ...(kind === 'partial' && d.topUps?.length ? ['A partial withdrawal is taken from the original amount and each top-up in proportion.'] : []),
       ...(notice ? [`The money arrives ${notice} days after notice.`] : [])
     ],
     warnings

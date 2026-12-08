@@ -17,6 +17,10 @@ A calculation needs five things about the deposit and one rule:
 | Currency | VND (from the Wealthfolio account) |
 | Rule | Simple interest, Actual/365, paid at maturity, no tax, rounded to whole dong |
 
+A deposit can also have **top-ups**: amounts added during the term, each with its own day and, optionally, its own
+rate. Each earns interest from its own day and matures with the deposit; each payment adds the interest of every part
+and is rounded once ([specification](../dsl/specification.md#514-top-ups)).
+
 The engine calculates nothing else: it does not know the bank, the depositor's tax position or the market rate.
 
 ## Steps

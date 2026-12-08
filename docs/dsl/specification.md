@@ -332,6 +332,35 @@ guarantee of what a bank pays: a bank can round differently, count days differen
 not describe. **Received interest** is recorded only as an INTEREST activity in Wealthfolio (see the
 [transaction model](../concepts/transaction-model.md)).
 
+### 5.14 Top-ups
+
+A **top-up** is money added to a deposit during its term. Top-ups are part of the deposit, not of its rule: the rule
+language has no field for them, and a rule neither allows nor forbids them. Each top-up *j* has an amount *P*ⱼ, a day
+*s*ⱼ with *s* < *s*ⱼ < *m*, and a rate *R*ⱼ (the deposit's *R* when none is given).
+
+The deposit is calculated as **pieces**: the original amount (*P*, *R*, from *s*) and each top-up (*P*ⱼ, *R*ⱼ, from
+*s*ⱼ). Every piece matures on the deposit's *m*. Iₚ(*a*, *b*) is the interest of piece *p* from max(*a*, *sₚ*) to
+*b* by 5.3 or 5.4, or 0 when that start is not before *b*.
+
+- **Payment dates** are the deposit's (5.5), counted from *s*. A top-up's first period runs from its own day to the
+  next payment date.
+- **Each payment** is one amount, rounded once: exactᵢ = Σₚ Iₚ(*d*ᵢ₋₁, *d*ᵢ); grossᵢ = round(exactᵢ). Tax applies
+  to grossᵢ as in 5.7.
+- **Accrued interest** for the running period is round(Σₚ Iₚ(*d*ⱼ, *x̂*)).
+- **Principal** and the **maturity value** use *P* + Σ *P*ⱼ.
+- **Early withdrawal** (5.9) holds each piece from its own day: the time-based kinds (`demand`, `ratePenalty`,
+  `tiered`) sum their formula over the pieces that started before the withdrawal day, each with its own rate and
+  holding period; `penaltyMonths` deducts Σₚ *P*ₚ × *R*ₚ/100 × *n*/12; `fraction` applies to the accrued total.
+- A **partial withdrawal** (5.10) takes from every piece in proportion to its amount.
+
+A bank can round each top-up's interest apart, or pay a top-up on its own dates; the figures then differ by those
+rounding steps or that timing.
+
+Example: *P* = 10,000 at 5 %, *s* = 2026-01-01, *N* = 12, simple interest, Actual/365, paid at maturity, whole units;
+a top-up of 5,000 on 2026-07-01, 184 days before *m* = 2027-01-01. Expected gross =
+round(10,000 × 0.05 × 365/365 + 5,000 × 0.05 × 184/365) = round(500 + 126.0274) = **626**. The test suite checks
+this and the other top-up cases (`packages/engine/src/topups.test.ts`).
+
 ## 6. Worked examples
 
 Each example below is also a file in [examples](examples/README.md), and the test suite checks every figure.

@@ -86,7 +86,8 @@ The following products and behaviours cannot be described in schema version 1. T
 - an account without a maturity date (a flexible savings account);
 - a rate that changes during the term (variable, stepped or bonus rates);
 - interest that depends on the balance (tiered rates by amount);
-- deposits that receive further contributions (recurring-deposit or installment-savings products);
+- deposits that receive regular contributions on a schedule (recurring-deposit or installment-savings products);
+  a one-off top-up is recorded on the deposit instead ([top-ups](specification.md#514-top-ups));
 - tax that depends on the depositor (allowances, thresholds, treaty rates);
 - interest paid on a schedule that is not a whole number of months from the start date;
 - day counts other than Actual/365 (Fixed), Actual/360 and 30/360 (US bond basis);
