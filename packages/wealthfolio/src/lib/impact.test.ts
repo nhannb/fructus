@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { planWithdrawal } from '@fructus/engine';
-import { figures, rulesOf, toDeposit, withTopUp, type Term } from './engine.ts';
+import { figures, rulesOf, toDeposit, withChild, type Term } from './engine.ts';
 import { impactOfChange, impactOfWithdrawal, planImpacts, sampleDays } from './impact.ts';
 import { templateOf } from './templates.ts';
 
@@ -19,7 +19,7 @@ test('sample days: start, every month to maturity, the action day; fewer for a l
 });
 
 test('top-up: the same curve until its day, then more interest; the change is the extra interest at maturity', () => {
-  const after = withTopUp(t, { id: 'u', amount: 5_000, start: '2027-04-01' });
+  const after = withChild(t, { id: 'u', amount: 5_000, start: '2027-04-01' });
   const i = impactOfChange(t, after, GENERIC, '2027-04-01');
   for (const p of i.points.filter((p) => p.date <= '2027-04-01')) assert.equal(p.after, p.before, p.date);
   for (const p of i.points.filter((p) => p.date > '2027-04-01')) assert.ok(p.after > p.before, p.date);

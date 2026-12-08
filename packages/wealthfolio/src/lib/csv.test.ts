@@ -33,7 +33,7 @@ test('csv: terms and payments with the user’s fields as columns', () => {
   assert.match(pays[1], /^2027-02-15,Savings,VND,"Bank B, Ltd",,payout,0,/);
   assert.match(pays.at(-1)!, /^2027-05-15,.*,maturity,20000000,/);
   // A top-up: Amount is the whole principal, with the top-ups apart; the maturity returns all of it.
-  const topped = { ...a, topUps: [{ id: 'u1', amount: 2_000_000, start: '2026-09-10' }] };
+  const topped = { ...a, children: [{ id: 'u1', amount: 2_000_000, start: '2026-09-10' }] };
   assert.match(termsCsv([topped], ctx).replace('\uFEFF', '').split('\r\n')[1], /^Savings,VND,Bank A,,12000000,2000000,6,/);
   assert.match(paymentsCsv([topped], ctx).replace('\uFEFF', '').trim().split('\r\n').at(-1)!, /,maturity,12000000,/);
 });

@@ -36,7 +36,7 @@ export function termsCsv(terms: Term[], c: Context): string {
     const a = c.accountOf(t.accountId);
     const f = figures(t, c.today, c.base);
     const r = { ...c.base, ...t.rules };
-    return [a?.name ?? t.accountId, a?.currency ?? '', ...c.fields.map((x) => t.fields?.[x.id] ?? ''), principalOf(t), total((t.topUps ?? []).map((u) => u.amount)), t.rate,
+    return [a?.name ?? t.accountId, a?.currency ?? '', ...c.fields.map((x) => t.fields?.[x.id] ?? ''), principalOf(t), total((t.children ?? []).map((u) => u.amount)), t.rate,
       Math.round(f.apy * 1000) / 1000, c.templateName(t), r.compounding, r.dayCount, r.payout, r.taxPct, t.start, t.months, f.due,
       f.daysLeft, f.earned, f.earnedNet, f.atMaturity, f.atMaturityNet, f.ifBrokenToday,
       STATUS[status(t, c.today, c.base, c.matched, c.lateAfterDays)], t.history?.length ?? 0];

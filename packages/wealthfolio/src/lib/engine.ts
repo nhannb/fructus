@@ -12,15 +12,21 @@ import {
 export { monthsHeld } from '@fructus/engine';
 export type { Compounding, DayCount, EarlyRule, Payout, Rules } from '@fructus/engine';
 
-/** Money added to a term during its period (a child term): it earns from its own day and matures with the term. */
-export interface TopUp {
-  id: string;
-  amount: number;
-  /** The day the money was added: after the term's start, before its maturity. */
-  start: string;
-  /** Nominal yearly rate, %; the term's when absent. */
-  rate?: number;
-}
+/**
+ * A child term as stored: money added to a term during its period (a top-up). It keeps only what makes it a child (its
+ * id, the day the money was added, the amount) and what it overrides (its rate, your fields). Everything else is its
+ * parent's, inherited implicitly: `childTerm` builds the full term from the parent each time one is needed, so a child
+ * can never disagree with its parent. It earns from its own day and matures with the parent.
+ */
+export type ChildTerm = Pick<Term, 'id' | 'start' | 'amount'> & Partial<Pick<Term, 'rate' | 'fields'>>;
+
+/** A child term in full: the parent's account, template and rules, its own day, amount and rate, and the parent's maturity. */
+export type ChildTermView = Omit<Term, 'months' | 'children' | 'history'> & {
+  /** The parent term's id. */
+  parentId: string;
+  /** The day it matures: the parent's maturity. */
+  due: string;
+};
 
 export interface HistoryEntry {
   start: string;
@@ -29,7 +35,7 @@ export interface HistoryEntry {
   amount: number;
   rate: number;
   /** Money added during the period. */
-  topUps?: TopUp[];
+  children?: ChildTerm[];
   paid: number | null;
   /** What went into the next period: the interest paid ('actual'), the interest expected ('estimated'), or none. */
   rolloverBasis?: 'actual' | 'estimated' | 'none';
@@ -56,7 +62,7 @@ export interface Term {
   /** Your fields (Bank, Note, …) by field id. */
   fields?: Record<string, string>;
   /** Money added during the current period, by date. */
-  topUps?: TopUp[];
+  children?: ChildTerm[];
   history?: HistoryEntry[];
   /** Closed terms are archived and excluded from active calculations. */
   closedAt?: string;
@@ -92,15 +98,24 @@ export const plus = (a: number | string, b: number | string): number => dec(Stri
 /** The engine's view of a term. The currency is the account's; XXX ("no currency") where the caller has none. */
 export const toDeposit = (t: Term, currency = 'XXX'): Deposit => ({
   id: t.id, principal: t.amount, ratePct: t.rate, start: t.start, months: t.months, currency,
-  ...(t.topUps?.length ? { topUps: t.topUps.map((u) => ({ start: u.start, principal: u.amount, ...(u.rate === undefined ? {} : { ratePct: u.rate }) })) } : {})
+  ...(t.children?.length ? { topUps: t.children.map((u) => ({ start: u.start, principal: u.amount, ...(u.rate === undefined ? {} : { ratePct: u.rate }) })) } : {})
 });
 
 /** The term's principal: its amount and every top-up. */
-export const principalOf = (t: Pick<Term, 'amount' | 'topUps'>): number => total([t.amount, ...(t.topUps ?? []).map((u) => u.amount)]);
+/** A child term in full, built from its parent: whatever the child doesn't set is the parent's. */
+export function childTerm(parent: Term, c: ChildTerm): ChildTermView {
+  const { months: _m, children: _c, history: _h, ...inherited } = parent;
+  return {
+    ...inherited, id: c.id, start: c.start, amount: c.amount, rate: c.rate ?? parent.rate,
+    fields: { ...parent.fields, ...c.fields }, parentId: parent.id, due: dueOf(parent)
+  };
+}
+
+export const principalOf = (t: Pick<Term, 'amount' | 'children'>): number => total([t.amount, ...(t.children ?? []).map((u) => u.amount)]);
 
 /** A top-up from the form, or why it is refused: an amount above 0, a day inside the term, a rate (blank: the term's). */
-export function parseTopUp(t: Term, input: { amount?: string; start?: string; rate?: string }, id: string):
-  { topUp: TopUp; errors?: undefined } | { errors: string[]; topUp?: undefined } {
+export function parseChild(t: Term, input: { amount?: string; start?: string; rate?: string }, id: string):
+  { child: ChildTerm; errors?: undefined } | { errors: string[]; child?: undefined } {
   const amount = Number(String(input.amount ?? '').replace(/[,\s_]/g, '') || NaN);
   const rateText = String(input.rate ?? '').trim().replace(',', '.');
   const rate = rateText === '' ? undefined : Number(rateText);
@@ -111,20 +126,20 @@ export function parseTopUp(t: Term, input: { amount?: string; start?: string; ra
   else if (!(input.start! > t.start && input.start! < due)) errors.push(`Date: after the term's start (${t.start}) and before its maturity (${due}).`);
   if (rate !== undefined && !(rate >= 0 && rate < 100)) errors.push('Rate: a yearly % from 0 to 100, or blank for the term\'s.');
   if (errors.length) return { errors };
-  return { topUp: { id, amount, start: input.start!, ...(rate === undefined ? {} : { rate }) } };
+  return { child: { id, amount, start: input.start!, ...(rate === undefined ? {} : { rate }) } };
 }
 
 /** The term with a top-up added (kept in date order) or removed. */
-export const withTopUp = (t: Term, u: TopUp): Term =>
-  ({ ...t, topUps: [...(t.topUps ?? []), u].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0)) });
-export const withoutTopUp = (t: Term, id: string): Term => {
-  const rest = (t.topUps ?? []).filter((u) => u.id !== id);
-  const { topUps: _, ...base } = t;
-  return rest.length ? { ...base, topUps: rest } : base;
+export const withChild = (t: Term, u: ChildTerm): Term =>
+  ({ ...t, children: [...(t.children ?? []), u].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0)) });
+export const withoutChild = (t: Term, id: string): Term => {
+  const rest = (t.children ?? []).filter((u) => u.id !== id);
+  const { children: _, ...base } = t;
+  return rest.length ? { ...base, children: rest } : base;
 };
 
 /** The top-ups no longer inside the term (after its start or dates changed): they must be removed or moved first. */
-export const topUpsOutside = (t: Term): TopUp[] => (t.topUps ?? []).filter((u) => !(u.start > t.start && u.start < dueOf(t)));
+export const childrenOutside = (t: Term): ChildTerm[] => (t.children ?? []).filter((u) => !(u.start > t.start && u.start < dueOf(t)));
 
 export const yearFraction = (a: string, b: string, dc: DayCount): number => yearFractionD(a, b, dc).toNumber();
 export const interestBetween = (principal: number, ratePct: number, a: string, b: string, r: Rules): number =>

@@ -17,7 +17,7 @@ if (!params.has('empty')) {
   store.set('terms', JSON.stringify([
     ...usd.map(([start, months, amount, rate], i) => ({ id: `demo-${i}`, accountId: 'savings', bank: i % 2 ? 'Bank B' : 'Bank A', amount, rate, start, months, history: [],
       // A top-up (0.7): 5,000 added to the 25,000 term two months in.
-      ...(i === 2 ? { topUps: [{ id: 'demo-topup', amount: 5_000, start: '2026-11-20' }] } : {}) })),
+      ...(i === 2 ? { children: [{ id: 'demo-topup', amount: 5_000, start: '2026-11-20' }] } : {}) })),
     { id: 'demo-old', accountId: 'savings', bank: 'Bank A', note: 'first one', amount: 5_000, rate: 4.5, start: '2025-11-20', months: 12, history: [] },
     // Made with version 1 of the Festgeld rule (before "no early withdrawal"): offers "Update rules to v2…".
     { id: 'demo-de1', accountId: 'eur', templateId: 'de-festgeld', fields: { bank: 'Bank D' }, amount: 15_000, rate: 2.6, start: '2026-04-01', months: 12, history: [],

@@ -45,7 +45,7 @@ export function TermCards({ terms, currency, today, base, matched, lateAfterDays
             </div>
             <div className="flex flex-col items-end tabular-nums">
               <AmountDisplay value={principalOf(x.t)} currency={currency} className="text-sm font-semibold" />
-              {x.t.topUps?.length ? <span className="text-muted-foreground text-xs">incl. {x.t.topUps.length} top-up{x.t.topUps.length > 1 ? 's' : ''}</span> : null}
+              {x.t.children?.length ? <span className="text-muted-foreground text-xs">incl. {x.t.children.length} top-up{x.t.children.length > 1 ? 's' : ''}</span> : null}
               <span className="text-muted-foreground text-xs">{x.t.rate}%{x.r.compounding !== 'simple' ? ` · APY ${x.f.apy.toFixed(2)}%` : ''}</span>
             </div>
           </div>

@@ -80,7 +80,7 @@ export function AccountTable({ terms, currency, today, base, matched, lateAfterD
       cell: ({ row: { original: x } }) => (
         <div className={num}>
           <AmountDisplay value={principalOf(x.t)} currency={currency} />
-          {x.t.topUps?.length ? <span className={sub}>incl. {x.t.topUps.length} top-up{x.t.topUps.length > 1 ? 's' : ''}</span> : null}
+          {x.t.children?.length ? <span className={sub}>incl. {x.t.children.length} top-up{x.t.children.length > 1 ? 's' : ''}</span> : null}
           {x.t.history?.length ? <span className={sub}>renewed {x.t.history.length}×</span> : null}
         </div>
       ),
@@ -198,7 +198,7 @@ export function RowActions({ x, recording, onRenew, onEdit, onDelete, onRecord, 
               )}
               {x.f.state !== 'due' && onTopUps && (
                 <DropdownMenuItem onClick={() => onTopUps(x.t)}>
-                  <Icons.Plus className="me-2 h-4 w-4" />{x.t.topUps?.length ? `Top-ups (${x.t.topUps.length})…` : 'Add money…'}
+                  <Icons.Plus className="me-2 h-4 w-4" />{x.t.children?.length ? `Top-ups (${x.t.children.length})…` : 'Add money…'}
                 </DropdownMenuItem>
               )}
               {x.upgrade && (

@@ -1,7 +1,7 @@
 // Calendar export (ics.ts): iCalendar events for coming maturities and payments, with reminders.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { withTopUp, type Term } from './engine.ts';
+import { withChild, type Term } from './engine.ts';
 import { fold, icsText, maturityCalendar, REMIND_DAYS } from './ics.ts';
 import { DEFAULT_FIELDS } from './settings.ts';
 import { templateOf } from './templates.ts';
@@ -42,7 +42,7 @@ test('calendar: interest payments too, a day\'s reminder; payments already past 
 
 test('calendar: the maturity returns the principal with its top-ups', () => {
   // 100,000,000 and 20,000,000 added on 2026-12-01: 5,500,000 + 548,493.15 → 6,048,493 at maturity.
-  const l = lines(maturityCalendar([withTopUp(t, { id: 'u', amount: 20_000_000, start: '2026-12-01' })], ctx));
+  const l = lines(maturityCalendar([withChild(t, { id: 'u', amount: 20_000_000, start: '2026-12-01' })], ctx));
   assert.ok(l.includes('SUMMARY:Bank A deposit matures: 120\\,000\\,000 VND + 6\\,048\\,493 VND interest'));
 });
 

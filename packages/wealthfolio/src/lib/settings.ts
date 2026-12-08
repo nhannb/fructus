@@ -1,6 +1,6 @@
 // The add-on's settings and terms as stored (add-on storage keys `settings` and `terms`), and their upgrade from 0.1.
 import { isDate, type RuleSnapshot } from '@fructus/engine';
-import type { EarlyRule, HistoryEntry, Rules, Term, TopUp } from './engine.ts';
+import type { EarlyRule, HistoryEntry, Rules, Term, ChildTerm } from './engine.ts';
 import { available, BUILT_IN, refOf, sameRules, templateOf, type Selection, type Template } from './templates.ts';
 
 export type FieldType = 'text' | 'number' | 'date' | 'choice';
@@ -261,10 +261,17 @@ function cleanTerm(t: Record<string, unknown> | null, s: Settings, oldRules?: Ru
       rules = undefined;
     }
   }
-  const term: Term = { id: t.id, accountId: t.accountId, amount, rate, start: t.start as string, months, templateId, fields,
-    history: Array.isArray(t.history) ? (t.history as HistoryEntry[]) : [] };
-  const topUps = cleanTopUps(t.topUps);
-  if (topUps.length) term.topUps = topUps;
+  // Test builds of 0.7 stored child terms as `topUps`, on the term and on each renewed period: read them as children.
+  const history = (Array.isArray(t.history) ? (t.history as (HistoryEntry & { topUps?: unknown })[]) : []).map(({ topUps, ...h }) => {
+    if (topUps === undefined) return h;
+    upgraded = true;
+    const kids = cleanChildren(h.children ?? topUps);
+    return kids.length ? { ...h, children: kids } : h;
+  });
+  const term: Term = { id: t.id, accountId: t.accountId, amount, rate, start: t.start as string, months, templateId, fields, history };
+  if (t.topUps !== undefined) upgraded = true;
+  const children = cleanChildren(t.children ?? t.topUps);
+  if (children.length) term.children = children;
   if (isDate(t.closedAt)) term.closedAt = t.closedAt;
   if (typeof t.closedInterest === 'number' && Number.isFinite(t.closedInterest) && t.closedInterest >= 0) term.closedInterest = t.closedInterest;
   if (t.closedInterestBasis === 'actual' || t.closedInterestBasis === 'estimated') term.closedInterestBasis = t.closedInterestBasis;
@@ -276,12 +283,16 @@ function cleanTerm(t: Record<string, unknown> | null, s: Settings, oldRules?: Ru
   return { term: s2, upgraded: upgraded || JSON.stringify(s2.snapshot) !== JSON.stringify(t.snapshot) };
 }
 
-/** Stored top-ups that can be calculated, by date; anything else is dropped. */
-function cleanTopUps(x: unknown): TopUp[] {
+/** Stored child terms (top-ups) that can be calculated, by date; anything else is dropped. */
+function cleanChildren(x: unknown): ChildTerm[] {
   if (!Array.isArray(x)) return [];
-  return x.filter((u): u is TopUp => Boolean(u) && typeof u.id === 'string' && isDate(u.start) && typeof u.amount === 'number' && u.amount > 0
+  return x.filter((u): u is ChildTerm => Boolean(u) && typeof u.id === 'string' && isDate(u.start) && typeof u.amount === 'number' && u.amount > 0
       && (u.rate === undefined || (typeof u.rate === 'number' && u.rate >= 0)))
-    .map((u) => ({ id: u.id, amount: u.amount, start: u.start, ...(u.rate === undefined ? {} : { rate: u.rate }) }))
+    .map((u) => {
+      const fields = u.fields && typeof u.fields === 'object'
+        ? Object.fromEntries(Object.entries(u.fields).filter(([, v]) => typeof v === 'string' && v.trim())) : {};
+      return { id: u.id, amount: u.amount, start: u.start, ...(u.rate === undefined ? {} : { rate: u.rate }), ...(Object.keys(fields).length ? { fields } : {}) };
+    })
     .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
 }
 
