@@ -6,8 +6,11 @@ import { resolveEarly, roundingOf, type ResolvedEarlyRule } from '@fructus/engin
 import type { EarlyRule, Rules } from '../lib/engine.ts';
 import { AmountInput } from './AmountInput.tsx';
 
-// Plain <select>s styled like the kit's inputs: they work the same inside the add-on's sandboxed frame.
-const selectClass = 'border-input bg-background h-9 w-full rounded-md border px-2 text-sm';
+// Plain <select>s with the kit's own input classes (height, border, background, radius, focus ring), so they match the
+// inputs beside them in either theme; they work the same inside the add-on's sandboxed frame.
+const selectClass = 'border-(color:--field-border) bg-input-bg dark:bg-input/30 h-input-height shadow-(--field-shadow) '
+  + 'rounded-(--control-radius) w-full min-w-0 border px-3 text-base md:text-sm outline-none focus-visible:outline-solid '
+  + 'focus-visible:outline-ring focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50';
 
 export function Select<T extends string>({ id, value, options, onChange, disabled }: {
   id: string; value: T; options: [T, string][]; onChange: (v: T) => void; disabled?: boolean;

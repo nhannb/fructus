@@ -21,12 +21,12 @@ options. Deleting a field hides it; values that terms already have are kept in s
 
 ## Deposit-insurance check
 
-Settings → General → **Deposit insurance check groups terms by** names the field (Bank, by default) whose value
+Settings → General → **Deposit insurance** → **Group terms by** names the field (Bank, by default) whose value
 identifies the bank. For each bank and currency, the add-on adds the principal and the interest earned so far of the
 active terms on that bank, and compares the total with the deposit-insurance limit for the currency of the terms'
 account. Archived terms are not included. A warning above the list names each bank above its limit.
 
-**Deposit insurance per bank**, below it, shows one box per currency your terms are in. Each box shows the add-on's
+**Limit per bank**, below it, shows one box per currency your terms are in. Each box shows the add-on's
 figure for that currency as a placeholder: AUD 250,000; CNY 500,000; EUR 100,000; GBP 120,000; HKD 800,000;
 INR 500,000; JPY 10,000,000; KRW 100,000,000; SGD 100,000; TWD 3,000,000; USD 250,000; VND 125,000,000. Type a figure
 to replace one, for example when your country's scheme changes or your bank is covered differently; leave the box
