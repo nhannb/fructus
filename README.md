@@ -10,7 +10,8 @@ on cash accounts and calculates their interest exactly. It does not connect to a
 - Calculates simple and compound interest with common day-count conventions, tax, and rounding, in exact decimal
   arithmetic.
 - Shows accrued, expected, and received interest, and matches the bank's INTEREST activities to expected payments.
-- Renews deposits at maturity and [simulates early withdrawals](docs/user-guide/withdrawal-and-termination.md).
+- Records [money added during a term](docs/user-guide/term-deposits.md#add-money-to-a-term-top-ups), renews deposits
+  at maturity, and [simulates early withdrawals](docs/user-guide/withdrawal-and-termination.md).
 - [Plans how to raise money](docs/user-guide/liquidity-and-planning.md#i-need-money-before-my-deposits-mature) by a
   date at the lowest cost, and shows when your money becomes available.
 - Puts maturities in [your calendar](docs/user-guide/fields-and-export.md#calendar-export), with a reminder before

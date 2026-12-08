@@ -15,6 +15,7 @@ This page lists common tasks. Find yours, then follow its link to the steps.
 | I want to… | Go to |
 |---|---|
 | See what my deposits have earned so far | [Interest and returns](interest-and-returns.md) |
+| Record money I added to a deposit | [Add money to a term](term-deposits.md#add-money-to-a-term-top-ups) |
 | Correct a deposit's amount, rate or dates | [Edit a term](term-deposits.md#edit-a-term) |
 | Tell the add-on the bank paid my interest | [How the bank's payment is recognised](interest-and-returns.md#how-the-banks-payment-is-recognised) |
 | Be reminded before a deposit matures | [Calendar export](fields-and-export.md#calendar-export) |

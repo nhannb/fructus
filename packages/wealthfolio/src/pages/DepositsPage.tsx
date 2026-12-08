@@ -16,6 +16,7 @@ import { TermCards } from '../components/TermCards.tsx';
 import { TermArchive } from '../components/TermArchive.tsx';
 import { TermDialog } from '../components/TermDialog.tsx';
 import { TermWizard } from '../components/TermWizard.tsx';
+import { TopUpsDialog } from '../components/TopUpsDialog.tsx';
 import { UpgradeDialog } from '../components/UpgradeDialog.tsx';
 import { WithdrawDialog } from '../components/WithdrawDialog.tsx';
 import {
@@ -174,6 +175,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
   const [deleting, setDeleting] = useState<Term | undefined>();
   const [upgrading, setUpgrading] = useState<Term | undefined>();
   const [simulating, setSimulating] = useState<Term | undefined>();
+  const [toppingUp, setToppingUp] = useState<Term | undefined>();
   const today = todayIn();
   const { accounts, balances, paid, settings } = data;
   const rawAll = data.terms;
@@ -290,7 +292,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
             terms: rows, currency: ccy, today, base: BASE, matched, lateAfterDays: settings.lateAfterDays, recordInterest: settings.recordInterest,
             recording: record.isPending, ownTemplates: settings.ownTemplates, fields: settings.fields, templateName, onRenew: (t: Term) => setRenewing(rawOf(t)), onEdit: (t: Term) => onEdit(rawOf(t)),
             onDelete: (t: Term) => setDeleting(rawOf(t)), onRecord, onUpgrade: (t: Term) => setUpgrading(rawOf(t)),
-            onSimulate: (t: Term) => setSimulating(rawOf(t))
+            onSimulate: (t: Term) => setSimulating(rawOf(t)), onTopUps: (t: Term) => setToppingUp(rawOf(t))
           };
           return (
             <Card key={accountId}>
@@ -332,6 +334,12 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
       {simulating && (
         <WithdrawDialog term={simulating} rules={rulesFor(simulating, settings)} today={today} name={templateName(simulating)}
           currency={byId.get(simulating.accountId)?.currency ?? 'XXX'} onClose={() => setSimulating(undefined)} />
+      )}
+
+      {toppingUp && (
+        <TopUpsDialog term={toppingUp} rules={rulesFor(toppingUp, settings)} today={today} name={templateName(toppingUp)}
+          currency={byId.get(toppingUp.accountId)?.currency ?? 'XXX'} onClose={() => setToppingUp(undefined)}
+          onSave={(n) => save.mutate(raw.map((x) => (x.id === n.id ? n : x)))} />
       )}
 
       {upgrading && (

@@ -20,6 +20,8 @@ bank does.
      principal is the old principal plus the final payment's interest;
    - **Renew principal**: the new principal is the old principal.
 
+   The old principal includes the period's [top-ups](term-deposits.md#add-money-to-a-term-top-ups).
+
 Expected result: the term starts its new period on the old maturity date, with status `running` (or due again, if the
 new period has already ended). The Amount column shows "renewed N×". The ended period is kept in the term's history.
 The term keeps its rule snapshot.

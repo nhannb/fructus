@@ -26,7 +26,7 @@ The add-on adds **Deposits** to Wealthfolio's sidebar. The page, *Term deposits*
 | **Settings** | General options, templates (interest rules), custom fields | [Configuration](../getting-started/configuration.md) |
 | **Export** | Terms or payments as CSV; maturities and payments as a calendar file | [Custom fields and export](fields-and-export.md) |
 | **Add term** | The three-step wizard for a new deposit | [Your first deposit](../getting-started/first-deposit.md) |
-| A term's menu (⋮) | Renew or close, record interest, simulate early withdrawal, update rules, edit, delete | [Deposit lifecycle](deposit-lifecycle.md) |
+| A term's menu (⋮) | Renew or close, record interest, simulate early withdrawal, add money, update rules, edit, delete | [Deposit lifecycle](deposit-lifecycle.md) |
 
 Warnings appear above the list: an account whose terms add up to more than its balance, deposits at one bank above
 the deposit-insurance limit for their currency, and payments past due with no interest recorded.
@@ -65,7 +65,6 @@ The following are not supported in the current version. Each is described where 
 |---|---|
 | Savings accounts are not modelled. | Interest on a cash account's own balance is not calculated; only fixed-term deposits are. |
 | Rates cannot change during a term. | A variable-rate or stepped-rate product cannot be represented. |
-| No additional contributions. | A top-up must be recorded as a separate term. |
 | Early withdrawal is simulated, not recorded. | Ending a term early or withdrawing part of it is represented by editing or deleting the term ([lifecycle](deposit-lifecycle.md#3-early-withdrawal-and-termination)). |
 | No portfolio growth or performance history. | The add-on shows current and projected figures, not a history of returns over time. |
 | Built-in templates round each payment to whole currency units. | For currencies with cents, a projection can differ from the bank's payment by less than one unit. Set *Each payment rounded to* → *Cents* in your own template ([templates](templates-and-rules.md)). |

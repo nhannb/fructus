@@ -1,12 +1,15 @@
-// "What if I withdraw early?": the engine's withdrawal simulation (withdrawal.ts) for one term. Nothing is recorded.
+// "What if I withdraw early?": the engine's withdrawal simulation (withdrawal.ts) for one term, with the impact
+// preview: the term's interest as it is and after the withdrawal. Nothing is recorded.
 import {
   AmountDisplay, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Label
 } from '@wealthfolio/ui';
-import { simulateWithdrawal, type WithdrawalSimulation } from '@fructus/engine';
+import type { WithdrawalSimulation } from '@fructus/engine';
 import { useState, type ReactNode } from 'react';
-import { principalOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
+import { principalOf, type Rules, type Term } from '../lib/engine.ts';
+import { impactOfWithdrawal, type Impact } from '../lib/impact.ts';
 import { AmountInput } from './AmountInput.tsx';
 import { DateField } from './DateField.tsx';
+import { ImpactChart, ImpactFigure, ImpactFigures } from './ImpactChart.tsx';
 
 /** What withdrawing early would mean, on a day and for an amount: a simulation, nothing is recorded. */
 export function WithdrawDialog({ term, rules, today, currency, name, onClose }: {
@@ -15,9 +18,10 @@ export function WithdrawDialog({ term, rules, today, currency, name, onClose }: 
   const [date, setDate] = useState(today < term.start ? term.start : today);
   const [amount, setAmount] = useState(String(principalOf(term)));
   let sim: WithdrawalSimulation | undefined;
+  let impact: Impact | undefined;
   let error = '';
   try {
-    sim = simulateWithdrawal(toDeposit(term, currency), rules, { date, amount: amount || '0' });
+    ({ simulation: sim, impact } = impactOfWithdrawal(term, rules, currency, date, amount || '0'));
   } catch (e) {
     error = (e as Error).message;
   }
@@ -47,6 +51,20 @@ export function WithdrawDialog({ term, rules, today, currency, name, onClose }: 
           <div className="space-y-3">
             {!sim.allowed && (
               <div className="text-destructive space-y-1 text-sm">{sim.refusals.map((r) => <p key={r}>{r}</p>)}</div>
+            )}
+            {impact && sim.amount.gt(0) && (
+              <div className="space-y-3 rounded-md border p-3">
+                <ImpactFigures>
+                  <ImpactFigure label={sim.availableOn > sim.date ? `You get, on ${sim.availableOn}` : 'You get'} value={sim.proceeds.toNumber()} currency={currency} />
+                  <ImpactFigure label="Interest in total, after" value={impact.after} currency={currency} />
+                  <ImpactFigure label="Given up, with charges" value={impact.change} currency={currency} tone={impact.change < 0 ? 'loss' : undefined} />
+                </ImpactFigures>
+                <ImpactChart impact={impact} today={today} tone="loss" afterLabel="With the withdrawal" />
+                <p className="text-muted-foreground text-xs">
+                  Interest earned after tax, from the term’s start to its maturity. On the withdrawal day, the part taken out gets what the
+                  early-withdrawal rule pays, less the charges; the rest keeps its rate.
+                </p>
+              </div>
             )}
             <div className="divide-y">
               {line('Interest if held to maturity', money(sim.expectedInterest))}
