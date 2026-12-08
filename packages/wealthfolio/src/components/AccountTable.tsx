@@ -8,7 +8,7 @@ import {
 } from '@wealthfolio/ui';
 import { useMemo } from 'react';
 import type { Paid } from '../lib/matching.ts';
-import type { Payment, Rules, Term } from '../lib/engine.ts';
+import { principalOf, type Payment, type Rules, type Term } from '../lib/engine.ts';
 import type { FieldDef } from '../lib/settings.ts';
 import type { Template } from '../lib/templates.ts';
 import { rowOf, STATUS, statusLabel, type Row } from './rows.ts';
@@ -34,6 +34,8 @@ interface Props {
   onUpgrade: (t: Term) => void;
   /** Opens the early-withdrawal simulation; the menu item shows only when given. */
   onSimulate?: (t: Term) => void;
+  /** Opens the term's top-ups; the menu item shows only when given. */
+  onTopUps?: (t: Term) => void;
   fields: FieldDef[];
   templateName: (t: Term) => string;
 }
@@ -41,7 +43,7 @@ interface Props {
 const sub = 'text-muted-foreground text-xs';
 const num = 'flex flex-col items-end tabular-nums';
 
-export function AccountTable({ terms, currency, today, base, matched, lateAfterDays, ownTemplates, recordInterest, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, fields, templateName }: Props) {
+export function AccountTable({ terms, currency, today, base, matched, lateAfterDays, ownTemplates, recordInterest, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onTopUps, fields, templateName }: Props) {
   const rows = useMemo<Row[]>(() => terms.map((t) => rowOf(t, { today, base, matched, lateAfterDays, recordInterest, ownTemplates })),
     [terms, today, base, matched, lateAfterDays, recordInterest, ownTemplates]);
   const shown = fields.filter((f) => f.column);
@@ -73,11 +75,12 @@ export function AccountTable({ terms, currency, today, base, matched, lateAfterD
     })),
     {
       id: 'amount',
-      accessorFn: (x) => x.t.amount,
+      accessorFn: (x) => principalOf(x.t),
       header: ({ column }) => <DataTableColumnHeader column={column} title="Amount" className="justify-end" />,
       cell: ({ row: { original: x } }) => (
         <div className={num}>
-          <AmountDisplay value={x.t.amount} currency={currency} />
+          <AmountDisplay value={principalOf(x.t)} currency={currency} />
+          {x.t.topUps?.length ? <span className={sub}>incl. {x.t.topUps.length} top-up{x.t.topUps.length > 1 ? 's' : ''}</span> : null}
           {x.t.history?.length ? <span className={sub}>renewed {x.t.history.length}×</span> : null}
         </div>
       ),
@@ -154,19 +157,19 @@ export function AccountTable({ terms, currency, today, base, matched, lateAfterD
       header: '',
       enableSorting: false,
       cell: ({ row: { original: x } }) => (
-        <RowActions x={x} recording={recording} onRenew={onRenew} onEdit={onEdit} onDelete={onDelete} onRecord={onRecord} onUpgrade={onUpgrade} onSimulate={onSimulate} />
+        <RowActions x={x} recording={recording} onRenew={onRenew} onEdit={onEdit} onDelete={onDelete} onRecord={onRecord} onUpgrade={onUpgrade} onSimulate={onSimulate} onTopUps={onTopUps} />
       )
     }
-  ], [currency, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, shown, templateName]);
+  ], [currency, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onTopUps, shown, templateName]);
 
   // No storageKey: the add-on's sandbox has an opaque origin, so the sort is not kept between visits.
   return <DataTable data={rows} columns={columns} defaultSorting={[{ id: 'due', desc: false }]} />;
 }
 
 /** The row's actions: Renew… when due, and the "⋮" menu (renew, record interest, update rules, edit, delete). */
-export function RowActions({ x, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, compact }: {
+export function RowActions({ x, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onTopUps, compact }: {
   x: Row; recording: boolean; onRenew: (t: Term) => void; onEdit: (t: Term) => void; onDelete: (t: Term) => void;
-  onRecord: (t: Term, p: Payment) => void; onUpgrade: (t: Term) => void; onSimulate?: (t: Term) => void;
+  onRecord: (t: Term, p: Payment) => void; onUpgrade: (t: Term) => void; onSimulate?: (t: Term) => void; onTopUps?: (t: Term) => void;
   /** Menu only: the mobile card shows its own Renew button. */
   compact?: boolean;
 }) {
@@ -191,6 +194,11 @@ export function RowActions({ x, recording, onRenew, onEdit, onDelete, onRecord, 
               {x.f.state === 'running' && onSimulate && (
                 <DropdownMenuItem onClick={() => onSimulate(x.t)}>
                   <Icons.Clock className="me-2 h-4 w-4" />What if I withdraw early…
+                </DropdownMenuItem>
+              )}
+              {x.f.state !== 'due' && onTopUps && (
+                <DropdownMenuItem onClick={() => onTopUps(x.t)}>
+                  <Icons.Plus className="me-2 h-4 w-4" />{x.t.topUps?.length ? `Top-ups (${x.t.topUps.length})…` : 'Add money…'}
                 </DropdownMenuItem>
               )}
               {x.upgrade && (

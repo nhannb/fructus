@@ -1,5 +1,5 @@
 // Renewal: a due term continues as a new period on the same record. The ended period moves to the term's history.
-import { plus, schedule, dueOf, type Rules, type Term } from './engine.ts';
+import { plus, principalOf, schedule, dueOf, type Rules, type Term } from './engine.ts';
 
 /**
  * The next term after a due one. 'all' adds the final interest (what was paid, else what was expected, after tax) to
@@ -12,14 +12,17 @@ export function renew(t: Term, mode: 'all' | 'principal', base: Rules, opts: {
   const last = schedule(t, base).at(-1)!;
   const got = opts.paid ?? last.net;
   const rolledOverInterest = mode === 'all' ? got : 0;
+  // The next period starts from the whole principal: the amount and every top-up of the period that ended.
+  const { topUps, ...rest } = t;
+  const whole = principalOf(t);
   return {
-    ...t,
-    amount: mode === 'all' ? plus(t.amount, got) : t.amount,
+    ...rest,
+    amount: mode === 'all' ? plus(whole, got) : whole,
     rate: Number(opts.rate ?? t.rate),
     start: dueOf(t),
     months: Number(opts.months ?? t.months),
     history: [...(t.history ?? []), {
-      start: t.start, months: t.months, amount: t.amount, rate: t.rate, paid: opts.paid ?? null,
+      start: t.start, months: t.months, amount: t.amount, rate: t.rate, ...(topUps?.length ? { topUps: structuredClone(topUps) } : {}), paid: opts.paid ?? null,
       rolloverBasis: mode === 'principal' ? 'none' : opts.paid === undefined ? 'estimated' : 'actual', rolledOverInterest,
       rules: structuredClone(base), ...(opts.rule ? { rule: { ...opts.rule } } : {})
     }]

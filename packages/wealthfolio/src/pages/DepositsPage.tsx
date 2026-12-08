@@ -16,6 +16,7 @@ import { TermCards } from '../components/TermCards.tsx';
 import { TermArchive } from '../components/TermArchive.tsx';
 import { TermDialog } from '../components/TermDialog.tsx';
 import { TermWizard } from '../components/TermWizard.tsx';
+import { TopUpsDialog } from '../components/TopUpsDialog.tsx';
 import { UpgradeDialog } from '../components/UpgradeDialog.tsx';
 import { WithdrawDialog } from '../components/WithdrawDialog.tsx';
 import {
@@ -24,7 +25,8 @@ import {
 import { calendar } from '../lib/calendar.ts';
 import { coverage } from '../lib/coverage.ts';
 import { paymentsCsv, termsCsv } from '../lib/csv.ts';
-import { figures, plus, schedule, total, type Payment, type Term } from '../lib/engine.ts';
+import { maturityCalendar } from '../lib/ics.ts';
+import { figures, plus, principalOf, schedule, total, type Payment, type Term } from '../lib/engine.ts';
 import { insurance, insuranceLimits } from '../lib/insurance.ts';
 import { matchTerms } from '../lib/matching.ts';
 import { renew } from '../lib/renewal.ts';
@@ -62,6 +64,16 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
     saveFile.mutate({ content, name: `term-deposits${kind === 'payments' ? '-payments' : ''}-${todayIn()}.csv` });
   };
 
+  const exportCalendar = () => {
+    if (!d) return;
+    const accounts = new Map(d.accounts.map((a) => [a.id, a]));
+    const content = maturityCalendar(resolved(d.terms.filter((t) => !t.closedAt), d.settings), {
+      today: todayIn(), base: BASE, fields: d.settings.fields, bankField: d.settings.insuranceField || undefined,
+      accountOf: (id: string) => accounts.get(id), templateName: (t: Term) => nameOf(t, d.settings)
+    });
+    saveFile.mutate({ content, name: `term-deposits-${todayIn()}.ics` });
+  };
+
   const needMoney = () => {
     setView('liquidity');
     setPlannerTick((n) => n + 1);
@@ -83,6 +95,7 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => exportCsv('terms')}>Terms (CSV)</DropdownMenuItem>
           <DropdownMenuItem onClick={() => exportCsv('payments')}>Payments (CSV)</DropdownMenuItem>
+          <DropdownMenuItem onClick={exportCalendar}>Maturities and payments (calendar)</DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <Button size={isMobile ? 'icon' : 'default'} aria-label="Add term" onClick={() => setEditing({ open: true })} disabled={!d?.accounts.length}>
@@ -162,6 +175,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
   const [deleting, setDeleting] = useState<Term | undefined>();
   const [upgrading, setUpgrading] = useState<Term | undefined>();
   const [simulating, setSimulating] = useState<Term | undefined>();
+  const [toppingUp, setToppingUp] = useState<Term | undefined>();
   const today = todayIn();
   const { accounts, balances, paid, settings } = data;
   const rawAll = data.terms;
@@ -213,7 +227,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
     const ccy = byId.get(t.accountId)?.currency ?? '';
     const f = figures(t, today, BASE);
     const s = totals.get(ccy) ?? { inTerms: 0, earned: 0, atMaturity: 0 };
-    s.inTerms = plus(s.inTerms, t.amount);
+    s.inTerms = plus(s.inTerms, principalOf(t));
     s.earned = plus(s.earned, f.earnedNet);
     s.atMaturity = plus(s.atMaturity, f.atMaturityNet);
     totals.set(ccy, s);
@@ -278,7 +292,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
             terms: rows, currency: ccy, today, base: BASE, matched, lateAfterDays: settings.lateAfterDays, recordInterest: settings.recordInterest,
             recording: record.isPending, ownTemplates: settings.ownTemplates, fields: settings.fields, templateName, onRenew: (t: Term) => setRenewing(rawOf(t)), onEdit: (t: Term) => onEdit(rawOf(t)),
             onDelete: (t: Term) => setDeleting(rawOf(t)), onRecord, onUpgrade: (t: Term) => setUpgrading(rawOf(t)),
-            onSimulate: (t: Term) => setSimulating(rawOf(t))
+            onSimulate: (t: Term) => setSimulating(rawOf(t)), onTopUps: (t: Term) => setToppingUp(rawOf(t))
           };
           return (
             <Card key={accountId}>
@@ -322,6 +336,12 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
           currency={byId.get(simulating.accountId)?.currency ?? 'XXX'} onClose={() => setSimulating(undefined)} />
       )}
 
+      {toppingUp && (
+        <TopUpsDialog term={toppingUp} rules={rulesFor(toppingUp, settings)} today={today} name={templateName(toppingUp)}
+          currency={byId.get(toppingUp.accountId)?.currency ?? 'XXX'} onClose={() => setToppingUp(undefined)}
+          onSave={(n) => save.mutate(raw.map((x) => (x.id === n.id ? n : x)))} />
+      )}
+
       {upgrading && (
         <UpgradeDialog term={upgrading} own={settings.ownTemplates} today={today} currency={byId.get(upgrading.accountId)?.currency ?? 'XXX'} name={templateName(upgrading)}
           onClose={() => setUpgrading(undefined)}
@@ -333,7 +353,7 @@ function Deposits({ ctx, data, view, isMobile, onEdit, onSettings, onArchive, pl
           <DialogHeader>
             <DialogTitle>Delete this term?</DialogTitle>
             <DialogDescription>
-              {deleting && `${(insField && deleting.fields?.[insField.id]) ? `${deleting.fields[insField.id]}, ` : ''}${deleting.amount.toLocaleString()} from ${deleting.start}. `}
+              {deleting && `${(insField && deleting.fields?.[insField.id]) ? `${deleting.fields[insField.id]}, ` : ''}${principalOf(deleting).toLocaleString()} from ${deleting.start}. `}
               Only the add-on’s record goes; your accounts and activities are not touched.
             </DialogDescription>
           </DialogHeader>

@@ -1,7 +1,7 @@
 // Coverage: the principal of the terms on an account against the account's balance in Wealthfolio. A term is a
 // record kept by the add-on, not money moved: when the terms on an account add up to more than its balance, a term is
 // probably recorded on the wrong account or the balance is not up to date.
-import { plus, type Term } from './engine.ts';
+import { plus, principalOf, type Term } from './engine.ts';
 
 /** Per account: the money in its terms against its latest known balance. */
 export function coverage(terms: Term[], balances: Map<string, number>) {
@@ -10,7 +10,7 @@ export function coverage(terms: Term[], balances: Map<string, number>) {
     const c = out.get(t.accountId) ?? {
       inTerms: 0, balance: balances.get(t.accountId) ?? 0, balanceKnown: balances.has(t.accountId), over: false
     };
-    c.inTerms = plus(c.inTerms, t.amount);
+    c.inTerms = plus(c.inTerms, principalOf(t));
     out.set(t.accountId, c);
   }
   for (const c of out.values()) c.over = c.balanceKnown && c.inTerms > c.balance;

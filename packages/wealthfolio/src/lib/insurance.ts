@@ -1,7 +1,7 @@
 // Deposit insurance: per bank (the value of a custom field) and currency, principal plus interest earned so far, against
 // the insured limit for the account's currency. Information only: the limits are the user's or the defaults below, not
 // checked against a deposit-insurance scheme's current terms.
-import { figures, plus, type Rules, type Term } from './engine.ts';
+import { figures, plus, principalOf, type Rules, type Term } from './engine.ts';
 
 /**
  * Deposit insurance per depositor per bank, by currency: the national schemes' limits as the built-in rules carried them
@@ -32,7 +32,7 @@ export function insurance(terms: Term[], today: string, base: Rules, field: stri
     if (!v || !currency || limit === undefined) continue;
     const key = `${v.toLowerCase()}|${currency}`;
     const e = out.get(key) ?? { value: v, exposure: 0, limit, currency, over: false };
-    e.exposure = plus(e.exposure, plus(t.amount, figures(t, today, base).earned));
+    e.exposure = plus(e.exposure, plus(principalOf(t), figures(t, today, base).earned));
     out.set(key, e);
   }
   for (const e of out.values()) e.over = e.exposure > e.limit;

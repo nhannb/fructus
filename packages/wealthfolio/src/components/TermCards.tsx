@@ -3,7 +3,7 @@
 import { AmountDisplay, Badge, Button } from '@wealthfolio/ui';
 import { useMemo } from 'react';
 import type { Paid } from '../lib/matching.ts';
-import type { Payment, Rules, Term } from '../lib/engine.ts';
+import { principalOf, type Payment, type Rules, type Term } from '../lib/engine.ts';
 import type { FieldDef } from '../lib/settings.ts';
 import { RowActions } from './AccountTable.tsx';
 import type { Template } from '../lib/templates.ts';
@@ -27,6 +27,7 @@ interface Props {
   onRecord: (t: Term, p: Payment) => void;
   onUpgrade: (t: Term) => void;
   onSimulate?: (t: Term) => void;
+  onTopUps?: (t: Term) => void;
 }
 
 export function TermCards({ terms, currency, today, base, matched, lateAfterDays, ownTemplates, recordInterest, recording, fields, templateName, ...on }: Props) {
@@ -43,7 +44,8 @@ export function TermCards({ terms, currency, today, base, matched, lateAfterDays
               <div className="text-muted-foreground truncate text-xs">{first && x.t.fields?.[first.id] ? templateName(x.t) : `${x.t.rate}%`}</div>
             </div>
             <div className="flex flex-col items-end tabular-nums">
-              <AmountDisplay value={x.t.amount} currency={currency} className="text-sm font-semibold" />
+              <AmountDisplay value={principalOf(x.t)} currency={currency} className="text-sm font-semibold" />
+              {x.t.topUps?.length ? <span className="text-muted-foreground text-xs">incl. {x.t.topUps.length} top-up{x.t.topUps.length > 1 ? 's' : ''}</span> : null}
               <span className="text-muted-foreground text-xs">{x.t.rate}%{x.r.compounding !== 'simple' ? ` · APY ${x.f.apy.toFixed(2)}%` : ''}</span>
             </div>
           </div>

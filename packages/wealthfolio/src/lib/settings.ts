@@ -1,6 +1,6 @@
 // The add-on's settings and terms as stored (add-on storage keys `settings` and `terms`), and their upgrade from 0.1.
 import { isDate, type RuleSnapshot } from '@fructus/engine';
-import type { EarlyRule, HistoryEntry, Rules, Term } from './engine.ts';
+import type { EarlyRule, HistoryEntry, Rules, Term, TopUp } from './engine.ts';
 import { available, BUILT_IN, refOf, sameRules, templateOf, type Selection, type Template } from './templates.ts';
 
 export type FieldType = 'text' | 'number' | 'date' | 'choice';
@@ -263,6 +263,8 @@ function cleanTerm(t: Record<string, unknown> | null, s: Settings, oldRules?: Ru
   }
   const term: Term = { id: t.id, accountId: t.accountId, amount, rate, start: t.start as string, months, templateId, fields,
     history: Array.isArray(t.history) ? (t.history as HistoryEntry[]) : [] };
+  const topUps = cleanTopUps(t.topUps);
+  if (topUps.length) term.topUps = topUps;
   if (isDate(t.closedAt)) term.closedAt = t.closedAt;
   if (typeof t.closedInterest === 'number' && Number.isFinite(t.closedInterest) && t.closedInterest >= 0) term.closedInterest = t.closedInterest;
   if (t.closedInterestBasis === 'actual' || t.closedInterestBasis === 'estimated') term.closedInterestBasis = t.closedInterestBasis;
@@ -272,6 +274,15 @@ function cleanTerm(t: Record<string, unknown> | null, s: Settings, oldRules?: Ru
     term.snapshot = snap;
   const s2 = withSnapshot(term, s.ownTemplates);
   return { term: s2, upgraded: upgraded || JSON.stringify(s2.snapshot) !== JSON.stringify(t.snapshot) };
+}
+
+/** Stored top-ups that can be calculated, by date; anything else is dropped. */
+function cleanTopUps(x: unknown): TopUp[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter((u): u is TopUp => Boolean(u) && typeof u.id === 'string' && isDate(u.start) && typeof u.amount === 'number' && u.amount > 0
+      && (u.rate === undefined || (typeof u.rate === 'number' && u.rate >= 0)))
+    .map((u) => ({ id: u.id, amount: u.amount, start: u.start, ...(u.rate === undefined ? {} : { rate: u.rate }) }))
+    .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
 }
 
 /** The template a term follows: your own first, then the built-ins; none for Custom or a template that is gone. */

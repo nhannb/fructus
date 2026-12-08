@@ -57,6 +57,7 @@ export function withPostings(matched: Map<string, Paid>, postings: { depositId: 
 export function endedPeriods(t: Term): Term[] {
   return (t.history ?? []).map((h, i) => ({
     id: `${t.id}~${i}`, accountId: t.accountId, amount: h.amount, rate: h.rate, start: h.start, months: h.months,
+    ...(h.topUps?.length ? { topUps: h.topUps } : {}),
     ...(h.rules ?? t.rules ? { rules: h.rules ?? t.rules } : {})
   }));
 }

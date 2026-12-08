@@ -1,7 +1,7 @@
 // CSV for spreadsheets: UTF-8 with a byte-order mark (Excel then reads accents and CJK right), ISO dates, plain numbers
 // (no grouping, no currency sign), one header row. A text cell that a spreadsheet would run as a formula is prefixed
 // with a quote.
-import { figures, schedule, type Rules, type Term } from './engine.ts';
+import { figures, principalOf, schedule, total, type Rules, type Term } from './engine.ts';
 import { status, type Paid, type Status } from './matching.ts';
 import type { FieldDef } from './settings.ts';
 
@@ -29,14 +29,14 @@ const STATUS: Record<Status, string> = { upcoming: 'not started', running: 'runn
 
 /** One row per term: account, fields, amount, rate and rules, dates, figures, status. `terms` resolved. */
 export function termsCsv(terms: Term[], c: Context): string {
-  const head = ['Account', 'Currency', ...c.fields.map((f) => f.label), 'Amount', 'Rate %', 'APY %', 'Template', 'Compounding',
+  const head = ['Account', 'Currency', ...c.fields.map((f) => f.label), 'Amount', 'Of which top-ups', 'Rate %', 'APY %', 'Template', 'Compounding',
     'Day count', 'Interest paid', 'Tax %', 'Start', 'Months', 'Due', 'Days left', 'Earned so far (gross)', 'Earned so far (net)',
     'At maturity (gross)', 'At maturity (net)', 'If broken today (net)', 'Status', 'Renewed'];
   const rows = terms.map((t) => {
     const a = c.accountOf(t.accountId);
     const f = figures(t, c.today, c.base);
     const r = { ...c.base, ...t.rules };
-    return [a?.name ?? t.accountId, a?.currency ?? '', ...c.fields.map((x) => t.fields?.[x.id] ?? ''), t.amount, t.rate,
+    return [a?.name ?? t.accountId, a?.currency ?? '', ...c.fields.map((x) => t.fields?.[x.id] ?? ''), principalOf(t), total((t.topUps ?? []).map((u) => u.amount)), t.rate,
       Math.round(f.apy * 1000) / 1000, c.templateName(t), r.compounding, r.dayCount, r.payout, r.taxPct, t.start, t.months, f.due,
       f.daysLeft, f.earned, f.earnedNet, f.atMaturity, f.atMaturityNet, f.ifBrokenToday,
       STATUS[status(t, c.today, c.base, c.matched, c.lateAfterDays)], t.history?.length ?? 0];
@@ -55,7 +55,7 @@ export function paymentsCsv(terms: Term[], c: Context): string {
       const a = c.accountOf(t.accountId);
       const m = c.matched.get(`${t.id}|${p.date}`);
       return [p.date, a?.name ?? t.accountId, a?.currency ?? '', ...c.fields.map((x) => t.fields?.[x.id] ?? ''),
-        p.final ? 'maturity' : 'payout', p.final ? t.amount : 0, p.gross, p.gross - p.net, p.net, m ? 'yes' : p.date <= c.today ? 'no' : '',
+        p.final ? 'maturity' : 'payout', p.final ? principalOf(t) : 0, p.gross, p.gross - p.net, p.net, m ? 'yes' : p.date <= c.today ? 'no' : '',
         m?.date ?? '', m?.amount ?? ''];
     });
   return toCsv([head, ...rows]);

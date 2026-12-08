@@ -12,11 +12,24 @@ import {
 export { monthsHeld } from '@fructus/engine';
 export type { Compounding, DayCount, EarlyRule, Payout, Rules } from '@fructus/engine';
 
+/** Money added to a term during its period (a child term): it earns from its own day and matures with the term. */
+export interface TopUp {
+  id: string;
+  amount: number;
+  /** The day the money was added: after the term's start, before its maturity. */
+  start: string;
+  /** Nominal yearly rate, %; the term's when absent. */
+  rate?: number;
+}
+
 export interface HistoryEntry {
   start: string;
   months: number;
+  /** The period's original amount; its top-ups are apart. */
   amount: number;
   rate: number;
+  /** Money added during the period. */
+  topUps?: TopUp[];
   paid: number | null;
   /** What went into the next period: the interest paid ('actual'), the interest expected ('estimated'), or none. */
   rolloverBasis?: 'actual' | 'estimated' | 'none';
@@ -42,6 +55,8 @@ export interface Term {
   rules?: Partial<Rules>;
   /** Your fields (Bank, Note, …) by field id. */
   fields?: Record<string, string>;
+  /** Money added during the current period, by date. */
+  topUps?: TopUp[];
   history?: HistoryEntry[];
   /** Closed terms are archived and excluded from active calculations. */
   closedAt?: string;
@@ -75,8 +90,41 @@ export const total = (xs: Iterable<number | string>): number => sum([...xs].map(
 export const plus = (a: number | string, b: number | string): number => dec(String(a)).plus(dec(String(b))).toNumber();
 
 /** The engine's view of a term. The currency is the account's; XXX ("no currency") where the caller has none. */
-export const toDeposit = (t: Term, currency = 'XXX'): Deposit =>
-  ({ id: t.id, principal: t.amount, ratePct: t.rate, start: t.start, months: t.months, currency });
+export const toDeposit = (t: Term, currency = 'XXX'): Deposit => ({
+  id: t.id, principal: t.amount, ratePct: t.rate, start: t.start, months: t.months, currency,
+  ...(t.topUps?.length ? { topUps: t.topUps.map((u) => ({ start: u.start, principal: u.amount, ...(u.rate === undefined ? {} : { ratePct: u.rate }) })) } : {})
+});
+
+/** The term's principal: its amount and every top-up. */
+export const principalOf = (t: Pick<Term, 'amount' | 'topUps'>): number => total([t.amount, ...(t.topUps ?? []).map((u) => u.amount)]);
+
+/** A top-up from the form, or why it is refused: an amount above 0, a day inside the term, a rate (blank: the term's). */
+export function parseTopUp(t: Term, input: { amount?: string; start?: string; rate?: string }, id: string):
+  { topUp: TopUp; errors?: undefined } | { errors: string[]; topUp?: undefined } {
+  const amount = Number(String(input.amount ?? '').replace(/[,\s_]/g, '') || NaN);
+  const rateText = String(input.rate ?? '').trim().replace(',', '.');
+  const rate = rateText === '' ? undefined : Number(rateText);
+  const due = dueOf(t);
+  const errors: string[] = [];
+  if (!(amount > 0)) errors.push('Amount: a number above 0.');
+  if (!isDate(input.start)) errors.push('Date: a date.');
+  else if (!(input.start! > t.start && input.start! < due)) errors.push(`Date: after the term's start (${t.start}) and before its maturity (${due}).`);
+  if (rate !== undefined && !(rate >= 0 && rate < 100)) errors.push('Rate: a yearly % from 0 to 100, or blank for the term\'s.');
+  if (errors.length) return { errors };
+  return { topUp: { id, amount, start: input.start!, ...(rate === undefined ? {} : { rate }) } };
+}
+
+/** The term with a top-up added (kept in date order) or removed. */
+export const withTopUp = (t: Term, u: TopUp): Term =>
+  ({ ...t, topUps: [...(t.topUps ?? []), u].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0)) });
+export const withoutTopUp = (t: Term, id: string): Term => {
+  const rest = (t.topUps ?? []).filter((u) => u.id !== id);
+  const { topUps: _, ...base } = t;
+  return rest.length ? { ...base, topUps: rest } : base;
+};
+
+/** The top-ups no longer inside the term (after its start or dates changed): they must be removed or moved first. */
+export const topUpsOutside = (t: Term): TopUp[] => (t.topUps ?? []).filter((u) => !(u.start > t.start && u.start < dueOf(t)));
 
 export const yearFraction = (a: string, b: string, dc: DayCount): number => yearFractionD(a, b, dc).toNumber();
 export const interestBetween = (principal: number, ratePct: number, a: string, b: string, r: Rules): number =>

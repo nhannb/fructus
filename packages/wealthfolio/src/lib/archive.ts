@@ -1,11 +1,12 @@
 // The Archive: closed terms, newest first by year, each as the whole run of its periods (the renewals and the last
 // one, which was closed) with what each earned and where the rules changed.
-import { plus, type Rules, type Term } from './engine.ts';
+import { plus, principalOf, type Rules, type Term } from './engine.ts';
 import { sameRules } from './templates.ts';
 
 export interface ArchivedPeriod {
   start: string;
   months: number;
+  /** The period's principal, with its top-ups. */
   amount: number;
   rate: number;
   /** The period's interest: what the bank paid, or the projection; null when no amount was recorded. */
@@ -28,11 +29,11 @@ export function periodsOf(t: Term, rules: Rules, rule?: { id: string; version: n
     const basis = h.rolloverBasis === 'actual' ? 'actual' : h.rolloverBasis === 'estimated' ? 'estimated'
       : h.paid !== null ? (h.rolloverBasis === 'none' ? 'paid-out' : 'actual') : 'unknown';
     const interest = h.rolloverBasis === 'estimated' ? h.rolledOverInterest ?? null : h.paid;
-    return { start: h.start, months: h.months, amount: h.amount, rate: h.rate, interest, basis, rolledOver: h.rolloverBasis === 'actual' || h.rolloverBasis === 'estimated',
+    return { start: h.start, months: h.months, amount: principalOf(h), rate: h.rate, interest, basis, rolledOver: h.rolloverBasis === 'actual' || h.rolloverBasis === 'estimated',
       closed: false, ...(h.rules ? { rules: h.rules } : {}), ...(h.rule ? { rule: h.rule } : {}) };
   });
   const last: Omit<ArchivedPeriod, 'showRules'> = {
-    start: t.start, months: t.months, amount: t.amount, rate: t.rate, interest: t.closedInterest ?? null,
+    start: t.start, months: t.months, amount: principalOf(t), rate: t.rate, interest: t.closedInterest ?? null,
     basis: t.closedInterest === undefined ? 'unknown' : t.closedInterestBasis === 'actual' ? 'actual' : 'estimated',
     rolledOver: false, closed: true, rules, ...(rule ? { rule } : {})
   };

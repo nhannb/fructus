@@ -1,6 +1,6 @@
 // Moving a term to its template's newer rule version: the figures under both versions, side by side, before the change.
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@wealthfolio/ui';
-import type { Term } from '../lib/engine.ts';
+import { principalOf, type Term } from '../lib/engine.ts';
 import { compareRules } from '../lib/compare.ts';
 import { newerRule, upgradeRule } from '../lib/settings.ts';
 import type { Template } from '../lib/templates.ts';
@@ -18,7 +18,7 @@ export function UpgradeDialog({ term, own, today, currency, name, onClose, onCon
         <DialogHeader>
           <DialogTitle>Update this term’s rules to v{v?.to}?</DialogTitle>
           <DialogDescription>
-            {name}, {term.amount.toLocaleString()} from {term.start}. It was made with v{v?.from} of the template’s rules and keeps them until you
+            {name}, {principalOf(term).toLocaleString()} from {term.start}. It was made with v{v?.from} of the template’s rules and keeps them until you
             update. Update only if your contract follows the new version.
           </DialogDescription>
         </DialogHeader>

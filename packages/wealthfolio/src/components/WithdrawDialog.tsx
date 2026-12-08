@@ -4,7 +4,7 @@ import {
 } from '@wealthfolio/ui';
 import { simulateWithdrawal, type WithdrawalSimulation } from '@fructus/engine';
 import { useState, type ReactNode } from 'react';
-import { toDeposit, type Rules, type Term } from '../lib/engine.ts';
+import { principalOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
 import { AmountInput } from './AmountInput.tsx';
 import { DateField } from './DateField.tsx';
 
@@ -13,7 +13,7 @@ export function WithdrawDialog({ term, rules, today, currency, name, onClose }: 
   term: Term; rules: Rules; today: string; currency: string; name: string; onClose: () => void;
 }) {
   const [date, setDate] = useState(today < term.start ? term.start : today);
-  const [amount, setAmount] = useState(String(term.amount));
+  const [amount, setAmount] = useState(String(principalOf(term)));
   let sim: WithdrawalSimulation | undefined;
   let error = '';
   try {
@@ -30,7 +30,7 @@ export function WithdrawDialog({ term, rules, today, currency, name, onClose }: 
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>What if I withdraw early?</DialogTitle>
-          <DialogDescription>{name}, {term.amount.toLocaleString()} {currency} from {term.start}. A simulation by the term’s rules: nothing is recorded or moved.</DialogDescription>
+          <DialogDescription>{name}, {principalOf(term).toLocaleString()} {currency} from {term.start}. A simulation by the term’s rules: nothing is recorded or moved.</DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">

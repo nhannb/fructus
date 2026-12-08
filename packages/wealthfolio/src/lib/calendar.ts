@@ -1,7 +1,7 @@
 // What falls due when: every payment of every term (maturities with their principal, payouts before them), by month,
 // for the months ahead; payments already due that no Interest activity matched stay on top until they are.
 import { addMonths } from '@fructus/engine';
-import { plus, schedule, type Rules, type Term } from './engine.ts';
+import { plus, principalOf, schedule, type Rules, type Term } from './engine.ts';
 import type { Paid } from './matching.ts';
 
 export interface CalendarItem {
@@ -40,7 +40,7 @@ export function calendar(terms: Term[], today: string, base: Rules, matched: Map
   for (const t of terms) {
     for (const p of schedule(t, base)) {
       const paid = matched.get(`${t.id}|${p.date}`);
-      const item: CalendarItem = { date: p.date, term: t, kind: p.final ? 'maturity' : 'payout', principal: p.final ? t.amount : 0, interest: p.net, paid };
+      const item: CalendarItem = { date: p.date, term: t, kind: p.final ? 'maturity' : 'payout', principal: p.final ? principalOf(t) : 0, interest: p.net, paid };
       if (p.date < today && !paid) overdue.push(item);
       else if (p.date >= first && p.date < end) {
         const m = byMonth.get(p.date.slice(0, 7))!;

@@ -54,6 +54,7 @@ and `FieldDef` in `src/lib/settings.ts`, `Template` in `src/lib/templates.ts`, `
   "months": 12,
   "templateId": "vn-maturity",
   "fields": { "bank": "Bank A" },
+  "topUps": [{ "id": "u7q2", "amount": 20000000, "start": "2026-12-01" }],
   "history": [{ "start": "2025-06-01", "months": 12, "amount": 95000000, "rate": 5.2, "paid": 4940000 }],
   "snapshot": { "ruleId": "vn-maturity", "ruleVersion": 1, "rules": { "compounding": "simple", "dayCount": "act365", "payout": "maturity", "taxPct": 0, "early": { "kind": "demand", "rate": 0.1 } } }
 }
@@ -68,7 +69,8 @@ and `FieldDef` in `src/lib/settings.ts`, `Template` in `src/lib/templates.ts`, `
 | `templateId` | A template identifier, or `custom`. |
 | `rules` | Present only for `custom`: the term's own complete rules. |
 | `fields` | Custom field values by field identifier, as strings. |
-| `history` | Ended periods, one per renewal: start, months, amount, rate, and the interest paid when one was matched (`null` otherwise). Periods renewed from 0.6 on also keep `rolloverBasis` (`actual`, `estimated` or `none`: what was added to the next principal), `rolledOverInterest`, the `rules` the period used and, for a template, its `rule` (`id`, `version`). |
+| `topUps` | Present when money was added during the current period (0.7 on): each top-up's `id`, `amount`, `start` (after the term's start, before its maturity) and, when it has its own, `rate`. `amount` is the original amount without them. On load, a top-up that cannot be calculated is dropped. An add-on before 0.7 ignores the field and drops it the next time it saves the term. |
+| `history` | Ended periods, one per renewal: start, months, amount, rate, and the interest paid when one was matched (`null` otherwise). Periods renewed from 0.6 on also keep `rolloverBasis` (`actual`, `estimated` or `none`: what was added to the next principal), `rolledOverInterest`, the `rules` the period used and, for a template, its `rule` (`id`, `version`). From 0.7 on, a period's `topUps`; its `amount` is then the original amount, without them. |
 | `closedAt`, `closedInterest`, `closedInterestBasis` | Present when the term was closed: the day, the final interest and whether it was the matched payment (`actual`) or the projection (`estimated`). A closed term is shown in **Archive** and left out of every active figure, but its payments are still matched, so the bank's INTEREST for it is never taken for another term. |
 | `snapshot` | The rules the term follows (see [compatibility](../dsl/compatibility.md#how-existing-deposits-keep-their-rules)). Absent for `custom`. |
 

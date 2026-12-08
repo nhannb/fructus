@@ -1,7 +1,7 @@
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label } from '@wealthfolio/ui';
 import { useEffect, useState } from 'react';
 import { describe } from '../lib/describe.ts';
-import { fieldValues, parseTerm, type Rules, type Term } from '../lib/engine.ts';
+import { fieldValues, parseTerm, topUpsOutside, type Rules, type Term } from '../lib/engine.ts';
 import { checkField, CUSTOM, rulesFor, templateList, type FieldDef, type Settings } from '../lib/settings.ts';
 import { templateOf, type Template } from '../lib/templates.ts';
 import type { Account } from '../hooks/useDeposits.ts';
@@ -69,9 +69,12 @@ export function TermDialog({ open, onOpenChange, accounts, settings, terms, term
     const fieldErrors = settings.fields.map((d) => checkField(d, fields[d.id] ?? '')).filter((x): x is string => Boolean(x));
     const r = parseTerm({ ...f, rules: custom ? rules : undefined, fields: keep(fields, settings.fields, term) },
       accounts.map((a) => a.id), term?.id ?? newId(), term?.history ?? []);
-    const all = [...(r.errors ?? []), ...fieldErrors];
-    if (all.length || !r.term) return setErrors(all);
-    onSave(r.term);
+    // Top-ups stay with the term; they must still fall inside it after the dates change.
+    const next = r.term && term?.topUps?.length ? { ...r.term, topUps: term.topUps } : r.term;
+    const outside = next ? topUpsOutside(next).map((u) => `A top-up on ${u.start} is outside the term: remove it first (Top-ups in the term's menu).`) : [];
+    const all = [...(r.errors ?? []), ...fieldErrors, ...outside];
+    if (all.length || !next) return setErrors(all);
+    onSave(next);
     onOpenChange(false);
   };
 

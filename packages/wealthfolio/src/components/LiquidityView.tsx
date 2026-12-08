@@ -5,7 +5,7 @@
 import { AmountDisplay, AnimatedToggleGroup, Card, CardContent, CardHeader, CardTitle, Progress } from '@wealthfolio/ui';
 import { cashItem, classify, interestSummary, ladder, notes, overview, type LiquidityItem, type PlanCash } from '@fructus/engine';
 import { useMemo, useState } from 'react';
-import { plus, rulesOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
+import { plus, principalOf, rulesOf, toDeposit, type Rules, type Term } from '../lib/engine.ts';
 import { coverage, plannerCashAvailable, plannerEligibleTerms } from '../lib/coverage.ts';
 import type { Paid } from '../lib/matching.ts';
 import type { FieldDef } from '../lib/settings.ts';
@@ -50,7 +50,7 @@ export function LiquidityView({ terms, accounts, balances, today, base, matched,
       byId.set(t.id, t);
       items.push(classify(toDeposit(t, ccy), rulesOf(t, base), today));
       forSummary.push({ deposit: toDeposit(t, ccy), rules: rulesOf(t, base) });
-      inTerms.set(t.accountId, plus(inTerms.get(t.accountId) ?? 0, t.amount));
+      inTerms.set(t.accountId, plus(inTerms.get(t.accountId) ?? 0, principalOf(t)));
     }
     // The account balance includes the terms on it; what is left over is cash, available now.
     const cash: PlanCash[] = [];
