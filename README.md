@@ -70,8 +70,8 @@ interest is a recorded fact. The [terminology](docs/concepts/terminology.md) def
 ## Limitations and assumptions
 
 - Only fixed-term deposits are modelled: no savings-account interest, no variable rates, no additional contributions.
-- Early withdrawals are simulated, not recorded; closing a term deletes its record.
-- Built-in templates are community descriptions of typical products, not any bank's verified terms, and round each
+- Early withdrawals are simulated, not recorded; closing a term moves it to the Archive.
+- Built-in templates describe typical products from public sources; they are not checked against any bank's terms, and round each
   payment to whole currency units.
 - Amounts in different currencies are never added together; there is no conversion to the base currency.
 - There is no bank synchronisation, no bank integration, no hosted service and no performance history.

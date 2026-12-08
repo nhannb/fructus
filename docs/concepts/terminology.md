@@ -81,8 +81,8 @@ Terms are grouped by subject. Within a group, a term appears before the terms th
   net interest of the ended period into the new period. *Renew principal* places only the principal into the new
   period; the interest is treated as paid out. Some banks renew a deposit automatically; Fructus records a renewal
   only when the user chooses one.
-- **Closing a term**: Ending the add-on's record of a term. In the current version, closing a term deletes its record. See
-  [Deposit lifecycle](../user-guide/deposit-lifecycle.md).
+- **Closing a term**: Taking a term off the active list. A closed term moves to the Archive with its periods and interest,
+  where it can be reopened or deleted permanently. See [Deposit lifecycle](../user-guide/deposit-lifecycle.md).
 
 ## Rules and templates
 

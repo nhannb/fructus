@@ -51,7 +51,6 @@ The following are not supported in the current version. Each is described where 
 | Rates cannot change during a term. | A variable-rate or stepped-rate product cannot be represented. |
 | No additional contributions. | A top-up must be recorded as a separate term. |
 | Early withdrawal is simulated, not recorded. | Ending a term early or withdrawing part of it is represented by editing or deleting the term ([lifecycle](deposit-lifecycle.md#3-early-withdrawal-and-termination)). |
-| Closing a term deletes its record. | The term's history is not kept after closing; Wealthfolio's activities are kept. |
 | No portfolio growth or performance history. | The add-on shows current and projected figures, not a history of returns over time. |
 | Built-in templates round each payment to whole currency units. | For currencies with cents, a projection can differ from the bank's payment by less than one unit. Set *Each payment rounded to* → *Cents* in your own template ([templates](templates-and-rules.md)). |
 | Built-in templates are `community` rules. | They describe typical products from public descriptions, not one bank's terms, and cite no sources. Check them against your contract. |

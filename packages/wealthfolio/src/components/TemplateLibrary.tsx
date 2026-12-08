@@ -260,7 +260,7 @@ function ImportDialog({ own, onClose, onAdd }: { own: Template[]; onClose: () =>
         <DialogHeader>
           <DialogTitle>Import a rule pack</DialogTitle>
           <DialogDescription>
-            Paste a Fructus rule pack (JSON), from a friend, a forum or the community library. It is checked first and nothing in it is
+            Paste a Fructus rule pack (JSON) that you or someone else exported. It is checked first and nothing in it is
             run; you see each rule and pick what to add. Imported rules are only as good as their source.
           </DialogDescription>
         </DialogHeader>
