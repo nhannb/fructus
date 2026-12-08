@@ -9,6 +9,7 @@ import { useMemo, useState } from 'react';
 import { AccountTable } from '../components/AccountTable.tsx';
 import { LiquidityView } from '../components/LiquidityView.tsx';
 import { RenewDialog } from '../components/RenewDialog.tsx';
+import { ReportDialog } from '../components/ReportDialog.tsx';
 import { SettingsDialog, type SettingsTab } from '../components/SettingsDialog.tsx';
 import { SummaryCards } from '../components/SummaryCards.tsx';
 import { TermCards } from '../components/TermCards.tsx';
@@ -38,6 +39,7 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
   const q = useDeposits(ctx);
   const isMobile = useIsMobile();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState<SettingsTab>('general');
   const openSettings = (tab: SettingsTab) => { setSettingsTab(tab); setSettingsOpen(true); };
   const [editing, setEditing] = useState<{ open: boolean; term?: Term }>({ open: false });
@@ -93,7 +95,12 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
       <PageHeader heading="Term deposits" text={isMobile ? undefined : 'Fixed-term deposits on your cash accounts: interest, maturities and renewals.'} actions={actions} />
       <PageContent>
         {q.isLoading && <p className="text-muted-foreground text-sm">Loading…</p>}
-        {q.error && <p className="text-destructive text-sm">Could not load: {(q.error as Error).message}</p>}
+        {q.error && (
+          <p className="text-destructive text-sm">
+            Could not load: {(q.error as Error).message}{' '}
+            <button type="button" className="text-foreground underline" onClick={() => setReportOpen(true)}>Report a problem</button>
+          </p>
+        )}
         {d && (
           <>
             {d.terms.length > 0 && (
@@ -106,10 +113,19 @@ export function DepositsPage({ ctx }: { ctx: AddonContext }) {
               onSettings={() => openSettings('general')} onArchive={() => setView('archive')} plannerTick={plannerTick} />
             <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} settings={d.settings} terms={d.terms} accounts={d.accounts} tab={settingsTab}
               currencies={[...new Set(d.terms.filter((t) => !t.closedAt).map((t) => d.accounts.find((a) => a.id === t.accountId)?.currency).filter((c): c is string => Boolean(c)))]}
-              onSave={(s) => saveSettings.mutate(s)} onExport={(content, name) => saveFile.mutate({ content, name })} />
+              onSave={(s) => saveSettings.mutate(s)} onExport={(content, name) => saveFile.mutate({ content, name })}
+              onReport={() => { setSettingsOpen(false); setReportOpen(true); }} />
             <TermEditor ctx={ctx} data={d} open={editing.open} term={editing.term} onOpenChange={(open) => setEditing({ open })} />
           </>
         )}
+        {!q.isLoading && (
+          <p className="text-muted-foreground mt-6 text-center text-xs">
+            Something wrong?{' '}
+            <button type="button" className="underline" onClick={() => setReportOpen(true)}>Report a problem</button>
+          </p>
+        )}
+        <ReportDialog open={reportOpen} onOpenChange={setReportOpen} terms={d?.terms ?? []}
+          error={q.error ? (q.error as Error).message : undefined} />
       </PageContent>
     </Page>
   );

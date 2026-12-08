@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in the add-on is wrong, such as a figure, a status or an error.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include account names, balances, bank names or other personal data. Replace them with made-up values.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you saw. For a wrong figure, give the figure you expected and where it comes from.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The term (template, amount, rate, start date, months) and what you did, with made-up values.
+      placeholder: |
+        1. Add a term: US CD, 10,000 USD, 4.5%, from 2026-01-01, 12 months.
+        2. Open Liquidity.
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Add-on version
+      description: Shown in the add-on under Report a problem, at the bottom of the page.
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Filled in when you use Report on GitHub in the add-on. Otherwise, give your Wealthfolio version and whether you use the desktop app or self-hosted.
+      render: text

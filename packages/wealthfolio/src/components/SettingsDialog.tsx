@@ -29,11 +29,13 @@ interface Props {
   tab?: SettingsTab;
   /** Currencies your terms are in (for the inflation inputs). */
   currencies: string[];
+  /** Opens Report a problem (and closes Settings). */
+  onReport: () => void;
 }
 
 export type SettingsTab = 'general' | 'templates' | 'fields';
 
-export function SettingsDialog({ open, onOpenChange, settings, terms, accounts, onSave, onExport, tab: initialTab = 'general', currencies }: Props) {
+export function SettingsDialog({ open, onOpenChange, settings, terms, accounts, onSave, onExport, tab: initialTab = 'general', currencies, onReport }: Props) {
   const [s, setS] = useState(settings);
   const [tab, setTab] = useState<SettingsTab>(initialTab);
   useEffect(() => {
@@ -125,6 +127,10 @@ export function SettingsDialog({ open, onOpenChange, settings, terms, accounts, 
                 <InflationSettings currencies={currencies} value={s.inflation} onChange={(inflation) => set({ inflation })} />
               </SettingsSection>
             )}
+
+            <SettingsSection title="Report a problem" description="Something wrong? Open a bug report with the add-on's version filled in.">
+              <div><Button type="button" variant="outline" size="sm" onClick={onReport}>Report a problem…</Button></div>
+            </SettingsSection>
           </TabsContent>
 
           <TabsContent value="templates" className="pt-4">

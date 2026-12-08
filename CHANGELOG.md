@@ -9,6 +9,9 @@ and were not published; their changes are part of 0.4.0.
 
 ### Added
 
+- **Report a problem**, at the bottom of the page, on a load error, and in Settings: opens a GitHub bug report with the
+  add-on version, environment and any error message filled in, and no amounts, accounts or bank names; **Copy
+  details** copies them instead. The repository has a bug report form.
 - **Archive**: closing a due term keeps it in a new **Archive** view, with its closing day and final interest
   (the matched payment, or the projection), instead of deleting it. It can be reopened or deleted permanently, and
   its interest stays matched to it, so it is never counted for another term on the same account. Each renewal now

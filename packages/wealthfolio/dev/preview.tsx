@@ -1,5 +1,5 @@
 // Local preview: the real page and UI kit against a fake host (in-memory storage, made-up accounts). `npm run preview`.
-// Stored data starts in 0.1's format, to see the upgrade. ?empty: a first visit. ?dark: the dark theme.
+// Stored data starts in 0.1's format, to see the upgrade. ?empty: a first visit. ?dark: the dark theme. ?fail: storage fails to load.
 import './styles/globals.css';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { AddonContext } from '@wealthfolio/addon-sdk';
@@ -53,7 +53,7 @@ const ctx = {
       }
     },
     files: { openSaveDialog: async (content: string, name: string) => { log('files.openSaveDialog', name, content.length, 'chars'); (window as unknown as { lastFile: unknown }).lastFile = { name, content }; return true; } },
-    storage: { get: async (k: string) => store.get(k) ?? null, set: async (k: string, v: string) => { store.set(k, v); log('storage.set', k, v.length, 'chars'); } },
+    storage: { get: async (k: string) => { if (params.has('fail')) throw new Error('storage unavailable (preview ?fail)'); return store.get(k) ?? null; }, set: async (k: string, v: string) => { store.set(k, v); log('storage.set', k, v.length, 'chars'); } },
     toast: { success: (m: string) => log('toast', m), error: (m: string) => log('toast error', m) },
     query: { getClient: () => client }
   }

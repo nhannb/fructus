@@ -5,7 +5,7 @@ This page lists every setting of the add-on. Open **Settings** in the page heade
 
 ## General
 
-General has five sections.
+General has six sections.
 
 | Section | Setting | Default | Effect |
 |---|---|---|---|
@@ -16,6 +16,7 @@ General has five sections.
 | Deposit insurance | Limit per bank, per currency | The add-on's figure | One box per currency your terms are in; a figure you type replaces the add-on's. |
 | Need money? | Cash kept aside, per cash account | None | Held out of the planner's available cash for that account. It does not change Wealthfolio balances or Liquidity totals. |
 | Inflation | Per currency, % a year | Not set | For the yield after inflation in the Liquidity view. From −50 to 100. The add-on never looks inflation up. Shown only when terms exist. |
+| Report a problem | (no setting) | — | Opens [Report a problem](../user-guide/overview.md#report-a-problem), as the link at the bottom of the page does. |
 
 ## Templates
 

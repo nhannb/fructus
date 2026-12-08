@@ -29,6 +29,20 @@ The add-on adds **Deposits** to Wealthfolio's sidebar. The page, *Term deposits*
 Warnings appear above the list: an account whose terms add up to more than its balance, deposits at one bank above
 the deposit-insurance limit for their currency, and payments past due with no interest recorded.
 
+## Report a problem
+
+Select **Report a problem** at the bottom of the page. It is also shown next to a load error, and in Settings →
+General. The dialog shows the details that go with a report: the add-on version, the environment, the number of
+terms, the built-in templates in use, and the error message if there is one. The details hold no amounts, accounts or
+bank names.
+
+1. Read the details.
+2. Select **Report on GitHub**. A new bug report opens on GitHub with the details filled in.
+3. Describe the problem with made-up figures, and submit it.
+
+Result: the report is public on GitHub. If the link does not open, select **Copy details** and paste them into a new
+[bug report](https://github.com/nhannb/fructus/issues/new?template=bug_report.yml).
+
 ## Principles
 
 - **Local-first.** All data stays in Wealthfolio's database, in the add-on's own storage. The add-on makes no network

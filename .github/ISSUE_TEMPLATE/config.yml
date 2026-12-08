@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/nhannb/fructus/blob/main/docs/index.md
+    about: How the add-on works, and its known limitations.
