@@ -77,7 +77,7 @@ stylesheet, save `/assets/main-*.css` from a running Wealthfolio and run `bash d
 ## Run the add-on inside Wealthfolio
 
 1. Start Wealthfolio in developer mode.
-2. Run `npm run dev:server -w fructus-wealthfolio` (Wealthfolio's add-on development server). Wealthfolio loads the
+2. Run `npm run dev:server -w wealthfolio-fructus-addon` (Wealthfolio's add-on development server). Wealthfolio loads the
    add-on from it and reloads on change.
 
 ## Build the add-on package
@@ -86,6 +86,6 @@ stylesheet, save `/assets/main-*.css` from a running Wealthfolio and run `bash d
 npm run bundle
 ```
 
-Expected result: `packages/wealthfolio/dist/fructus-wealthfolio-<version>.zip`, containing `manifest.json`,
+Expected result: `packages/wealthfolio/dist/wealthfolio-fructus-addon-<version>.zip`, containing `manifest.json`,
 `dist/addon.js`, `README.md` and `LICENSE`. Install it as described in
 [installation](../getting-started/installation.md).

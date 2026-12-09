@@ -13,7 +13,7 @@ interest** and press **Record** for a due payment.
 ## Install
 
 Requires Wealthfolio 3.13.0 or later. In Wealthfolio, open **Settings → Add-ons → Install from file**, choose
-`fructus-wealthfolio-<version>.zip`, and approve the permissions. Then open **Deposits** in the sidebar.
+`wealthfolio-fructus-addon-<version>.zip`, and approve the permissions. Then open **Deposits** in the sidebar.
 
 ## Documentation
 

@@ -13,13 +13,13 @@ No internet connection, account or bank access is needed.
 
 ## Get the add-on package
 
-The add-on is distributed as a zip file named `fructus-wealthfolio-<version>.zip`, containing `manifest.json`,
+The add-on is distributed as a zip file named `wealthfolio-fructus-addon-<version>.zip`, containing `manifest.json`,
 `dist/addon.js`, `README.md` and `LICENSE`.
 
 - **From a release.** Download the zip from the project's [releases page](https://github.com/nhannb/fructus/releases),
   when a release of the version you want is published there.
 - **From source.** Build it as described in [development setup](../development/setup.md#build-the-add-on-package):
-  `npm run bundle` writes `packages/wealthfolio/dist/fructus-wealthfolio-<version>.zip`.
+  `npm run bundle` writes `packages/wealthfolio/dist/wealthfolio-fructus-addon-<version>.zip`.
 
 ## Install
 

@@ -1,5 +1,5 @@
 {
-  "name": "fructus-wealthfolio",
+  "name": "wealthfolio-fructus-addon",
   "version": "0.8.0",
   "description": "Fructus Cash & Deposits: the Wealthfolio add-on for fixed-term deposits, built on @fructus/engine",
   "private": true,

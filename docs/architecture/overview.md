@@ -10,7 +10,7 @@ Fructus is an npm workspace with three packages:
 | Package | Path | Role | Depends on |
 |---|---|---|---|
 | `@fructus/engine` | `packages/engine` | The interest engine and the rule language: pure TypeScript functions with no user interface, storage, network or host application. | `decimal.js` |
-| `fructus-wealthfolio` | `packages/wealthfolio` | The Wealthfolio add-on "Fructus Cash & Deposits": React user interface, persistence in add-on storage, and the Wealthfolio host adapter. | `@fructus/engine`, Wealthfolio's add-on SDK and UI kit (provided by Wealthfolio at run time) |
+| `wealthfolio-fructus-addon` | `packages/wealthfolio` | The Wealthfolio add-on "Fructus Cash & Deposits": React user interface, persistence in add-on storage, and the Wealthfolio host adapter. | `@fructus/engine`, Wealthfolio's add-on SDK and UI kit (provided by Wealthfolio at run time) |
 | `@fructus/playground` | `apps/playground` | A static web page for trying rules and deposits against the engine. A development tool; not shipped to users. | `@fructus/engine` |
 
 ```mermaid
@@ -20,7 +20,7 @@ flowchart LR
     DB[(Wealthfolio database)]
     API --- DB
   end
-  subgraph Addon[fructus-wealthfolio]
+  subgraph Addon[wealthfolio-fructus-addon]
     UI[React pages and dialogs]
     Lib[lib: terms, settings, matching, templates, packs, CSV]
     Host[host.ts: Wealthfolio adapter]

@@ -15,7 +15,7 @@ This page lists the repository's directories and the files a contributor most of
 │   │   ├── src/              one module per concern, each with *.test.ts
 │   │   ├── rules/            built-in rule packs (one file per country, by convention only), plus generic.json
 │   │   └── scripts/          validate-rules.ts
-│   └── wealthfolio/          fructus-wealthfolio, the add-on
+│   └── wealthfolio/          wealthfolio-fructus-addon, the add-on
 │       ├── manifest.json     Wealthfolio manifest: id, permissions, sidebar link
 │       ├── src/
 │       │   ├── addon.tsx     entry point: registers the route

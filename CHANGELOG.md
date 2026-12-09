@@ -5,6 +5,14 @@ All notable changes to the Fructus Cash & Deposits add-on are recorded here. The
 as described in the [release process](docs/development/release-process.md). Versions 0.2 and 0.3 were test builds
 and were not published; their changes are part of 0.4.0.
 
+## Unreleased
+
+### Changed
+
+- The add-on's package is renamed `wealthfolio-fructus-addon`, after Wealthfolio's naming pattern for add-ons, so the
+  release file is now `wealthfolio-fructus-addon-<version>.zip`. The add-on id stays `term-deposits`, so the add-on's
+  stored data is unaffected.
+
 ## 0.8.0 (2026-12-09)
 
 ### Added
