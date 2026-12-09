@@ -1,7 +1,7 @@
 # Term deposits
 
-This page explains how terms are listed, what each column means, and how to add money to a term, edit it or delete
-it. Creating a term is described in [your first deposit](../getting-started/first-deposit.md); renewing, closing and
+This page explains how terms are listed, what each column means, and how to add money to a term or take some out, edit it or
+delete it. Creating a term is described in [your first deposit](../getting-started/first-deposit.md); renewing, closing and
 early withdrawal in the [deposit lifecycle](deposit-lifecycle.md).
 
 ## Where a term is recorded
@@ -28,7 +28,7 @@ information.
 |---|---|
 | First column | The first custom field with **Column** ticked in Settings → Fields (Bank, by default), with the template's name under it; *Template* when no field is a column. |
 | Further custom fields | The other fields with **Column** ticked. |
-| Amount | The principal, with any top-ups ("incl. N top-ups"); "renewed N×" when the term has been renewed. |
+| Amount | What stays in to maturity: the principal with any top-ups, less any withdrawals ("incl. N top-ups · N withdrawals"); "renewed N×" when the term has been renewed. |
 | Rate | The nominal rate; the APY as well when the rule compounds. |
 | Due | The maturity date, the term length and start date, and the days left. |
 | Earned | Interest accrued so far, net of tax; for a running term, also what withdrawing today would pay ("if broken"). |
@@ -37,31 +37,48 @@ information.
 
 Under each table, *Earned so far* and *At maturity* give the account's totals.
 
-## Add money to a term (top-ups)
+## Money in and out of a term
 
-Some deposits accept more money during the term. Record each amount you add as a **top-up**. A top-up earns interest
-from the day you added it, at its own rate or the term's, and matures with the term. The bank's interest payments stay
-one payment each, so they still match the INTEREST activities you record.
+Some deposits accept more money during the term, and some let you take part of it out. Record each as a row of the
+term's **money in and out**:
 
-Prerequisites: the term has not matured, and the money is already recorded in Wealthfolio (for example, a deposit to
-the cash account).
+- **Money in** (a top-up) earns interest from the day you added it, at its own rate or the term's, and matures with the
+  term. The bank's interest payments stay one payment each, so they still match the INTEREST activities you record.
+- **Money out** (a withdrawal) is taken from the original amount and each top-up already in, in proportion. What
+  stays in earns as before. The part taken out is paid what the term's early-withdrawal rule gives it for the time it
+  was held, less any interest it was already paid; that interest is settled on the withdrawal's day, and can be below
+  0 when the rule takes interest back.
 
-1. Open the term's menu (⋮) and choose **Add money…** (or **Top-ups (N)…** when the term has some).
-2. Enter the **Amount**, the day it was **Added on**, and the **Rate %**. Leave the rate blank to use the term's.
-   The impact preview shows the effect at once: the interest at maturity now, with this top-up, and the extra
-   interest; and a chart of the interest earned over the term as it is (dashed) and with the top-up (solid).
-3. Choose **Add top-up**. Repeat for each amount; **Remove** takes one out again. The preview then compares the term
-   as saved with all your changes.
-4. Choose **Save**. Nothing is saved before this.
+Prerequisites: the term is running (money in also works before it starts), and the money is already recorded in
+Wealthfolio (for example, a deposit to the cash account, or a withdrawal from it).
 
-Expected result: the term's Amount includes the top-ups, and every figure, the Liquidity view, the planner and the
-exports count them.
+1. Open the term's money in and out: choose **›** at the start of its row, or **Add money** or **Take money out** in
+   the term's menu (⋮), which also starts a new row of that kind. On a phone, choose **incl. N top-ups** (or
+   **N withdrawals**) on the card, or the menu item. The rows open in a grid under the term, edited the way
+   Wealthfolio's Activities page edits activities.
+2. In the new row, set the **Type** (Money in or Money out), the day it happened (**On**, today to start with), the
+   **Amount**, and for money in the **Rate %**: double-click a cell, or select it and start typing; Enter or Tab keeps
+   the value. Leave the rate blank to use the term's. **Add row** adds another of the same type. To remove rows, tick
+   them and choose **Delete**. A cell with a problem is marked, and the reason shows under the grid.
+3. While you edit, the impact preview compares the term as saved with your changes: the interest at maturity now, with
+   your changes, and the difference; and a chart of the interest earned over the term as it is (dashed) and with your
+   changes (solid). Each withdrawal also shows the interest it settles on its day.
+4. Choose **Save**, or **Discard** to go back to what is saved. Nothing is saved before this.
 
-![The Top-ups dialog: one top-up of 5,000 USD, a form to add another, and the figures before and after](../images/top-ups.png)
+Expected result: the term's Amount is what stays in ("incl. 2 top-ups · 1 withdrawal"), and every figure, the
+Liquidity view, the planner and the exports count it. *Earned* and *At maturity* include what each withdrawal settled.
 
-A top-up must fall after the term's start and before its maturity. At renewal, the next period starts from the whole
-principal, top-ups included; the ended period keeps its top-ups in the term's history. The
-[specification](../dsl/specification.md#514-top-ups) defines the calculation.
+![A term's money in and out opens under its row: a saved top-up of 5,000 USD, a new one being added, and the impact preview](../images/top-ups.png)
+
+Money in and out must fall after the term's start and before its maturity, and a withdrawal must leave something in:
+to take all of it out, close the term instead ([withdrawal and termination](withdrawal-and-termination.md)). When
+the term's rules don't allow partial withdrawals, the grid says so but still records one: it happened, and it is
+calculated by the early-withdrawal rule. Charges the bank took are not part of the row; record them in Wealthfolio
+with the money.
+
+At renewal, the next period starts from what stayed in, top-ups included and withdrawals taken out; the ended period
+keeps them in the term's history. The specification defines the calculation of
+[top-ups](../dsl/specification.md#514-top-ups) and [withdrawals](../dsl/specification.md#515-withdrawals).
 
 Interest added to a deposit by compounding is not a top-up: the term's rules already calculate it.
 

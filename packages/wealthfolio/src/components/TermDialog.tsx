@@ -1,7 +1,7 @@
 import { Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Input, Label } from '@wealthfolio/ui';
 import { useEffect, useState } from 'react';
 import { describe } from '../lib/describe.ts';
-import { fieldValues, parseTerm, childrenOutside, type Rules, type Term } from '../lib/engine.ts';
+import { fieldValues, parseTerm, childrenOutside, moneyProblem, withdrawalsOutside, type Rules, type Term } from '../lib/engine.ts';
 import { checkField, CUSTOM, rulesFor, templateList, type FieldDef, type Settings } from '../lib/settings.ts';
 import { templateOf, type Template } from '../lib/templates.ts';
 import type { Account } from '../hooks/useDeposits.ts';
@@ -69,9 +69,16 @@ export function TermDialog({ open, onOpenChange, accounts, settings, terms, term
     const fieldErrors = settings.fields.map((d) => checkField(d, fields[d.id] ?? '')).filter((x): x is string => Boolean(x));
     const r = parseTerm({ ...f, rules: custom ? rules : undefined, fields: keep(fields, settings.fields, term) },
       accounts.map((a) => a.id), term?.id ?? newId(), term?.history ?? []);
-    // Top-ups stay with the term; they must still fall inside it after the dates change.
-    const next = r.term && term?.children?.length ? { ...r.term, children: term.children } : r.term;
-    const outside = next ? childrenOutside(next).map((u) => `A top-up on ${u.start} is outside the term: remove it first (Top-ups in the term's menu).`) : [];
+    // Money in and out stays with the term; it must still fit it after the dates or the amount change.
+    const next = r.term && {
+      ...r.term, ...(term?.children?.length ? { children: term.children } : {}), ...(term?.withdrawals?.length ? { withdrawals: term.withdrawals } : {})
+    };
+    const where = '(open the term\'s row to change its money in and out)';
+    const outside = next ? [
+      ...childrenOutside(next).map((u) => `A top-up on ${u.start} is outside the term: remove it first ${where}.`),
+      ...withdrawalsOutside(next).map((w) => `A withdrawal on ${w.date} is outside the term: remove it first ${where}.`)
+    ] : [];
+    if (next && !outside.length && moneyProblem(next)) outside.push(`The withdrawals take out more than the term holds on their day: lower them first ${where}.`);
     const all = [...(r.errors ?? []), ...fieldErrors, ...outside];
     if (all.length || !next) return setErrors(all);
     onSave(next);

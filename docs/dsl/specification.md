@@ -361,6 +361,36 @@ a top-up of 5,000 on 2026-07-01, 184 days before *m* = 2027-01-01. Expected gros
 round(10,000 × 0.05 × 365/365 + 5,000 × 0.05 × 184/365) = round(500 + 126.0274) = **626**. The test suite checks
 this and the other top-up cases (`packages/engine/src/topups.test.ts`).
 
+### 5.15 Withdrawals
+
+A **withdrawal** is principal taken out of a deposit during its term. Like top-ups, withdrawals belong to the deposit,
+not to its rule. Each withdrawal *k* has an amount *W*ₖ and a day *w*ₖ with *s* < *w*ₖ < *m*. *W*ₖ is above 0 and
+less than what the deposit holds on *w*ₖ: the pieces started before *w*ₖ, less earlier withdrawals. Taking out all of
+it closes the deposit, which is not a withdrawal.
+
+Withdrawals are applied in date order. Withdrawal *k* takes from every piece started before *w*ₖ, in proportion to
+what each still holds; the share taken from piece *p* is its **slice** *S*ₚₖ, and the slices add up to *W*ₖ
+exactly (the last piece takes the rest). What a piece keeps to maturity is *K*ₚ = *P*ₚ − Σₖ *S*ₚₖ.
+
+- **What stays in** earns as before, as if it had always been that size: for piece *p* and a period ending on *b*,
+  the principal is *K*ₚ plus the slices still in on *b*. A slice is still in on a **payment** day *b* when
+  *w*ₖ ≥ *b* (a payment on the withdrawal's day is on the whole amount), and on the day *x̂* of **accrued**
+  interest when *w*ₖ > *x̂* (interest running on the withdrawal's day is not). Interest is linear in principal, so
+  each piece's interest is one calculation by 5.3 or 5.4 on that principal.
+- **The part taken out** (its slices, each held from its piece's start) is settled on *w*ₖ: it is calculated as a
+  deposit of its own, with the deposit's *s*, *N* and rule. Its **rule interest** is the early-withdrawal interest
+  of 5.9 on *w*ₖ, after tax; its **paid interest** is the net of its payments dated on or before *w*ₖ. The
+  **settled interest** is rule interest − paid interest. It is below 0 when the rule takes back interest already
+  paid, or principal.
+- **Principal** and the **maturity value** use Σₚ *K*ₚ. Expected and accrued interest (5.8) are of what stays in;
+  settled interest is reported apart, one figure per withdrawal.
+- Charges (5.10) are not part of a recorded withdrawal: what the bank charged is recorded with the money.
+
+Example: *P* = 10,000 at 5 %, *s* = 2026-01-01, *N* = 12, simple interest, Actual/365, paid at maturity, whole units,
+early withdrawal at a demand rate of 0.1 %; 4,000 taken out on 2026-07-01, 181 days in. Expected gross =
+round(6,000 × 0.05 × 365/365) = **300**. Settled interest = round(4,000 × 0.001 × 181/365) − 0 = round(1.9836) =
+**2**. The test suite checks this and the other withdrawal cases (`packages/engine/src/withdrawals.test.ts`).
+
 ## 6. Worked examples
 
 Each example below is also a file in [examples](examples/README.md), and the test suite checks every figure.

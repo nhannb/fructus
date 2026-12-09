@@ -168,7 +168,8 @@ menu offers **Update rules to vN…**, which shows the figures under both versio
 
 ## 3. Early withdrawal and termination
 
-Fructus **simulates** early withdrawal; it does not record it. **What if I withdraw early…** (on a running term)
+Fructus **simulates** early withdrawal, and records a partial withdrawal once it has happened (**Take money out**, see
+[money in and out](term-deposits.md#money-in-and-out-of-a-term)). **What if I withdraw early…** (on a running term)
 takes a date and an amount and shows, from the term's rules:
 
 - whether the contract allows the withdrawal, and why not;
@@ -206,7 +207,7 @@ flowchart TD
 | A deposit that does not permit early withdrawal | Simulated | `access.early: not-allowed`: the simulation is refused, and shows what the rule would pay if the bank agreed. The term counts as *locked* in liquidity. |
 | Partial withdrawal | Simulated | Allowed only when the rule has `access.partial`; the rest stays in the deposit on the same terms. |
 | Recording an early termination | Manual | Fructus cannot record one. Record the money returned in Wealthfolio, and the interest paid as an INTEREST activity. Then either **Delete** the term or **Edit** it: setting the term length to end on the withdrawal date changes the term's maturity and therefore its expected interest. |
-| Recording a partial withdrawal | Manual | Fructus cannot record one. **Edit** the term's amount to the remaining principal; this recalculates the whole term on the new amount, from the original start date. |
+| Recording a partial withdrawal | Direct | **Take money out** in the term's menu records it: it takes from the original amount and each top-up in proportion, what stays in earns as before, and the part taken out is settled on its day by the early-withdrawal rule ([specification](../dsl/specification.md#515-withdrawals)). Charges are recorded in Wealthfolio with the money. |
 
 The [specification](../dsl/specification.md#510-access-and-early-withdrawal-charges) defines every figure of the
 simulation. Banks do not all apply the same early-withdrawal policy: the simulation follows the rule recorded for the
@@ -216,7 +217,7 @@ term, which may differ from the bank's actual terms.
 
 | Scenario | Support | How to represent it |
 |---|---|---|
-| Additional contribution to a running deposit | Direct | **Add money…** in the term's menu records a [top-up](term-deposits.md#add-money-to-a-term-top-ups): it earns from its own day and matures with the term. |
+| Additional contribution to a running deposit | Direct | **Add money** in the term's menu records a [top-up](term-deposits.md#money-in-and-out-of-a-term): it earns from its own day and matures with the term. |
 | Interest paid periodically | Direct | A rule with `payout` monthly, quarterly, semiannual or annual. Each payment is matched to INTEREST activities separately; a periodic payment that is more than late-after days overdue without a match is listed as missed, and can be recorded with **Record interest**. |
 | Variable interest rate | Not supported | A rate change during the term cannot be represented. **Edit** changes the rate for the whole term. |
 | Missed or delayed maturity payment | Direct | The term stays `waiting`, then becomes `late` after the late-after period, and is flagged above the list. It becomes `paid` when a matching activity appears. |

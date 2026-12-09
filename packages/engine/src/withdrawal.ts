@@ -10,7 +10,7 @@
 import { addDays } from './dates.ts';
 import { yearFraction } from './daycount.ts';
 import { amountText, dec, roundTo, sum, ZERO, type Decimal, type DecimalLike } from './decimal.ts';
-import { calculate, maturityOf, monthsHeld, principalOf, type Deposit } from './interest.ts';
+import { calculate, maturityOf, monthsHeld, piecesOf, principalOf, type Deposit } from './interest.ts';
 import { accessOf, roundingOf, type Penalty, type Rules } from './rules.ts';
 
 export interface PenaltyCharge {
@@ -62,10 +62,14 @@ export interface WithdrawalRequest {
  */
 export function withdrawnPart(d: Deposit, amount: DecimalLike): Deposit {
   const share = dec(amount).div(principalOf(d));
-  if (share.gte(1)) return d;
+  if (share.gte(1) && !d.withdrawals?.length) return d;
+  // From what stays in after the recorded withdrawals, which are settled already.
+  const k = share.gte(1) ? dec(1) : share;
+  const [first, ...rest] = piecesOf(d);
+  const { withdrawals: _, ...kept } = d;
   return {
-    ...d, principal: dec(d.principal).times(share),
-    ...(d.topUps ? { topUps: d.topUps.map((u) => ({ ...u, principal: dec(u.principal).times(share) })) } : {})
+    ...kept, principal: first.principal.times(k),
+    ...(rest.length ? { topUps: rest.map((p) => ({ start: p.start, principal: p.principal.times(k), ratePct: p.ratePct })) } : {})
   };
 }
 

@@ -12,8 +12,9 @@ export function renew(t: Term, mode: 'all' | 'principal', base: Rules, opts: {
   const last = schedule(t, base).at(-1)!;
   const got = opts.paid ?? last.net;
   const rolledOverInterest = mode === 'all' ? got : 0;
-  // The next period starts from the whole principal: the amount and every top-up of the period that ended.
-  const { children, ...rest } = t;
+  // The next period starts from the whole principal: the amount and every top-up of the period that ended, less its
+  // withdrawals. Both stay with the ended period in the history.
+  const { children, withdrawals, ...rest } = t;
   const whole = principalOf(t);
   return {
     ...rest,
@@ -22,7 +23,8 @@ export function renew(t: Term, mode: 'all' | 'principal', base: Rules, opts: {
     start: dueOf(t),
     months: Number(opts.months ?? t.months),
     history: [...(t.history ?? []), {
-      start: t.start, months: t.months, amount: t.amount, rate: t.rate, ...(children?.length ? { children: structuredClone(children) } : {}), paid: opts.paid ?? null,
+      start: t.start, months: t.months, amount: t.amount, rate: t.rate, ...(children?.length ? { children: structuredClone(children) } : {}),
+      ...(withdrawals?.length ? { withdrawals: structuredClone(withdrawals) } : {}), paid: opts.paid ?? null,
       rolloverBasis: mode === 'principal' ? 'none' : opts.paid === undefined ? 'estimated' : 'actual', rolledOverInterest,
       rules: structuredClone(base), ...(opts.rule ? { rule: { ...opts.rule } } : {})
     }]

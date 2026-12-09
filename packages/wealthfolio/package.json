@@ -25,7 +25,8 @@
     "check:classes": "node dev/check-classes.mjs"
   },
   "dependencies": {
-    "@fructus/engine": "0.1.0"
+    "@fructus/engine": "0.1.0",
+    "@tanstack/react-table": "^8.21.3"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.90.0",
@@ -40,7 +41,6 @@
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.13",
     "@tanstack/react-query": "^5.90.20",
-    "@tanstack/react-table": "^8.21.3",
     "@types/node": "^20.0.0",
     "@types/react": "^19.2.13",
     "@types/react-dom": "^19.2.3",

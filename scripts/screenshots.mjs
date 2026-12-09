@@ -90,6 +90,21 @@ const type = (send, selector, value) => run(send, `(() => {
   return true;
 })()`);
 
+/** Types into a cell of the last row of a nested grid (the kit's DataGrid): opens it, types, and presses Enter. */
+const cell = (send, col, value) => run(send, `(async () => {
+  const rows = document.querySelectorAll('[data-slot=grid-body] [role=row]');
+  const w = rows[rows.length - 1]?.querySelector('[aria-colindex="${col}"] [data-slot=grid-cell-wrapper]');
+  if (!w) throw new Error('No grid cell in column ${col}');
+  for (const t of ['mousedown', 'mouseup', 'click', 'dblclick']) w.dispatchEvent(new MouseEvent(t, { bubbles: true, button: 0, detail: t === 'dblclick' ? 2 : 1 }));
+  await new Promise((r) => setTimeout(r, 300));
+  const el = w.querySelector('input');
+  if (!el) throw new Error('The grid cell did not open for editing');
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set.call(el, ${JSON.stringify(String(value))});
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  return true;
+})()`);
+
 /**
  * The box of an element: a CSS selector, the card whose title starts with `card:<title>`, or the card that holds
  * `in-card:<selector>`. Scrolled into view first.
@@ -119,7 +134,7 @@ const shots = [
     capture: 'in-card:[role=img][aria-label^="Available"]' },
   { name: 'planner', steps: [['click', 'Need money?'], ['type', '#plan-amount', '30000'], ['wait', 800]], capture: '#planner-panel' },
   { name: 'withdraw', steps: [['row', '2027-03-15'], ['click', 'What if I withdraw early…']], capture: '[role=dialog]' },
-  { name: 'top-ups', steps: [['row', 'top-up'], ['click', 'Top-ups (1)…'], ['type', '#tu-amount', '5000'], ['wait', 500]], capture: '[role=dialog]' },
+  { name: 'top-ups', steps: [['row', 'top-up'], ['click', 'Add money'], ['cell', 4, '5000'], ['wait', 500]], capture: '[data-money]' },
   { name: 'archive', steps: [['click', 'Archive']], capture: 'card:Bank C' }
 ];
 
@@ -146,6 +161,7 @@ async function main() {
         if (kind === 'click') await click(send, a);
         else if (kind === 'row') await rowMenu(send, a);
         else if (kind === 'type') await type(send, a, b);
+        else if (kind === 'cell') await cell(send, a, b);
         else if (kind === 'wait') await sleep(a);
         await sleep(700);
       }

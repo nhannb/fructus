@@ -1,11 +1,12 @@
 // One account's terms on a phone: a card per term instead of the table (as Wealthfolio's Holdings page does on mobile),
 // due date first.
 import { AmountDisplay, Badge, Button } from '@wealthfolio/ui';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import type { Paid } from '../lib/matching.ts';
 import { principalOf, type Payment, type Rules, type Term } from '../lib/engine.ts';
 import type { FieldDef } from '../lib/settings.ts';
-import { RowActions } from './AccountTable.tsx';
+import { hasMoney, moneyNote, RowActions, type Open } from './AccountTable.tsx';
+import { MoneyPanel, type Kind, type Money } from './MoneyPanel.tsx';
 import type { Template } from '../lib/templates.ts';
 import { rowOf, STATUS, statusLabel } from './rows.ts';
 
@@ -27,10 +28,18 @@ interface Props {
   onRecord: (t: Term, p: Payment) => void;
   onUpgrade: (t: Term) => void;
   onSimulate?: (t: Term) => void;
-  onTopUps?: (t: Term) => void;
+  onSaveMoney?: (t: Term, money: Money) => void;
 }
 
-export function TermCards({ terms, currency, today, base, matched, lateAfterDays, ownTemplates, recordInterest, recording, fields, templateName, ...on }: Props) {
+export function TermCards({ terms, currency, today, base, matched, lateAfterDays, ownTemplates, recordInterest, recording, fields, templateName, onSaveMoney, ...on }: Props) {
+  const [open, setOpen] = useState<Open>(new Map());
+  // Opened from the menu: starts with a blank row of that kind (an open one stays as it is).
+  const toggle = (t: Term, adding?: Kind) => setOpen((o) => {
+    const n = new Map(o);
+    if (n.has(t.id)) { if (!adding) n.delete(t.id); } else n.set(t.id, { adding });
+    return n;
+  });
+  const onMoney = onSaveMoney ? (t: Term, kind: Kind) => toggle(t, kind) : undefined;
   const rows = useMemo(() => terms.map((t) => rowOf(t, { today, base, matched, lateAfterDays, recordInterest, ownTemplates }))
     .sort((a, b) => a.f.due.localeCompare(b.f.due)), [terms, today, base, matched, lateAfterDays, recordInterest, ownTemplates]);
   const first = fields.find((f) => f.column);
@@ -45,7 +54,9 @@ export function TermCards({ terms, currency, today, base, matched, lateAfterDays
             </div>
             <div className="flex flex-col items-end tabular-nums">
               <AmountDisplay value={principalOf(x.t)} currency={currency} className="text-sm font-semibold" />
-              {x.t.children?.length ? <span className="text-muted-foreground text-xs">incl. {x.t.children.length} top-up{x.t.children.length > 1 ? 's' : ''}</span> : null}
+              {moneyNote(x.t) ? (
+                <button type="button" className="text-muted-foreground text-xs underline" onClick={() => toggle(x.t)}>{moneyNote(x.t)}</button>
+              ) : null}
               <span className="text-muted-foreground text-xs">{x.t.rate}%{x.r.compounding !== 'simple' ? ` · APY ${x.f.apy.toFixed(2)}%` : ''}</span>
             </div>
           </div>
@@ -61,10 +72,16 @@ export function TermCards({ terms, currency, today, base, matched, lateAfterDays
               <Badge variant={STATUS[x.st].variant} className="font-normal">{statusLabel(x)}</Badge>
               {x.f.state === 'running' && <span className="text-muted-foreground truncate text-xs">{x.f.daysLeft} days left</span>}
             </div>
-            <RowActions x={x} recording={recording} compact {...on} />
+            <RowActions x={x} recording={recording} compact onMoney={onMoney} {...on} />
           </div>
           {x.f.state === 'due' && (
             <Button size="sm" variant="outline" className="mt-3 w-full" onClick={() => on.onRenew(x.t)}>Renew or close…</Button>
+          )}
+          {onSaveMoney && hasMoney(x) && open.get(x.t.id) && (
+            <div className="mt-3 border-t pt-2">
+              <MoneyPanel term={x.t} base={base} today={today} currency={currency} adding={open.get(x.t.id)!.adding} readOnly={x.f.state === 'due'}
+                onSave={(money) => onSaveMoney(x.t, money)} onClose={() => toggle(x.t)} />
+            </div>
           )}
         </li>
       ))}

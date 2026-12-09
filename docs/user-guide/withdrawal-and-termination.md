@@ -49,14 +49,15 @@ Nothing is recorded or moved: closing the dialog leaves everything as it was.
 
 ## Record an early withdrawal that happened
 
-Fructus does not record early withdrawals. After the bank has paid out:
+After the bank has paid out:
 
 1. In Wealthfolio, record the money as the bank moved it (for example, a withdrawal from the cash account or a
    transfer), and the interest paid as an INTEREST activity on the term's account.
-2. In Fructus, either:
-   - **Delete** the term, when the whole deposit was withdrawn; or
-   - **Edit** the term's **Amount** to the remaining principal, when part was withdrawn. The term is then recalculated
-     as if the remaining amount had been deposited from the original start date, so its accrued interest before the
-     withdrawal is understated.
+2. In Fructus:
+   - When **part** was withdrawn, choose **Take money out** in the term's menu and record the amount and the day
+     ([money in and out](term-deposits.md#money-in-and-out-of-a-term)). What stays in keeps earning from the term's
+     start; the part taken out is settled on its day by the early-withdrawal rule.
+   - When the **whole** deposit was withdrawn, **Delete** the term, or **Edit** it so that it ends on the withdrawal
+     date.
 
 Expected result: the term list and Liquidity view no longer count the money that left the deposit.

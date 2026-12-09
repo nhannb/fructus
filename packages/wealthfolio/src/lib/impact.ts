@@ -37,8 +37,15 @@ export function sampleDays(start: string, months: number, due: string, extra: st
   return [...days].sort();
 }
 
-const earned = (d: Deposit, r: EngineRules, day: string) => calculate(d, r, day).accrued.net;
-const atMaturity = (d: Deposit, r: EngineRules) => calculate(d, r, d.start).expected.net;
+// With what recorded withdrawals settled: from their day, and in full at maturity.
+const earned = (d: Deposit, r: EngineRules, day: string) => {
+  const c = calculate(d, r, day);
+  return c.withdrawals.filter((w) => w.date <= day).reduce((x, w) => x.plus(w.net), c.accrued.net);
+};
+const atMaturity = (d: Deposit, r: EngineRules) => {
+  const c = calculate(d, r, d.start);
+  return c.withdrawals.reduce((x, w) => x.plus(w.net), c.expected.net);
+};
 
 /**
  * A change to a term's own data, such as top-ups added or removed: `before` and `after` are the term without and with

@@ -1,21 +1,39 @@
 // One account's terms, as Wealthfolio's own tables draw them (the Holdings page's "Assets and liabilities" table, 3.13):
-// the kit's DataTable with sortable column headers, numbers aligned to the end with details stacked under them in
-// small muted text, and the row's actions in a "⋮" menu that shows on hover.
-import type { ColumnDef } from '@tanstack/react-table';
+// the kit's DataTable markup with sortable column headers, numbers aligned to the end with details stacked under them in
+// small muted text, and the row's actions in a "⋮" menu that shows on hover. A term's money in and out opens under its
+// row, in a nested grid edited like the Activities page (MoneyPanel); the kit's DataTable has no expanding rows, so the table is
+// drawn here with the same parts.
+import { flexRender, getCoreRowModel, getSortedRowModel, useReactTable, type ColumnDef, type SortingState } from '@tanstack/react-table';
 import {
-  AmountDisplay, Badge, Button, DataTable, DataTableColumnHeader, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
-  DropdownMenuSeparator, DropdownMenuTrigger, Icons
+  AmountDisplay, Badge, Button, Card, DataTableColumnHeader, DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuSeparator, DropdownMenuTrigger, Icons, Table, TableBody, TableCell, TableHead, TableHeader, TableRow
 } from '@wealthfolio/ui';
-import { useMemo } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import type { Paid } from '../lib/matching.ts';
 import { principalOf, type Payment, type Rules, type Term } from '../lib/engine.ts';
 import type { FieldDef } from '../lib/settings.ts';
 import type { Template } from '../lib/templates.ts';
 import { rowOf, STATUS, statusLabel, type Row } from './rows.ts';
+import { MoneyPanel, type Kind, type Money } from './MoneyPanel.tsx';
 
 // The host's own row-actions trigger (holdings-table-styles.ts): shown on row hover or focus, always on touch screens.
 const ROW_ACTIONS_TRIGGER =
   'in-[tr:hover]:opacity-100 in-[tr:focus-within]:opacity-100 aria-expanded:opacity-100 opacity-0 transition-opacity focus-visible:opacity-100 [@media(hover:none)]:opacity-100';
+
+/** Terms whose money in and out is open, and the kind of blank row each was opened with (from the menu). */
+export type Open = Map<string, { adding?: Kind }>;
+
+/** A term has money in or out to show, or can take some. */
+export const hasMoney = (x: Row) => x.f.state !== 'due' || Boolean(x.t.children?.length || x.t.withdrawals?.length);
+
+/** "incl. 2 top-ups · 1 withdrawal": what the Amount is made of, or nothing. */
+export function moneyNote(t: Term): string | undefined {
+  const parts = [
+    t.children?.length ? `incl. ${t.children.length} top-up${t.children.length > 1 ? 's' : ''}` : '',
+    t.withdrawals?.length ? `${t.withdrawals.length} withdrawal${t.withdrawals.length > 1 ? 's' : ''}` : ''
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : undefined;
+}
 
 interface Props {
   terms: Term[];
@@ -34,8 +52,8 @@ interface Props {
   onUpgrade: (t: Term) => void;
   /** Opens the early-withdrawal simulation; the menu item shows only when given. */
   onSimulate?: (t: Term) => void;
-  /** Opens the term's top-ups; the menu item shows only when given. */
-  onTopUps?: (t: Term) => void;
+  /** Saves a term's money in and out; without it they can't be opened. */
+  onSaveMoney?: (t: Term, money: Money) => void;
   fields: FieldDef[];
   templateName: (t: Term) => string;
 }
@@ -43,7 +61,15 @@ interface Props {
 const sub = 'text-muted-foreground text-xs';
 const num = 'flex flex-col items-end tabular-nums';
 
-export function AccountTable({ terms, currency, today, base, matched, lateAfterDays, ownTemplates, recordInterest, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onTopUps, fields, templateName }: Props) {
+export function AccountTable({ terms, currency, today, base, matched, lateAfterDays, ownTemplates, recordInterest, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onSaveMoney, fields, templateName }: Props) {
+  const [open, setOpen] = useState<Open>(new Map());
+  // Opened from the menu: starts with a blank row of that kind (an open one stays as it is).
+  const toggle = (t: Term, adding?: Kind) => setOpen((o) => {
+    const n = new Map(o);
+    if (n.has(t.id)) { if (!adding) n.delete(t.id); } else n.set(t.id, { adding });
+    return n;
+  });
+  const onMoney = onSaveMoney ? (t: Term, kind: Kind) => toggle(t, kind) : undefined;
   const rows = useMemo<Row[]>(() => terms.map((t) => rowOf(t, { today, base, matched, lateAfterDays, recordInterest, ownTemplates })),
     [terms, today, base, matched, lateAfterDays, recordInterest, ownTemplates]);
   const shown = fields.filter((f) => f.column);
@@ -55,11 +81,19 @@ export function AccountTable({ terms, currency, today, base, matched, lateAfterD
       accessorFn: (x) => (shown[0] ? x.t.fields?.[shown[0].id] ?? '' : templateName(x.t)),
       header: ({ column }) => <DataTableColumnHeader column={column} title={shown[0]?.label ?? 'Template'} />,
       cell: ({ row: { original: x } }) => (
+        <div className="flex items-center gap-1">
+          {onSaveMoney && (hasMoney(x) ? (
+            <Button variant="ghost" size="icon" className="-ms-2 h-6 w-6 shrink-0" aria-expanded={open.has(x.t.id)}
+              aria-label={open.has(x.t.id) ? 'Hide money in and out' : 'Show money in and out'} onClick={() => toggle(x.t)}>
+              <Icons.ChevronRight className={`h-4 w-4 transition-transform ${open.has(x.t.id) ? 'rotate-90' : ''}`} />
+            </Button>
+          ) : <span className="-ms-2 h-6 w-6 shrink-0" />)}
         <div className="flex flex-col">
           <span className="text-sm font-semibold">
             {shown[0] ? x.t.fields?.[shown[0].id] || <span className="text-muted-foreground font-normal">—</span> : templateName(x.t)}
           </span>
           {shown[0] && <span className={`${sub} max-w-56 truncate`} title={templateName(x.t)}>{templateName(x.t)}</span>}
+        </div>
         </div>
       ),
       enableSorting: true
@@ -80,7 +114,7 @@ export function AccountTable({ terms, currency, today, base, matched, lateAfterD
       cell: ({ row: { original: x } }) => (
         <div className={num}>
           <AmountDisplay value={principalOf(x.t)} currency={currency} />
-          {x.t.children?.length ? <span className={sub}>incl. {x.t.children.length} top-up{x.t.children.length > 1 ? 's' : ''}</span> : null}
+          {moneyNote(x.t) ? <span className={sub}>{moneyNote(x.t)}</span> : null}
           {x.t.history?.length ? <span className={sub}>renewed {x.t.history.length}×</span> : null}
         </div>
       ),
@@ -157,19 +191,72 @@ export function AccountTable({ terms, currency, today, base, matched, lateAfterD
       header: '',
       enableSorting: false,
       cell: ({ row: { original: x } }) => (
-        <RowActions x={x} recording={recording} onRenew={onRenew} onEdit={onEdit} onDelete={onDelete} onRecord={onRecord} onUpgrade={onUpgrade} onSimulate={onSimulate} onTopUps={onTopUps} />
+        <RowActions x={x} recording={recording} onRenew={onRenew} onEdit={onEdit} onDelete={onDelete} onRecord={onRecord} onUpgrade={onUpgrade} onSimulate={onSimulate} onMoney={onMoney} />
       )
     }
-  ], [currency, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onTopUps, shown, templateName]);
+  ], [currency, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onSaveMoney, open, shown, templateName]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // No storageKey: the add-on's sandbox has an opaque origin, so the sort is not kept between visits.
-  return <DataTable data={rows} columns={columns} defaultSorting={[{ id: 'due', desc: false }]} />;
+  // Not kept between visits: the add-on's sandbox has an opaque origin.
+  const [sorting, setSorting] = useState<SortingState>([{ id: 'due', desc: false }]);
+  const table = useReactTable({
+    data: rows, columns, state: { sorting }, onSortingChange: setSorting, getRowId: (x) => x.t.id,
+    getCoreRowModel: getCoreRowModel(), getSortedRowModel: getSortedRowModel()
+  });
+
+  // A wide table scrolls sideways inside its card: open money in and out stays as wide as the card and in view (sticky).
+  const frame = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState<number>();
+  useEffect(() => {
+    const el = frame.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setWidth(el.clientWidth));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // The kit's DataTable, drawn on a card (data-table/index.tsx), with a row for open money in and out under its term.
+  return (
+    <Card ref={frame} className="min-h-0 flex-1 overflow-clip">
+      <Table>
+        <TableHeader className="bg-card sticky top-0 z-10">
+          {table.getHeaderGroups().map((g) => (
+            <TableRow key={g.id}>
+              {g.headers.map((h) => <TableHead key={h.id}>{h.isPlaceholder ? null : flexRender(h.column.columnDef.header, h.getContext())}</TableHead>)}
+            </TableRow>
+          ))}
+        </TableHeader>
+        <TableBody>
+          {table.getRowModel().rows.map((row) => {
+            const x = row.original;
+            const o = onSaveMoney && open.get(x.t.id);
+            return (
+              <Fragment key={row.id}>
+                <TableRow data-state={o ? 'selected' : undefined}>
+                  {row.getVisibleCells().map((c) => <TableCell key={c.id}>{flexRender(c.column.columnDef.cell, c.getContext())}</TableCell>)}
+                </TableRow>
+                {o && (
+                  <TableRow className="bg-muted/30 hover:bg-muted/30">
+                    <TableCell colSpan={row.getVisibleCells().length} className="p-0">
+                      <div className="sticky left-0 px-4 pt-2 pb-4" style={{ width }}>
+                        <MoneyPanel term={x.t} base={base} today={today} currency={currency} adding={o.adding} readOnly={x.f.state === 'due'}
+                          onSave={(money) => onSaveMoney(x.t, money)} onClose={() => toggle(x.t)} />
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )}
+              </Fragment>
+            );
+          })}
+        </TableBody>
+      </Table>
+    </Card>
+  );
 }
 
 /** The row's actions: Renew… when due, and the "⋮" menu (renew, record interest, update rules, edit, delete). */
-export function RowActions({ x, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onTopUps, compact }: {
+export function RowActions({ x, recording, onRenew, onEdit, onDelete, onRecord, onUpgrade, onSimulate, onMoney, compact }: {
   x: Row; recording: boolean; onRenew: (t: Term) => void; onEdit: (t: Term) => void; onDelete: (t: Term) => void;
-  onRecord: (t: Term, p: Payment) => void; onUpgrade: (t: Term) => void; onSimulate?: (t: Term) => void; onTopUps?: (t: Term) => void;
+  onRecord: (t: Term, p: Payment) => void; onUpgrade: (t: Term) => void; onSimulate?: (t: Term) => void; onMoney?: (t: Term, kind: Kind) => void;
   /** Menu only: the mobile card shows its own Renew button. */
   compact?: boolean;
 }) {
@@ -196,10 +283,17 @@ export function RowActions({ x, recording, onRenew, onEdit, onDelete, onRecord, 
                   <Icons.Clock className="me-2 h-4 w-4" />What if I withdraw early…
                 </DropdownMenuItem>
               )}
-              {x.f.state !== 'due' && onTopUps && (
-                <DropdownMenuItem onClick={() => onTopUps(x.t)}>
-                  <Icons.Plus className="me-2 h-4 w-4" />{x.t.children?.length ? `Top-ups (${x.t.children.length})…` : 'Add money…'}
-                </DropdownMenuItem>
+              {x.f.state !== 'due' && onMoney && (
+                <>
+                  <DropdownMenuItem onClick={() => onMoney(x.t, 'in')}>
+                    <Icons.Plus className="me-2 h-4 w-4" />Add money
+                  </DropdownMenuItem>
+                  {x.f.state === 'running' && (
+                    <DropdownMenuItem onClick={() => onMoney(x.t, 'out')}>
+                      <Icons.Minus className="me-2 h-4 w-4" />Take money out
+                    </DropdownMenuItem>
+                  )}
+                </>
               )}
               {x.upgrade && (
                 <DropdownMenuItem onClick={() => onUpgrade(x.t)}>

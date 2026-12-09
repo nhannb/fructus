@@ -1,6 +1,6 @@
 // The add-on's settings and terms as stored (add-on storage keys `settings` and `terms`), and their upgrade from 0.1.
 import { isDate, type RuleSnapshot } from '@fructus/engine';
-import type { EarlyRule, HistoryEntry, Rules, Term, ChildTerm } from './engine.ts';
+import type { EarlyRule, HistoryEntry, Rules, Term, ChildTerm, WithdrawalRecord } from './engine.ts';
 import { available, BUILT_IN, refOf, sameRules, templateOf, type Selection, type Template } from './templates.ts';
 
 export type FieldType = 'text' | 'number' | 'date' | 'choice';
@@ -265,6 +265,8 @@ function cleanTerm(t: Record<string, unknown> | null, s: Settings, oldRules?: Ru
     history: Array.isArray(t.history) ? (t.history as HistoryEntry[]) : [] };
   const children = cleanChildren(t.children);
   if (children.length) term.children = children;
+  const withdrawals = cleanWithdrawals(t.withdrawals);
+  if (withdrawals.length) term.withdrawals = withdrawals;
   if (isDate(t.closedAt)) term.closedAt = t.closedAt;
   if (typeof t.closedInterest === 'number' && Number.isFinite(t.closedInterest) && t.closedInterest >= 0) term.closedInterest = t.closedInterest;
   if (t.closedInterestBasis === 'actual' || t.closedInterestBasis === 'estimated') term.closedInterestBasis = t.closedInterestBasis;
@@ -287,6 +289,14 @@ function cleanChildren(x: unknown): ChildTerm[] {
       return { id: u.id, amount: u.amount, start: u.start, ...(u.rate === undefined ? {} : { rate: u.rate }), ...(Object.keys(fields).length ? { fields } : {}) };
     })
     .sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0));
+}
+
+/** Stored withdrawals that can be calculated, by date; anything else is dropped. */
+export function cleanWithdrawals(x: unknown): WithdrawalRecord[] {
+  if (!Array.isArray(x)) return [];
+  return x.filter((w): w is WithdrawalRecord => Boolean(w) && typeof w.id === 'string' && isDate(w.date) && typeof w.amount === 'number' && w.amount > 0)
+    .map((w) => ({ id: w.id, date: w.date, amount: w.amount }))
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
 /** The template a term follows: your own first, then the built-ins; none for Custom or a template that is gone. */

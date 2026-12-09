@@ -5,7 +5,7 @@
 // Interest here is a projection. What the bank really paid is an INTEREST activity in Wealthfolio, which the add-on
 // matches to the payment it expected (matching.ts).
 import {
-  apy as apyD, calculate, dec, interestBetween as interestD, isDate, maturityOf, mergeRules, sum,
+  apy as apyD, calculate, checkDeposit, dec, DepositError, interestBetween as interestD, isDate, maturityOf, mergeRules, sum,
   schedule as scheduleD, yearFraction as yearFractionD, type CalculationResult, type DayCount, type Deposit, type RuleSnapshot, type Rules
 } from '@fructus/engine';
 
@@ -20,8 +20,18 @@ export type { Compounding, DayCount, EarlyRule, Payout, Rules } from '@fructus/e
  */
 export type ChildTerm = Pick<Term, 'id' | 'start' | 'amount'> & Partial<Pick<Term, 'rate' | 'fields'>>;
 
+/**
+ * A withdrawal as stored: principal taken out of a term during its period, on its day. It takes from the amount and
+ * each top-up already in, in proportion; the part taken out is settled that day by the term's early-withdrawal rule.
+ */
+export interface WithdrawalRecord {
+  id: string;
+  date: string;
+  amount: number;
+}
+
 /** A child term in full: the parent's account, template and rules, its own day, amount and rate, and the parent's maturity. */
-export type ChildTermView = Omit<Term, 'months' | 'children' | 'history'> & {
+export type ChildTermView = Omit<Term, 'months' | 'children' | 'withdrawals' | 'history'> & {
   /** The parent term's id. */
   parentId: string;
   /** The day it matures: the parent's maturity. */
@@ -36,6 +46,8 @@ export interface HistoryEntry {
   rate: number;
   /** Money added during the period. */
   children?: ChildTerm[];
+  /** Money taken out during the period. */
+  withdrawals?: WithdrawalRecord[];
   paid: number | null;
   /** What went into the next period: the interest paid ('actual'), the interest expected ('estimated'), or none. */
   rolloverBasis?: 'actual' | 'estimated' | 'none';
@@ -63,6 +75,8 @@ export interface Term {
   fields?: Record<string, string>;
   /** Money added during the current period, by date. */
   children?: ChildTerm[];
+  /** Money taken out during the current period, by date. */
+  withdrawals?: WithdrawalRecord[];
   history?: HistoryEntry[];
   /** Closed terms are archived and excluded from active calculations. */
   closedAt?: string;
@@ -98,20 +112,23 @@ export const plus = (a: number | string, b: number | string): number => dec(Stri
 /** The engine's view of a term. The currency is the account's; XXX ("no currency") where the caller has none. */
 export const toDeposit = (t: Term, currency = 'XXX'): Deposit => ({
   id: t.id, principal: t.amount, ratePct: t.rate, start: t.start, months: t.months, currency,
-  ...(t.children?.length ? { topUps: t.children.map((u) => ({ start: u.start, principal: u.amount, ...(u.rate === undefined ? {} : { ratePct: u.rate }) })) } : {})
+  ...(t.children?.length ? { topUps: t.children.map((u) => ({ start: u.start, principal: u.amount, ...(u.rate === undefined ? {} : { ratePct: u.rate }) })) } : {}),
+  ...(t.withdrawals?.length ? { withdrawals: t.withdrawals.map((w) => ({ date: w.date, principal: w.amount })) } : {})
 });
 
 /** The term's principal: its amount and every top-up. */
 /** A child term in full, built from its parent: whatever the child doesn't set is the parent's. */
 export function childTerm(parent: Term, c: ChildTerm): ChildTermView {
-  const { months: _m, children: _c, history: _h, ...inherited } = parent;
+  const { months: _m, children: _c, withdrawals: _w, history: _h, ...inherited } = parent;
   return {
     ...inherited, id: c.id, start: c.start, amount: c.amount, rate: c.rate ?? parent.rate,
     fields: { ...parent.fields, ...c.fields }, parentId: parent.id, due: dueOf(parent)
   };
 }
 
-export const principalOf = (t: Pick<Term, 'amount' | 'children'>): number => total([t.amount, ...(t.children ?? []).map((u) => u.amount)]);
+/** The term's principal: its amount and every top-up, less every withdrawal (what stays in to maturity). */
+export const principalOf = (t: Pick<Term, 'amount' | 'children' | 'withdrawals'>): number =>
+  sum([String(t.amount), ...(t.children ?? []).map((u) => String(u.amount))]).minus(sum((t.withdrawals ?? []).map((w) => String(w.amount)))).toNumber();
 
 /** A top-up from the form, or why it is refused: an amount above 0, a day inside the term, a rate (blank: the term's). */
 export function parseChild(t: Term, input: { amount?: string; start?: string; rate?: string }, id: string):
@@ -129,6 +146,19 @@ export function parseChild(t: Term, input: { amount?: string; start?: string; ra
   return { child: { id, amount, start: input.start!, ...(rate === undefined ? {} : { rate }) } };
 }
 
+/** A withdrawal from the form, or why it is refused: an amount above 0 and a day inside the term. */
+export function parseWithdrawal(t: Term, input: { amount?: string; date?: string }, id: string):
+  { withdrawal: WithdrawalRecord; errors?: undefined } | { errors: string[]; withdrawal?: undefined } {
+  const amount = Number(String(input.amount ?? '').replace(/[,\s_]/g, '') || NaN);
+  const due = dueOf(t);
+  const errors: string[] = [];
+  if (!(amount > 0)) errors.push('Amount: a number above 0.');
+  if (!isDate(input.date)) errors.push('Date: a date.');
+  else if (!(input.date! > t.start && input.date! < due)) errors.push(`Date: after the term's start (${t.start}) and before its maturity (${due}).`);
+  if (errors.length) return { errors };
+  return { withdrawal: { id, amount, date: input.date! } };
+}
+
 /** The term with a top-up added (kept in date order) or removed. */
 export const withChild = (t: Term, u: ChildTerm): Term =>
   ({ ...t, children: [...(t.children ?? []), u].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0)) });
@@ -140,6 +170,18 @@ export const withoutChild = (t: Term, id: string): Term => {
 
 /** The top-ups no longer inside the term (after its start or dates changed): they must be removed or moved first. */
 export const childrenOutside = (t: Term): ChildTerm[] => (t.children ?? []).filter((u) => !(u.start > t.start && u.start < dueOf(t)));
+/** Why the term's money in and out can't be calculated (the engine's reason), or undefined when it can. */
+export function moneyProblem(t: Term): string | undefined {
+  try {
+    checkDeposit(toDeposit(t));
+  } catch (e) {
+    if (e instanceof DepositError) return e.message.replace(/^Deposit [^:]*: /, '');
+    throw e;
+  }
+}
+
+/** The withdrawals no longer inside the term (after its start or dates changed). */
+export const withdrawalsOutside = (t: Term): WithdrawalRecord[] => (t.withdrawals ?? []).filter((w) => !(w.date > t.start && w.date < dueOf(t)));
 
 export const yearFraction = (a: string, b: string, dc: DayCount): number => yearFractionD(a, b, dc).toNumber();
 export const interestBetween = (principal: number, ratePct: number, a: string, b: string, r: Rules): number =>
@@ -166,6 +208,11 @@ export interface Figures {
   atMaturityNet: number;
   /** What breaking the term today would pay in interest, after tax (can be below 0 under a months-of-interest penalty). */
   ifBrokenToday: number;
+  /**
+   * What the recorded withdrawals settled, after tax: in `earnedNet` once their day has come and in `atMaturityNet`.
+   * Below 0 when the early-withdrawal rule took back interest. 0 without withdrawals.
+   */
+  withdrawalsNet: number;
   apy: number;
   state: 'upcoming' | 'running' | 'due';
 }
@@ -176,15 +223,18 @@ export const calculation = (t: Term, today: string, base: Rules, currency?: stri
 
 export function figures(t: Term, today: string, base: Rules): Figures {
   const c = calculation(t, today, base);
+  const settled = sum(c.withdrawals.map((w) => w.net));
+  const settledBy = sum(c.withdrawals.filter((w) => w.date <= today).map((w) => w.net));
   return {
     due: c.maturity,
     termDays: c.termDays,
     daysLeft: c.daysLeft,
     earned: c.accrued.gross.toNumber(),
-    earnedNet: c.accrued.net.toNumber(),
+    earnedNet: c.accrued.net.plus(settledBy).toNumber(),
     atMaturity: c.expected.gross.toNumber(),
-    atMaturityNet: c.expected.net.toNumber(),
+    atMaturityNet: c.expected.net.plus(settled).toNumber(),
     ifBrokenToday: c.earlyWithdrawal.net.toNumber(),
+    withdrawalsNet: settled.toNumber(),
     apy: c.apyPct.toNumber(),
     state: c.state === 'matured' ? 'due' : c.state
   };

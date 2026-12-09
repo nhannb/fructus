@@ -25,6 +25,19 @@ export interface Deposit {
    * own rate (the deposit's when absent), matures with the deposit, and is paid on the deposit's payment dates.
    */
   topUps?: TopUp[];
+  /**
+   * Principal taken out during the term, each on its day (after `start`, before maturity). A withdrawal takes from the
+   * original amount and each top-up already in, in proportion. What stays earns as before, as if it had always been
+   * that size; the part taken out is settled on its day by the early-withdrawal rule (`WithdrawalSettlement`).
+   */
+  withdrawals?: Withdrawal[];
+}
+
+export interface Withdrawal {
+  /** YYYY-MM-DD: the day the money was taken out. */
+  date: string;
+  /** The principal taken out. */
+  principal: DecimalLike;
 }
 
 export interface TopUp {
@@ -37,11 +50,38 @@ export interface TopUp {
 
 /** One part of a deposit, calculated on its own: the original amount, or a top-up. */
 export interface Piece {
+  /** What stays in to maturity, after every withdrawal. */
   principal: Decimal;
+  /** What withdrawals took out of this piece, each on its day; in date order. Empty without withdrawals. */
+  slices: Slice[];
   ratePct: Decimal;
   start: string;
   /** The deposit's maturity: every piece matures with it. */
   maturity: string;
+}
+
+/** The share of one withdrawal taken from one piece. */
+export interface Slice {
+  principal: Decimal;
+  /** The withdrawal's day. */
+  date: string;
+  /** The withdrawal it belongs to: its index in date order. */
+  withdrawal: number;
+}
+
+/**
+ * What a recorded withdrawal settles on its day. The part taken out is paid what the early-withdrawal rule pays it for
+ * all the time it was held; interest it already received in the deposit's payments is counted against that.
+ */
+export interface WithdrawalSettlement {
+  date: string;
+  principal: Decimal;
+  /** What the early-withdrawal rule pays the part for the time it was held, after tax (below 0 when a penalty cuts into principal). */
+  ruleNet: Decimal;
+  /** Interest the part already received in the deposit's payments up to that day, after tax. */
+  paidNet: Decimal;
+  /** Interest settled on the day: ruleNet − paidNet. Below 0 when the rule takes back interest paid, or principal. */
+  net: Decimal;
 }
 
 /** One interest payment the contract makes, before and after tax, with how it was worked out. */
@@ -71,7 +111,7 @@ export interface Split {
 export interface CalculationResult {
   depositId: string;
   currency: string;
-  /** With every top-up. */
+  /** With every top-up, less every withdrawal: what stays in to maturity. */
   principal: Decimal;
   /** The deposit's own rate; a top-up may have another. */
   ratePct: Decimal;
@@ -96,6 +136,8 @@ export interface CalculationResult {
   earlyWithdrawal: { through: string; net: Decimal; allowed: boolean; noticeDays: number };
   expectedMaturityAmount: Decimal;
   payments: InterestPayment[];
+  /** What each recorded withdrawal settles on its day, in date order. Not part of `expected` or `accrued`. */
+  withdrawals: WithdrawalSettlement[];
   /** The conventions and simplifications behind these numbers, in words. */
   assumptions: string[];
 }
@@ -140,30 +182,79 @@ export function checkDeposit(d: Deposit): void {
       }
     });
   }
+  if (!problems.length) {
+    const due = maturityOf(d);
+    // Each withdrawal is checked against what is in on its day: the pieces already started, less earlier withdrawals.
+    const ins = [{ start: d.start, principal: dec(d.principal) }, ...(d.topUps ?? []).map((u) => ({ start: u.start, principal: dec(u.principal) }))];
+    let out = ZERO;
+    withdrawalsOf(d).forEach(({ w, i }) => {
+      const at = `withdrawals[${i}]`;
+      if (!isDate(w.date)) return problems.push(`${at}.date: not a date (${w.date})`);
+      if (!(w.date > d.start && w.date < due)) return problems.push(`${at}.date: after the start (${d.start}) and before maturity (${due})`);
+      let amount: Decimal;
+      try {
+        amount = dec(w.principal);
+      } catch {
+        return problems.push(`${at}.principal: not a number (${String(w.principal)})`);
+      }
+      if (!amount.isPositive() || amount.isZero()) return problems.push(`${at}.principal: above 0`);
+      const inOnDay = sum(ins.filter((x) => x.start < w.date).map((x) => x.principal)).minus(out);
+      // Taking out everything closes the deposit: that is not a withdrawal during the term.
+      if (!amount.lt(inOnDay)) return problems.push(`${at}.principal: less than what is in on ${w.date} (${inOnDay.toString()})`);
+      out = out.plus(amount);
+    });
+  }
   if (problems.length) throw new DepositError(`Deposit ${d.id}: ${problems.join('; ')}`);
 }
 
 export const maturityOf = (d: Pick<Deposit, 'start' | 'months'>) => addMonths(d.start, d.months);
 
-/** The deposit's parts: the original amount first, then each top-up by date. */
+/** The withdrawals in date order (stable for the same day), each with its index as given. */
+const withdrawalsOf = (d: Deposit) =>
+  (d.withdrawals ?? []).map((w, i) => ({ w, i })).sort((a, b) => (a.w.date < b.w.date ? -1 : a.w.date > b.w.date ? 1 : a.i - b.i));
+
+/**
+ * The deposit's parts: the original amount first, then each top-up by date. Each withdrawal takes from the pieces in
+ * by its day (started before it), in proportion to what each still holds; the last takes the rest, so the slices add
+ * up to the withdrawal exactly.
+ */
 export function piecesOf(d: Deposit): Piece[] {
   const maturity = maturityOf(d);
   const rate = dec(d.ratePct);
-  return [
-    { principal: dec(d.principal), ratePct: rate, start: d.start, maturity },
+  const pieces: Piece[] = [
+    { principal: dec(d.principal), slices: [], ratePct: rate, start: d.start, maturity },
     ...[...(d.topUps ?? [])].sort((a, b) => (a.start < b.start ? -1 : a.start > b.start ? 1 : 0))
-      .map((u) => ({ principal: dec(u.principal), ratePct: u.ratePct === undefined ? rate : dec(u.ratePct), start: u.start, maturity }))
+      .map((u) => ({ principal: dec(u.principal), slices: [], ratePct: u.ratePct === undefined ? rate : dec(u.ratePct), start: u.start, maturity }))
   ];
+  withdrawalsOf(d).forEach(({ w }, k) => {
+    const from = pieces.filter((p) => p.start < w.date && p.principal.isPositive());
+    const inNow = sum(from.map((p) => p.principal));
+    const amount = dec(w.principal);
+    let left = amount;
+    from.forEach((p, j) => {
+      const take = j === from.length - 1 ? left : p.principal.times(amount).div(inNow);
+      left = left.minus(take);
+      p.principal = p.principal.minus(take);
+      p.slices.push({ principal: take, date: w.date, withdrawal: k });
+    });
+  });
+  return pieces;
 }
 
-/** The principal with every top-up. */
+/** The principal with every top-up, less every withdrawal: what stays in to maturity. */
 export const principalOf = (d: Deposit): Decimal => sum(piecesOf(d).map((p) => p.principal));
 
-/** Interest of all the pieces from a to b (each from its own start), before tax and not rounded. */
-function piecesBetween(pieces: Piece[], a: string, b: string, r: Rules): Decimal {
+/**
+ * Interest of all the pieces from a to b (each from its own start), before tax and not rounded. A piece counts what
+ * stays in, plus the slices still in on b: taken out after b, or on b itself when `onB` is 'in' (a payment on the
+ * withdrawal's day is still on the whole amount; interest running on that day is not).
+ */
+function piecesBetween(pieces: Piece[], a: string, b: string, r: Rules, onB: 'in' | 'out'): Decimal {
   return sum(pieces.map((p) => {
     const from = p.start > a ? p.start : a;
-    return from < b ? interestBetween(p.principal, p.ratePct, from, b, r) : ZERO;
+    if (!(from < b)) return ZERO;
+    const held = p.principal.plus(sum(p.slices.filter((s) => s.date > b || (onB === 'in' && s.date === b)).map((s) => s.principal)));
+    return held.isZero() ? ZERO : interestBetween(held, p.ratePct, from, b, r);
   }));
 }
 
@@ -193,6 +284,11 @@ function split(gross: Decimal, r: Rules): Split {
 /** Every payment the contract makes: one at maturity, or one per payout period (the last may be short). */
 export function schedule(d: Deposit, r: Rules): InterestPayment[] {
   checkDeposit(d);
+  return paymentsOf(d, r);
+}
+
+/** The schedule without checking the deposit again: for a withdrawal's part, built from a deposit already checked. */
+function paymentsOf(d: Deposit, r: Rules): InterestPayment[] {
   const due = maturityOf(d);
   const dates: string[] = [];
   if (r.payout === 'maturity') dates.push(due);
@@ -211,7 +307,7 @@ export function schedule(d: Deposit, r: Rules): InterestPayment[] {
   return dates.map((date) => {
     // Interest paid out each period is not compounded on; at maturity a compounding term pays all it has built up.
     // A top-up earns from its own day; the payment is one amount, rounded once.
-    const exact = piecesBetween(pieces, from, date, r);
+    const exact = piecesBetween(pieces, from, date, r, 'in');
     const gross = roundTo(exact, roundingOf(r));
     const p: InterestPayment = {
       depositId: d.id, from, date, days: daysBetween(from, date), yearFraction: yearFraction(from, date, r.dayCount),
@@ -239,7 +335,7 @@ function accruedGross(d: Deposit, r: Rules, pays: InterestPayment[], until: stri
       from = p.date;
     }
   }
-  if (from < until) earned = earned.plus(roundTo(piecesBetween(piecesOf(d), from, until, r), roundingOf(r)));
+  if (from < until) earned = earned.plus(roundTo(piecesBetween(piecesOf(d), from, until, r, 'out'), roundingOf(r)));
   return earned;
 }
 
@@ -274,6 +370,30 @@ export function earlyWithdrawalNet(d: Deposit, day: string, r: Rules, accrued: D
   return roundTo(net, roundingOf(r));
 }
 
+/**
+ * What each recorded withdrawal settles on its day. The part taken out (its slice of each piece) is calculated as a
+ * deposit of its own, with the deposit's start, term and rules: the early-withdrawal rule's interest for the time it
+ * was held, less what it already received in payments up to that day.
+ */
+export function settlementsOf(d: Deposit, r: Rules): WithdrawalSettlement[] {
+  checkDeposit(d);
+  if (!d.withdrawals?.length) return [];
+  const pieces = piecesOf(d);
+  return withdrawalsOf(d).map(({ w }, k) => {
+    const [first, ...rest] = pieces.map((p) => ({ p, s: p.slices.find((x) => x.withdrawal === k) }));
+    // A top-up added after the day has no slice; the original amount always has one (a withdrawal leaves some in).
+    const part: Deposit = {
+      id: `${d.id}~w${k}`, currency: d.currency, start: d.start, months: d.months, ratePct: first.p.ratePct,
+      principal: first.s?.principal ?? ZERO,
+      topUps: rest.filter((x) => x.s).map((x) => ({ start: x.p.start, principal: x.s!.principal, ratePct: x.p.ratePct }))
+    };
+    const pays = paymentsOf(part, r);
+    const ruleNet = earlyWithdrawalNet(part, w.date, r, accruedGross(part, r, pays, w.date));
+    const paidNet = sum(pays.filter((p) => p.date <= w.date).map((p) => p.net));
+    return { date: w.date, principal: dec(w.principal), ruleNet, paidNet, net: ruleNet.minus(paidNet) };
+  });
+}
+
 const EARLY_WORDS: Record<Rules['early']['kind'], string> = {
   none: 'pays no interest',
   demand: 'pays the demand rate, simple, for the time held',
@@ -283,7 +403,7 @@ const EARLY_WORDS: Record<Rules['early']['kind'], string> = {
   tiered: 'pays a share of the contract rate, simple, by how long the deposit was held'
 };
 
-function assumptions(r: Rules, topUps = false): string[] {
+function assumptions(r: Rules, topUps = false, withdrawals = false): string[] {
   const rd = roundingOf(r);
   return [
     `Day count: ${DAY_COUNTS[r.dayCount]}.`,
@@ -300,6 +420,9 @@ function assumptions(r: Rules, topUps = false): string[] {
       : `Withdrawing early ${EARLY_WORDS[r.early.kind]}${r.early.kind === 'fraction' || r.early.kind === 'penaltyMonths' ? '' : ' (Actual/365)'}${accessOf(r).noticeDays ? `, paid out ${accessOf(r).noticeDays} days after notice` : ''}.`,
     ...(topUps
       ? ['Each top-up earns interest from the day it was added, at its own rate, matures with the deposit, and is paid on the deposit\'s payment dates; each payment is one amount, rounded once.']
+      : []),
+    ...(withdrawals
+      ? ['A withdrawal takes from the original amount and each top-up in proportion. What stays in earns as before; the part taken out gets what the early-withdrawal rule pays for the time it was held, less interest it already received. Charges are not included.']
       : []),
     'Expected and accrued interest are projections from the contract, not money received.'
   ];
@@ -337,6 +460,7 @@ export function calculate(d: Deposit, r: Rules, asOf: string): CalculationResult
     },
     expectedMaturityAmount: principalOf(d).plus(expected.net),
     payments,
-    assumptions: assumptions(r, Boolean(d.topUps?.length))
+    withdrawals: settlementsOf(d, r),
+    assumptions: assumptions(r, Boolean(d.topUps?.length), Boolean(d.withdrawals?.length))
   };
 }
