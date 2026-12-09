@@ -1,0 +1,262 @@
+{
+  "version": "0.8.0",
+  "settings": "{\"version\":2,\"defaultTemplate\":\"vn-maturity\",\"selection\":{\"templates\":[]},\"ownTemplates\":[{\"id\":\"own-jp-super-teiki\",\"name\":\"My Japanese bank\",\"builtIn\":false,\"rules\":{\"compounding\":\"simple\",\"dayCount\":\"act365\",\"payout\":\"maturity\",\"taxPct\":15,\"early\":{\"kind\":\"tiered\",\"by\":\"months\",\"floorRate\":0.2,\"steps\":[{\"from\":6,\"keepPct\":50},{\"from\":12,\"keepPct\":60},{\"from\":18,\"keepPct\":70},{\"from\":24,\"keepPct\":80},{\"from\":30,\"keepPct\":90}]}},\"localName\":\"スーパー定期\",\"keywords\":[\"定期預金\",\"teiki yokin\",\"time deposit\"],\"terms\":[12,1,3,6,24],\"note\":\"20.315% withheld at source (15.315% national incl. reconstruction tax, 5% local). Cancelling early (中途解約) pays the ordinary deposit rate under 6 months, then 50–90% of the contract rate by time held (typical schedule). Terms over a year pay part of the interest each year (中間利払い), not modelled.\",\"version\":1}],\"fields\":[{\"id\":\"bank\",\"label\":\"Bank\",\"type\":\"text\",\"column\":true},{\"id\":\"note\",\"label\":\"Note\",\"type\":\"text\",\"column\":false}],\"insuranceField\":\"bank\",\"calendarMonths\":12,\"lateAfterDays\":7,\"recordInterest\":false,\"advanced\":false,\"onboarded\":false}",
+  "terms": "[{\"id\":\"template\",\"accountId\":\"acc-vnd\",\"amount\":100000000,\"rate\":5.5,\"start\":\"2026-06-01\",\"months\":12,\"templateId\":\"vn-maturity\",\"fields\":{\"bank\":\"Bank A\"},\"history\":[],\"snapshot\":{\"ruleId\":\"vn-maturity\",\"ruleVersion\":1,\"rules\":{\"compounding\":\"simple\",\"dayCount\":\"act365\",\"payout\":\"maturity\",\"taxPct\":0,\"early\":{\"kind\":\"demand\",\"rate\":0.1}}}},{\"id\":\"renewed\",\"accountId\":\"acc-vnd\",\"amount\":51480000,\"rate\":6,\"start\":\"2025-03-15\",\"months\":6,\"templateId\":\"vn-maturity\",\"fields\":{\"bank\":\"Bank B\"},\"history\":[{\"start\":\"2024-09-15\",\"months\":6,\"amount\":50000000,\"rate\":6,\"paid\":1480000,\"rolloverBasis\":\"actual\",\"rolledOverInterest\":1480000,\"rules\":{\"compounding\":\"simple\",\"dayCount\":\"act365\",\"payout\":\"maturity\",\"taxPct\":0,\"early\":{\"kind\":\"demand\",\"rate\":0.1}}}],\"snapshot\":{\"ruleId\":\"vn-maturity\",\"ruleVersion\":1,\"rules\":{\"compounding\":\"simple\",\"dayCount\":\"act365\",\"payout\":\"maturity\",\"taxPct\":0,\"early\":{\"kind\":\"demand\",\"rate\":0.1}}}},{\"id\":\"custom\",\"accountId\":\"acc-vnd\",\"amount\":200000000,\"rate\":7,\"start\":\"2026-01-10\",\"months\":24,\"templateId\":\"custom\",\"fields\":{\"bank\":\"Bank C\"},\"history\":[],\"rules\":{\"compounding\":\"monthly\",\"dayCount\":\"act365\",\"payout\":\"monthly\",\"taxPct\":5,\"early\":{\"kind\":\"penaltyMonths\",\"months\":3}}},{\"id\":\"own\",\"accountId\":\"acc-jpy\",\"amount\":10000000,\"rate\":0.5,\"start\":\"2026-04-01\",\"months\":36,\"templateId\":\"own-jp-super-teiki\",\"fields\":{\"bank\":\"Bank D\"},\"history\":[],\"snapshot\":{\"ruleId\":\"own-jp-super-teiki\",\"ruleVersion\":1,\"rules\":{\"compounding\":\"simple\",\"dayCount\":\"act365\",\"payout\":\"maturity\",\"taxPct\":15,\"early\":{\"kind\":\"tiered\",\"by\":\"months\",\"floorRate\":0.2,\"steps\":[{\"from\":6,\"keepPct\":50},{\"from\":12,\"keepPct\":60},{\"from\":18,\"keepPct\":70},{\"from\":24,\"keepPct\":80},{\"from\":30,\"keepPct\":90}]}}}}]",
+  "shown": {
+    "template": {
+      "figures": {
+        "2026-09-01": {
+          "due": "2027-06-01",
+          "earned": 1386301,
+          "earnedNet": 1386301,
+          "atMaturity": 5500000,
+          "atMaturityNet": 5500000,
+          "ifBrokenToday": 25205
+        },
+        "2026-12-08": {
+          "due": "2027-06-01",
+          "earned": 2863014,
+          "earnedNet": 2863014,
+          "atMaturity": 5500000,
+          "atMaturityNet": 5500000,
+          "ifBrokenToday": 52055
+        },
+        "2027-06-30": {
+          "due": "2027-06-01",
+          "earned": 5500000,
+          "earnedNet": 5500000,
+          "atMaturity": 5500000,
+          "atMaturityNet": 5500000,
+          "ifBrokenToday": 100000
+        }
+      },
+      "schedule": [
+        {
+          "date": "2027-06-01",
+          "gross": 5500000,
+          "net": 5500000
+        }
+      ]
+    },
+    "renewed": {
+      "figures": {
+        "2026-09-01": {
+          "due": "2025-09-15",
+          "earned": 1557094,
+          "earnedNet": 1557094,
+          "atMaturity": 1557094,
+          "atMaturityNet": 1557094,
+          "ifBrokenToday": 25952
+        },
+        "2026-12-08": {
+          "due": "2025-09-15",
+          "earned": 1557094,
+          "earnedNet": 1557094,
+          "atMaturity": 1557094,
+          "atMaturityNet": 1557094,
+          "ifBrokenToday": 25952
+        },
+        "2027-06-30": {
+          "due": "2025-09-15",
+          "earned": 1557094,
+          "earnedNet": 1557094,
+          "atMaturity": 1557094,
+          "atMaturityNet": 1557094,
+          "ifBrokenToday": 25952
+        }
+      },
+      "schedule": [
+        {
+          "date": "2025-09-15",
+          "gross": 1557094,
+          "net": 1557094
+        }
+      ]
+    },
+    "custom": {
+      "figures": {
+        "2026-09-01": {
+          "due": "2028-01-10",
+          "earned": 8974586,
+          "earnedNet": 8525857,
+          "atMaturity": 28000058,
+          "atMaturityNet": 26600060,
+          "ifBrokenToday": 5200857
+        },
+        "2026-12-08": {
+          "due": "2028-01-10",
+          "earned": 12734007,
+          "earnedNet": 12097307,
+          "atMaturity": 28000058,
+          "atMaturityNet": 26600060,
+          "ifBrokenToday": 8772307
+        },
+        "2027-06-30": {
+          "due": "2028-01-10",
+          "earned": 20558072,
+          "earnedNet": 19530168,
+          "atMaturity": 28000058,
+          "atMaturityNet": 26600060,
+          "ifBrokenToday": 16205168
+        }
+      },
+      "schedule": [
+        {
+          "date": "2026-02-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2026-03-10",
+          "gross": 1073724,
+          "net": 1020038
+        },
+        {
+          "date": "2026-04-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2026-05-10",
+          "gross": 1150639,
+          "net": 1093107
+        },
+        {
+          "date": "2026-06-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2026-07-10",
+          "gross": 1150639,
+          "net": 1093107
+        },
+        {
+          "date": "2026-08-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2026-09-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2026-10-10",
+          "gross": 1150639,
+          "net": 1093107
+        },
+        {
+          "date": "2026-11-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2026-12-10",
+          "gross": 1150639,
+          "net": 1093107
+        },
+        {
+          "date": "2027-01-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2027-02-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2027-03-10",
+          "gross": 1073724,
+          "net": 1020038
+        },
+        {
+          "date": "2027-04-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2027-05-10",
+          "gross": 1150639,
+          "net": 1093107
+        },
+        {
+          "date": "2027-06-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2027-07-10",
+          "gross": 1150639,
+          "net": 1093107
+        },
+        {
+          "date": "2027-08-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2027-09-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2027-10-10",
+          "gross": 1150639,
+          "net": 1093107
+        },
+        {
+          "date": "2027-11-10",
+          "gross": 1189107,
+          "net": 1129652
+        },
+        {
+          "date": "2027-12-10",
+          "gross": 1150639,
+          "net": 1093107
+        },
+        {
+          "date": "2028-01-10",
+          "gross": 1189107,
+          "net": 1129652
+        }
+      ]
+    },
+    "own": {
+      "figures": {
+        "2026-09-01": {
+          "due": "2029-04-01",
+          "earned": 20959,
+          "earnedNet": 17815,
+          "atMaturity": 150137,
+          "atMaturityNet": 127616,
+          "ifBrokenToday": 7126
+        },
+        "2026-12-08": {
+          "due": "2029-04-01",
+          "earned": 34384,
+          "earnedNet": 29226,
+          "atMaturity": 150137,
+          "atMaturityNet": 127616,
+          "ifBrokenToday": 14613
+        },
+        "2027-06-30": {
+          "due": "2029-04-01",
+          "earned": 62329,
+          "earnedNet": 52980,
+          "atMaturity": 150137,
+          "atMaturityNet": 127616,
+          "ifBrokenToday": 31788
+        }
+      },
+      "schedule": [
+        {
+          "date": "2029-04-01",
+          "gross": 150137,
+          "net": 127616
+        }
+      ]
+    }
+  }
+}

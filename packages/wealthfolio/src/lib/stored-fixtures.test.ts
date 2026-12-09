@@ -19,7 +19,7 @@ const fixtures: Fixture[] = readdirSync(dir).filter((f) => /^stored-.*\.json$/.t
   .map((f) => JSON.parse(readFileSync(new URL(f, dir), 'utf8')));
 
 test('there is a fixture for every release that stored data', () => {
-  assert.deepEqual(fixtures.map((f) => f.version).sort(), ['0.1.0', '0.4.0', '0.5.0', '0.6.0', '0.6.0-beta.1', '0.7.0']);
+  assert.deepEqual(fixtures.map((f) => f.version).sort(), ['0.1.0', '0.4.0', '0.5.0', '0.6.0', '0.6.0-beta.1', '0.7.0', '0.8.0']);
 });
 
 for (const fx of fixtures) {
