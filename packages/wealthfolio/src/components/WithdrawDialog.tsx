@@ -1,5 +1,6 @@
-// "What if I withdraw early?": the engine's withdrawal simulation (withdrawal.ts) for one term, with the impact
-// preview: the term's interest as it is and after the withdrawal. Nothing is recorded.
+// "What if I break this term?": the engine's withdrawal simulation (withdrawal.ts) for the whole term on a day, with
+// the impact preview: the term's interest as it is and after the break. Nothing is recorded. Taking part of a term out
+// is tried in the term's money in and out instead (a Money out row, then Discard).
 import {
   AmountDisplay, Button, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, Label
 } from '@wealthfolio/ui';
@@ -7,21 +8,20 @@ import type { WithdrawalSimulation } from '@fructus/engine';
 import { useState, type ReactNode } from 'react';
 import { principalOf, type Rules, type Term } from '../lib/engine.ts';
 import { impactOfWithdrawal, type Impact } from '../lib/impact.ts';
-import { AmountInput } from './AmountInput.tsx';
 import { DateField } from './DateField.tsx';
 import { ImpactChart, ImpactFigure, ImpactFigures } from './ImpactChart.tsx';
 
-/** What withdrawing early would mean, on a day and for an amount: a simulation, nothing is recorded. */
+/** What breaking the whole term on a day would mean: a simulation, nothing is recorded. */
 export function WithdrawDialog({ term, rules, today, currency, name, onClose }: {
   term: Term; rules: Rules; today: string; currency: string; name: string; onClose: () => void;
 }) {
   const [date, setDate] = useState(today < term.start ? term.start : today);
-  const [amount, setAmount] = useState(String(principalOf(term)));
+  const amount = String(principalOf(term));
   let sim: WithdrawalSimulation | undefined;
   let impact: Impact | undefined;
   let error = '';
   try {
-    ({ simulation: sim, impact } = impactOfWithdrawal(term, rules, currency, date, amount || '0'));
+    ({ simulation: sim, impact } = impactOfWithdrawal(term, rules, currency, date, amount));
   } catch (e) {
     error = (e as Error).message;
   }
@@ -33,17 +33,17 @@ export function WithdrawDialog({ term, rules, today, currency, name, onClose }: 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>What if I withdraw early?</DialogTitle>
-          <DialogDescription>{name}, {principalOf(term).toLocaleString()} {currency} from {term.start}. A simulation by the term’s rules: nothing is recorded or moved.</DialogDescription>
+          <DialogTitle>What if I break this term?</DialogTitle>
+          <DialogDescription>
+            {name}, {principalOf(term).toLocaleString()} {currency} from {term.start}, all of it taken out on the day you choose. A
+            simulation by the term’s rules: nothing is recorded or moved. To try taking part of it out, add a Money out row under the
+            term and discard it.
+          </DialogDescription>
         </DialogHeader>
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
             <Label>On</Label>
-            <DateField label="Withdraw on" value={date} onChange={(d) => d && setDate(d)} />
-          </div>
-          <div className="space-y-1">
-            <Label htmlFor="wd-amount">Amount</Label>
-            <AmountInput id="wd-amount" value={amount} onChange={setAmount} />
+            <DateField label="Break on" value={date} onChange={(d) => d && setDate(d)} />
           </div>
         </div>
         {error && <p className="text-destructive text-sm">{error}</p>}
@@ -59,17 +59,17 @@ export function WithdrawDialog({ term, rules, today, currency, name, onClose }: 
                   <ImpactFigure label="Interest in total, after" value={impact.after} currency={currency} />
                   <ImpactFigure label="Given up, with charges" value={impact.change} currency={currency} tone={impact.change < 0 ? 'loss' : undefined} />
                 </ImpactFigures>
-                <ImpactChart impact={impact} today={today} tone="loss" afterLabel="With the withdrawal" />
+                <ImpactChart impact={impact} today={today} tone="loss" afterLabel="Broken on that day" />
                 <p className="text-muted-foreground text-xs">
-                  Interest earned after tax, from the term’s start to its maturity. On the withdrawal day, the part taken out gets what the
-                  early-withdrawal rule pays, less the charges; the rest keeps its rate.
+                  Interest earned after tax, from the term’s start to its maturity. On the day it is broken, the term gets what the
+                  early-withdrawal rule pays, less the charges.
                 </p>
               </div>
             )}
             <div className="divide-y">
               {line('Interest if held to maturity', money(sim.expectedInterest))}
               {line('Interest earned so far', money(sim.interestToDate))}
-              {line('Interest the withdrawal pays', money(sim.recalculatedInterest), true)}
+              {line('Interest breaking it pays', money(sim.recalculatedInterest), true)}
               {line('Interest reduction (against maturity)', money(sim.interestReduction))}
               {sim.penalties.map((p) => (
                 <div key={p.label + p.basis} className="py-1.5 text-sm">

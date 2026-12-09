@@ -32,13 +32,16 @@ and were not published; their changes are part of 0.4.0.
   question, and the guides show screenshots of the planner, the charts, the Archive and the dialogs.
 - **Screenshots**: `npm run screenshots` retakes the documentation images from the preview with headless Chrome.
 - **Impact preview**: before you add or take out money, a chart shows what it does to the term. The top-ups grid shows
-  the interest at maturity now and with your changes, and the extra interest, while you type. **What if I withdraw
-  early…** shows the cash you get, the interest in total after the withdrawal, and what it gives up, with the drop on
-  the withdrawal day. **Need money?** shows, for each deposit a plan breaks, the interest you keep and give up, and the
+  the interest at maturity now and with your changes, and the extra interest, while you type. **What if I break this
+  term…** shows the cash you get, the interest in total after breaking it, and what it gives up, with the drop on the
+  day. **Need money?** shows, for each deposit a plan breaks, the interest you keep and give up, and the
   charges. Figures come from each term's rules; nothing is saved by the preview.
 
 ### Changed
 
+- **What if I withdraw early…** becomes **What if I break this term…**: it simulates taking out the whole term on a
+  day, and no longer takes an amount. To try taking out part of a term, add a *Money out* row in its money in and out
+  and discard it; **Need money?** still plans partial withdrawals across terms.
 - **Liquidity**: the *Against inflation* card is now one item of the classes card: the yield after tax, and what is
   left after the inflation you set (or **Compare with inflation** to set one).
 - **Need money?**: the planner opens in a side panel, from the header or from **Need more? Plan a withdrawal** under

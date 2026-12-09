@@ -169,8 +169,10 @@ menu offers **Update rules to vN…**, which shows the figures under both versio
 ## 3. Early withdrawal and termination
 
 Fructus **simulates** early withdrawal, and records a partial withdrawal once it has happened (**Take money out**, see
-[money in and out](term-deposits.md#money-in-and-out-of-a-term)). **What if I withdraw early…** (on a running term)
-takes a date and an amount and shows, from the term's rules:
+[money in and out](term-deposits.md#money-in-and-out-of-a-term)). **What if I break this term…** (on a running term)
+takes a date and shows, from the term's rules, what taking out the whole term would mean. A partial withdrawal is
+tried in the term's money in and out (a *Money out* row, then **Discard**), and the **Need money?** planner simulates
+partial withdrawals across terms. Each simulation shows:
 
 - whether the contract allows the withdrawal, and why not;
 - the interest if held to maturity, the interest earned so far, and the interest the withdrawal pays;
@@ -181,7 +183,7 @@ takes a date and an amount and shows, from the term's rules:
 
 ```mermaid
 flowchart TD
-  A[What if I withdraw early: date x, amount W] --> B{x before maturity?}
+  A[Simulate a withdrawal: date x, amount W] --> B{x before maturity?}
   B -->|No| M[At maturity: full expected interest, no charges]
   B -->|Yes| C{Contract allows early withdrawal?}
   C -->|not-allowed, or minimum holding period not passed| R[Refused: figures shown as if the bank agreed]

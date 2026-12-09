@@ -280,7 +280,7 @@ export function RowActions({ x, recording, onRenew, onEdit, onDelete, onRecord, 
               )}
               {x.f.state === 'running' && onSimulate && (
                 <DropdownMenuItem onClick={() => onSimulate(x.t)}>
-                  <Icons.Clock className="me-2 h-4 w-4" />What if I withdraw early…
+                  <Icons.Clock className="me-2 h-4 w-4" />What if I break this term…
                 </DropdownMenuItem>
               )}
               {x.f.state !== 'due' && onMoney && (

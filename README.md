@@ -38,8 +38,8 @@ on cash accounts and calculates their interest exactly. It does not connect to a
       <br><b>Need money?</b>: the cheapest way to raise cash by a date.
     </td>
     <td valign="top">
-      <img src="docs/images/withdraw.png" alt="What if I withdraw early: the cash you get, the interest given up, and a chart of the drop on the withdrawal day">
-      <br><b>What if I withdraw early</b>: what breaking a term costs, by its rules.
+      <img src="docs/images/withdraw.png" alt="What if I break this term: the cash you get, the interest given up, and a chart of the drop on the day">
+      <br><b>What if I break this term</b>: what breaking it costs, by its rules.
     </td>
   </tr>
   <tr>

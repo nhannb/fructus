@@ -27,7 +27,7 @@ This page lists common tasks. Find yours, then follow its link to the steps.
 | I want to… | Go to |
 |---|---|
 | Raise money before my deposits mature, at the lowest cost | [Need money?](liquidity-and-planning.md#i-need-money-before-my-deposits-mature) |
-| Know what breaking one deposit early would cost | [Simulate an early withdrawal](withdrawal-and-termination.md#simulate-an-early-withdrawal) |
+| Know what breaking one deposit early would cost | [Simulate breaking a term](withdrawal-and-termination.md#simulate-breaking-a-term) |
 | See how much of my money I can use now | [Liquidity classes](liquidity-and-planning.md#how-much-of-my-money-can-i-use-now) |
 | See when my money becomes available | [Maturity ladder and timeline](liquidity-and-planning.md#when-does-my-money-become-available) |
 | See what comes in each month | [Coming in by month](liquidity-and-planning.md#what-comes-in-each-month) |

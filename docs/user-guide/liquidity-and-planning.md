@@ -48,7 +48,7 @@ To change a plan:
 
 The plan follows the rules recorded for each term, which can differ from the bank's actual terms. Check with the bank
 before you withdraw a deposit early. To look at one term in detail, use
-[What if I withdraw early…](withdrawal-and-termination.md).
+[What if I break this term…](withdrawal-and-termination.md#simulate-breaking-a-term).
 
 ## How much of my money can I use now?
 
