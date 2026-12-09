@@ -45,7 +45,7 @@ export. Figures are projections until the bank's interest is recorded; read the
 ## Install
 
 Needs Wealthfolio 3.13.0 or later and a cash account. Download `wealthfolio-fructus-addon-<version>.zip` from the
-[releases](https://github.com/nhannb/fructus/releases), then in Wealthfolio choose **Settings → Add-ons → Install
+[releases](https://github.com/nhannb/wealthfolio-fructus-addon/releases), then in Wealthfolio choose **Settings → Add-ons → Install
 from file**. Then record [your first deposit](docs/getting-started/first-deposit.md).
 
 ## Learn more
@@ -53,7 +53,7 @@ from file**. Then record [your first deposit](docs/getting-started/first-deposit
 - [How do I…?](docs/user-guide/how-do-i.md): common tasks, step by step. All pages: [documentation](docs/index.md).
   Planned work: [roadmap](ROADMAP.md).
 - Found a problem? **Report a problem**, at the bottom of the add-on's page, starts a
-  [bug report](https://github.com/nhannb/fructus/issues/new?template=bug_report.yml). Leave out account names and
+  [bug report](https://github.com/nhannb/wealthfolio-fructus-addon/issues/new?template=bug_report.yml). Leave out account names and
   balances.
 
 ## Develop

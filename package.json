@@ -25,10 +25,10 @@
   "author": "nhannb",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nhannb/fructus.git"
+    "url": "https://github.com/nhannb/wealthfolio-fructus-addon.git"
   },
   "engines": {
     "node": ">=22.18"
   },
-  "homepage": "https://github.com/nhannb/fructus"
+  "homepage": "https://github.com/nhannb/wealthfolio-fructus-addon"
 }

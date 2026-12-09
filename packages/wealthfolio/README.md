@@ -17,7 +17,7 @@ Requires Wealthfolio 3.13.0 or later. In Wealthfolio, open **Settings → Add-on
 
 ## Documentation
 
-The full documentation is in the project repository: <https://github.com/nhannb/fructus>.
+The full documentation is in the project repository: <https://github.com/nhannb/wealthfolio-fructus-addon>.
 
 - [Installation and permissions](../../docs/getting-started/installation.md)
 - [Your first deposit](../../docs/getting-started/first-deposit.md)

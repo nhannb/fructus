@@ -15,8 +15,8 @@ explains the test suite; [project structure](project-structure.md) lists the fil
 ## Install
 
 ```bash
-git clone https://github.com/nhannb/fructus.git
-cd fructus
+git clone https://github.com/nhannb/wealthfolio-fructus-addon.git
+cd wealthfolio-fructus-addon
 npm install
 ```
 

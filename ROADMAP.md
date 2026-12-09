@@ -1,7 +1,7 @@
 # Roadmap
 
 This page lists planned work. Nothing here is implemented yet; the [changelog](CHANGELOG.md) records what is. The
-order is a plan, not a promise. To suggest an item, open an [issue](https://github.com/nhannb/fructus/issues).
+order is a plan, not a promise. To suggest an item, open an [issue](https://github.com/nhannb/wealthfolio-fructus-addon/issues).
 
 ## Next: 0.8.x
 

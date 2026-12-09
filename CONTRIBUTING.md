@@ -7,7 +7,7 @@ to read everything below: pick the part that matches what you want to do.
 
 In the add-on, select **Report a problem** at the bottom of the page and copy the link it gives you. It fills in the
 version and environment for you. Or
-[open a bug report](https://github.com/nhannb/fructus/issues/new?template=bug_report.yml) directly.
+[open a bug report](https://github.com/nhannb/wealthfolio-fructus-addon/issues/new?template=bug_report.yml) directly.
 
 Please use made-up numbers. Never post account names, balances, bank logins or statements.
 

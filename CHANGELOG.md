@@ -12,6 +12,8 @@ and were not published; their changes are part of 0.4.0.
 - The add-on's package is renamed `wealthfolio-fructus-addon`, after Wealthfolio's naming pattern for add-ons, so the
   release file is now `wealthfolio-fructus-addon-<version>.zip`. The add-on id stays `term-deposits`, so the add-on's
   stored data is unaffected.
+- The repository is renamed to match: [nhannb/wealthfolio-fructus-addon](https://github.com/nhannb/wealthfolio-fructus-addon).
+  Old links redirect. **Report a problem** opens issues there.
 
 ## 0.8.0 (2026-12-09)
 
