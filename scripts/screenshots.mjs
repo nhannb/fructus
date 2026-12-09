@@ -90,6 +90,15 @@ const type = (send, selector, value) => run(send, `(() => {
   return true;
 })()`);
 
+/** Opens the list item whose toggle starts with `text` (a template's details) and marks it [data-shot] for capture. */
+const expand = (send, text) => run(send, `(() => {
+  const b = [...document.querySelectorAll('li button[aria-expanded]')].find((x) => x.textContent.trim().startsWith(${JSON.stringify(text)}));
+  if (!b) throw new Error('No item starting with ' + ${JSON.stringify(text)});
+  if (b.getAttribute('aria-expanded') !== 'true') b.click();
+  b.closest('li').setAttribute('data-shot', '');
+  return true;
+})()`);
+
 /** Types into a cell of the last row of a nested grid (the kit's DataGrid): opens it, types, and presses Enter. */
 const cell = (send, col, value) => run(send, `(async () => {
   const rows = document.querySelectorAll('[data-slot=grid-body] [role=row]');
@@ -135,6 +144,7 @@ const shots = [
   { name: 'planner', steps: [['click', 'Need money?'], ['type', '#plan-amount', '30000'], ['wait', 800]], capture: '#planner-panel' },
   { name: 'withdraw', steps: [['row', '2027-03-15'], ['click', 'What if I withdraw early…']], capture: '[role=dialog]' },
   { name: 'top-ups', steps: [['row', 'top-up'], ['click', 'Add money'], ['cell', 4, '5000'], ['wait', 500]], capture: '[data-money]' },
+  { name: 'templates', steps: [['click', 'Settings'], ['click', 'Templates'], ['expand', 'Super time deposit, 3 years or more']], capture: '[data-shot]' },
   { name: 'archive', steps: [['click', 'Archive']], capture: 'card:Bank C' }
 ];
 
@@ -162,6 +172,7 @@ async function main() {
         else if (kind === 'row') await rowMenu(send, a);
         else if (kind === 'type') await type(send, a, b);
         else if (kind === 'cell') await cell(send, a, b);
+        else if (kind === 'expand') await expand(send, a);
         else if (kind === 'wait') await sleep(a);
         await sleep(700);
       }

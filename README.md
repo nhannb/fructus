@@ -7,23 +7,52 @@ on cash accounts and calculates their interest exactly. It does not connect to a
 
 ## Features
 
-- Calculates simple and compound interest with common day-count conventions, tax, and rounding, in exact decimal
-  arithmetic.
-- Shows accrued, expected, and received interest, and matches the bank's INTEREST activities to expected payments.
-- Records [money added to or taken out of a term](docs/user-guide/term-deposits.md#money-in-and-out-of-a-term), renews deposits
-  at maturity, and [simulates early withdrawals](docs/user-guide/withdrawal-and-termination.md).
-- [Plans how to raise money](docs/user-guide/liquidity-and-planning.md#i-need-money-before-my-deposits-mature) by a
-  date at the lowest cost, and shows when your money becomes available.
-- Puts maturities in [your calendar](docs/user-guide/fields-and-export.md#calendar-export), with a reminder before
-  each.
-- Includes templates for 20 products in 12 countries, written in a JavaScript Object Notation (JSON)
-  [rule language](docs/dsl/index.md).
-- Warns when deposits at one bank exceed the deposit-insurance limit.
-- Exports terms and payments as comma-separated values (CSV).
+- **Money in and out.** Record top-ups and partial withdrawals under each term, in a grid edited like Wealthfolio's
+  Activities page, and see what they do to the term's interest before you save
+  ([money in and out](docs/user-guide/term-deposits.md#money-in-and-out-of-a-term)).
+- **Rules per country.** Templates for 20 products in 12 countries cover compounding, day count, tax withheld and
+  early-withdrawal penalties; write your own in a JSON [rule language](docs/dsl/index.md).
+- **Need money?** [Plans how to raise money](docs/user-guide/liquidity-and-planning.md#i-need-money-before-my-deposits-mature)
+  by a date at the lowest cost, and [simulates breaking a term early](docs/user-guide/withdrawal-and-termination.md).
+- **Liquidity.** Shows when your money becomes available and what comes back each month.
+- **Exact interest.** Simple and compound interest with day-count conventions, tax and rounding, in exact decimal
+  arithmetic. Shows accrued, expected and received interest, and matches the bank's INTEREST activities to expected
+  payments.
+- Renews deposits at maturity, puts maturities in [your calendar](docs/user-guide/fields-and-export.md#calendar-export),
+  warns when deposits at one bank exceed the deposit-insurance limit, and exports terms and payments as CSV.
 
-![Deposit maturity timeline: each deposit as a bar from start to maturity, with today marked](docs/images/maturity-timeline.png)
-
-![Coming in by month: principal and interest returned per month for the next 12 months](docs/images/coming-in.png)
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/top-ups.png" alt="A term's money in and out: a grid of top-ups under its row, with the interest at maturity before and after">
+      <br><b>Money in and out</b>: top-ups and withdrawals under each term, with what they do to its interest.
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/templates.png" alt="A Japanese super time deposit template: half-yearly compounding, 20.315% tax and its early-withdrawal schedule">
+      <br><b>Rules per country</b>: compounding, tax and early-withdrawal penalties as the bank applies them.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/images/planner.png" alt="Need money? planner: the cheapest plan to raise 30,000 by a date, with what each step costs">
+      <br><b>Need money?</b>: the cheapest way to raise cash by a date.
+    </td>
+    <td valign="top">
+      <img src="docs/images/withdraw.png" alt="What if I withdraw early: the cash you get, the interest given up, and a chart of the drop on the withdrawal day">
+      <br><b>What if I withdraw early</b>: what breaking a term costs, by its rules.
+    </td>
+  </tr>
+  <tr>
+    <td valign="top">
+      <img src="docs/images/liquidity-ladder.png" alt="When does your money become available: amounts free now, within weeks and months, and locked">
+      <br><b>When your money is available</b>: free now, soon, or locked until maturity.
+    </td>
+    <td valign="top">
+      <img src="docs/images/coming-in.png" alt="Coming in by month: principal and interest returned per month for the next 12 months">
+      <br><b>Coming in by month</b>: principal and interest returned in the next 12 months.
+    </td>
+  </tr>
+</table>
 
 Fructus does not move money. It stores each deposit as add-on data. Interest counts in net worth only after an
 INTEREST activity records it. Expected and accrued amounts are projections, not guarantees. Read the
