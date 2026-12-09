@@ -3,25 +3,12 @@
 This page lists planned work. Nothing here is implemented yet; the [changelog](CHANGELOG.md) records what is. The
 order is a plan, not a promise. To suggest an item, open an [issue](https://github.com/nhannb/fructus/issues).
 
-## Next: 0.6.x
+## Next: 0.7.x
 
-- **0.6.1**: fix *Report a problem*, whose link cannot open inside Wealthfolio's add-on sandbox. The fix shows the
-  link to copy instead.
 - **Check in a real Wealthfolio**: install each release in Wealthfolio and confirm that existing data loads with
   unchanged figures.
 - **Check recorded interest**: confirm that Wealthfolio keeps the activity id the add-on sends, so that recording the
   same payment twice cannot create two activities.
-
-## 0.7: reminders, guides, and groundwork for child terms
-
-- **Child terms (groundwork).** The engine calculates money added during a term, and a term can store it as child
-  terms. A child term keeps only its day, amount, and own rate or fields, and inherits everything else from its
-  parent. Nothing in the add-on adds child terms yet: that comes in 0.8.
-- **Need money? impact.** For each deposit a plan breaks, the interest you keep and the interest you give up.
-- **Calendar export.** Maturity dates and expected interest payments saved as a calendar file (`.ics`), with a
-  reminder before each, to import into any calendar application.
-- **Task-first guides.** User documentation organised by what you want to do, with screenshots of the Liquidity
-  view, the planner, and the other charts.
 
 ## 0.8: money in and out during a term
 
