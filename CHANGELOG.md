@@ -5,51 +5,61 @@ All notable changes to the Fructus Cash & Deposits add-on are recorded here. The
 as described in the [release process](docs/development/release-process.md). Versions 0.2 and 0.3 were test builds
 and were not published; their changes are part of 0.4.0.
 
-## Unreleased
+## 0.8.0 (2026-12-09)
 
 ### Added
 
-- **Withdrawals**: **Take money out** in a term's menu records part of a term taken out during its period, as a *Money
-  out* row in the term's money in and out. It takes from the original amount and each top-up in proportion; what
-  stays in earns as before, and the part taken out is settled on its day by the term's early-withdrawal rule, less
-  interest it was already paid. The term's Amount is what stays in; Earned and At maturity include what each
-  withdrawal settled; renewal, the Archive, the Liquidity view, the planner and the exports follow, and the terms CSV
-  has a *Withdrawn* column. Stored as `withdrawals` on the term; an add-on before 0.8 drops them when it saves the
-  term. The engine takes `withdrawals` on a deposit and reports what each settles
+- **Money in and out**: money added to a term during its period, and money taken out of it, is recorded under the
+  term's row, in a grid edited like Wealthfolio's Activities page: **›** opens it, **Add money** or **Take money out**
+  in the term's menu starts a new row, and changes wait for **Save**. The term's Amount is what stays in ("incl. 2
+  top-ups · 1 withdrawal").
+- **Top-ups** (*Money in*): each earns interest from its own day, at its own rate or the term's, and matures with the
+  term; each payment is one amount, rounded once. Liquidity, the planner, insurance, renewal and the exports count
+  them. Stored as the term's `children`, as prepared in 0.7.
+- **Withdrawals** (*Money out*): each takes from the original amount and each top-up in proportion; what stays in
+  earns as before, and the part taken out is settled on its day by the term's early-withdrawal rule, less interest it
+  was already paid. Earned and At maturity include what each withdrawal settled; renewal, the Archive, the Liquidity
+  view, the planner and the exports follow. Stored as `withdrawals` on the term; an add-on before 0.8 drops them when
+  it saves the term. The engine takes `withdrawals` on a deposit and reports what each settles
   ([specification 5.15](docs/dsl/specification.md#515-withdrawals)). **Record interest** doesn't offer the settled
   interest: record what the bank paid in Wealthfolio with the money.
-- **Top-ups**: money added during a term is recorded under the term's row, in a grid edited like Wealthfolio's
-  Activities page: **›** opens it, **Add money** in the term's menu starts a new row, and changes wait for **Save**.
-  Each top-up earns interest from its own day, at its own rate or the term's, and matures with the term; each payment
-  is one amount, rounded once.
-  Liquidity, the planner, the early-withdrawal simulation (a partial withdrawal takes from each part in proportion),
-  insurance, renewal and the exports all count top-ups. Stored as `children` on the term: each child term keeps only
-  its day, amount, and own rate or fields, and inherits everything else from the parent. An add-on before 0.7 drops
-  them when it saves the term.
-- **Calendar export**: **Export → Maturities and payments (calendar)** saves an `.ics` file with every coming maturity
-  (reminder 7 days before) and interest payment (1 day before), to import into any calendar application.
-- **How do I…?**: a page of common tasks, each linked to its steps. The Liquidity and planning guide is organised by
-  question, and the guides show screenshots of the planner, the charts, the Archive and the dialogs.
-- **Screenshots**: `npm run screenshots` retakes the documentation images from the preview with headless Chrome.
-- **Impact preview**: before you add or take out money, a chart shows what it does to the term. The top-ups grid shows
-  the interest at maturity now and with your changes, and the extra interest, while you type. **What if I break this
-  term…** shows the cash you get, the interest in total after breaking it, and what it gives up, with the drop on the
-  day. **Need money?** shows, for each deposit a plan breaks, the interest you keep and give up, and the
-  charges. Figures come from each term's rules; nothing is saved by the preview.
+- **Impact preview**: while you edit a term's money in and out, a chart shows the term's interest as it is and with
+  your changes, and the change at maturity. **What if I break this term…** shows the cash you get, the interest in
+  total after breaking it, and what it gives up, with the drop on the day. Figures come from each term's rules;
+  nothing is saved by the preview.
 
 ### Changed
 
 - **What if I withdraw early…** becomes **What if I break this term…**: it simulates taking out the whole term on a
   day, and no longer takes an amount. To try taking out part of a term, add a *Money out* row in its money in and out
   and discard it; **Need money?** still plans partial withdrawals across terms.
+- **CSV export**: the terms file's *Amount* is what stays in, with new *Of which top-ups* and *Withdrawn* columns
+  after it.
+- **README**: the front page shows the features that set the add-on apart, in a grid of screenshots.
+
+## 0.7.0 (2026-12-09)
+
+### Added
+
+- **Calendar export**: **Export → Maturities and payments (calendar)** saves an `.ics` file with every coming maturity
+  (reminder 7 days before) and interest payment (1 day before), to import into any calendar application.
+- **How do I…?**: a page of common tasks, each linked to its steps. The Liquidity and planning guide is organised by
+  question, and the guides show screenshots of the planner, the charts, the Archive and the dialogs.
+- **Screenshots**: `npm run screenshots` retakes the documentation images from the preview with headless Chrome.
+- **Need money?**: for each deposit a plan breaks, a bar shows its interest at maturity after tax: what you keep,
+  what you give up, and the charges on top.
+- **Child terms** (groundwork): the engine calculates money added during a term, from its own day and maturing with
+  the term, and a term can store it as `children`. Each child term keeps only its day, amount, and own rate or fields,
+  and inherits everything else from its parent. Nothing in the add-on adds child terms yet.
+
+### Changed
+
 - **Liquidity**: the *Against inflation* card is now one item of the classes card: the yield after tax, and what is
   left after the inflation you set (or **Compare with inflation** to set one).
 - **Need money?**: the planner opens in a side panel, from the header or from **Need more? Plan a withdrawal** under
   *Available*, instead of taking the top of the Liquidity view.
 - **Need money?**: each plan shows one cost, and each step one line of detail and what you get from it, instead of
   repeating the interest forfeited, charges and cost on several lines.
-- **CSV export**: the terms file's *Amount* includes top-ups, with a new *Of which top-ups* column after it.
-
 - **Report a problem** is no longer in Settings → General; it stays at the bottom of the page and next to a load
   error.
 
