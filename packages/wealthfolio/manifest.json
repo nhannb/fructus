@@ -1,7 +1,7 @@
 {
   "id": "term-deposits",
   "name": "Fructus Cash & Deposits",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "description": "Fixed-term deposits on your Wealthfolio cash accounts: expected, accrued and received interest (simple or compound, any of three day counts, tax withheld), maturities and renewals, liquidity and early-withdrawal costs, your own fields, and CSV export. Interest rules are declarative JSON, with built-in templates for 12 countries. Local-first: no bank connection, no credentials.",
   "author": "nhannb",
   "main": "dist/addon.js",
